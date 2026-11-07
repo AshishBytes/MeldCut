@@ -6,6 +6,7 @@ __pycache__/
 venv/
 .pytest_cache/
 .ruff_cache/
+.mypy_cache/
 
 # Environment and credentials
 .env
@@ -28,6 +29,10 @@ secrets/
 *.jpg
 *.jpeg
 *.gif
+*.log
+*.tmp
+*.temp
+*.cache
 workspaces/projects/*/assets/
 workspaces/projects/*/outputs/
 workspaces/projects/*/tmp/

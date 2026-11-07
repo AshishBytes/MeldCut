@@ -40,6 +40,20 @@ class ProjectManifest:
     assets: list[str] = field(default_factory=list)
     rendering: RenderingConfig = field(default_factory=RenderingConfig)
 
+    def __post_init__(self) -> None:
+        if not isinstance(self.project_id, str) or not self.project_id:
+            raise ValueError("project_id must be a non-empty string")
+        if not isinstance(self.name, str) or not self.name:
+            raise ValueError("name must be a non-empty string")
+        if self.aspect_ratio != "9:16":
+            raise ValueError("aspect_ratio must be '9:16'")
+        if self.fps != 24 or isinstance(self.fps, bool):
+            raise ValueError("fps must be 24")
+        if self.resolution.width != 1080 or self.resolution.height != 1920:
+            raise ValueError("resolution must be 1080x1920")
+        if self.rendering.codec != "h264" or self.rendering.audio_codec != "aac":
+            raise ValueError("rendering must use H.264 video and AAC audio")
+
     @classmethod
     def new(cls, name: str) -> "ProjectManifest":
         return cls(

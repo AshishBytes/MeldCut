@@ -44,6 +44,10 @@ python -m unittest discover -s tests
 - `config/`: platform and provider configuration, separate from Python source.
 - `workspaces/projects/`: user project workspaces.
 
+Phase 0 defaults are 9:16, 1080x1920, 24 FPS, MP4/H.264/AAC, manual narration, and adaptive
+duration. Configuration JSON is loaded with readable missing-file, malformed-JSON, and wrong-shape
+errors by `ai_video_studio.core.config.load_json_config`.
+
 ## Deferred after Phase 0
 
 AI planning, research, scene generation, Google Flow integration or browser automation, VoiceStudio
