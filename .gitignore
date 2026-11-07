@@ -1,0 +1,40 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+
+# Environment and credentials
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+credentials/
+secrets/
+
+# Generated media and outputs
+*.mp4
+*.mov
+*.webm
+*.wav
+*.mp3
+*.m4a
+*.aac
+*.png
+*.jpg
+*.jpeg
+*.gif
+workspaces/projects/*/assets/
+workspaces/projects/*/outputs/
+workspaces/projects/*/tmp/
+workspaces/projects/*/logs/
+
+# Tooling and OS files
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

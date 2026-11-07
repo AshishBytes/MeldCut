@@ -1,0 +1,9 @@
+{
+  "platforms": ["instagram_reels", "youtube_shorts"],
+  "aspect_ratio": "9:16",
+  "resolution": {"width": 1080, "height": 1920},
+  "fps": 24,
+  "container": "mp4",
+  "video_codec": "h264",
+  "audio_codec": "aac"
+}

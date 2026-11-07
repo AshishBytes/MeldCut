@@ -1,0 +1,3 @@
+{
+  "providers": ["manual", "voicestudio_local_api"]
+}

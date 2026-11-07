@@ -1,0 +1,5 @@
+{
+  "note": "Pricing is intentionally not populated in Phase 0; verify current pricing manually before use.",
+  "provider": "google_flow",
+  "automated_api": false
+}
