@@ -1,0 +1,12 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "AI Video Studio Fact Check Report",
+  "type": "object",
+  "required": ["report_id", "project_id", "script_id", "version", "checked_at", "claims", "overall_status"],
+  "properties": {
+    "report_id": {"type": "string", "format": "uuid"}, "project_id": {"type": "string", "format": "uuid"},
+    "script_id": {"type": "string", "format": "uuid"}, "version": {"pattern": "^[0-9]{3}$"},
+    "checked_at": {"type": "string"}, "claims": {"type": "array", "items": {"type": "object", "required": ["claim_id", "statement", "status", "evidence_source_ids"]}},
+    "overall_status": {"enum": ["fact_check_complete", "requires_human_review"]}
+  }
+}

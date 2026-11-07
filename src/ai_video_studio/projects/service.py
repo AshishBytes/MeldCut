@@ -13,7 +13,10 @@ from ai_video_studio.projects.models import ProjectManifest
 
 LOGGER = logging.getLogger(__name__)
 MANIFEST_FILENAME = "project.json"
-REQUIRED_DIRECTORIES = ("assets", "scenes", "audio", "subtitles", "outputs", "tmp", "logs")
+REQUIRED_DIRECTORIES = (
+    "assets", "scenes", "audio", "subtitles", "outputs", "tmp", "logs",
+    "research", "scripts", "reports",
+)
 SLUG_PATTERN = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_-]*$")
 REQUIRED_MANIFEST_FIELDS = {
     "project_id", "name", "created_at", "status", "aspect_ratio", "resolution", "fps", "rendering"

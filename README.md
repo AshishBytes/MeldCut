@@ -48,6 +48,29 @@ Phase 0 defaults are 9:16, 1080x1920, 24 FPS, MP4/H.264/AAC, manual narration, a
 duration. Configuration JSON is loaded with readable missing-file, malformed-JSON, and wrong-shape
 errors by `ai_video_studio.core.config.load_json_config`.
 
+## Phase 1 artifact workflow
+
+The CLI validates and manages artifacts; it does not invoke Codex or an LLM API. Use the reusable
+skills in `.agents/skills/` to perform research, script writing, and fact checking, then save their
+outputs into the project workspace.
+
+```text
+studio research status my-first-reel
+studio research validate my-first-reel
+studio script list my-first-reel
+studio script show my-first-reel 001
+studio script validate my-first-reel 001
+studio script estimate my-first-reel 001
+studio script approve my-first-reel 001
+studio fact-check status my-first-reel 001
+studio fact-check validate my-first-reel 001
+```
+
+Research files live under `research/`; immutable script versions and fact-check reports live under
+`scripts/`. Approval requires an `awaiting_approval` script, a matching completed fact-check, and
+no unsupported or contradicted claims. It creates `scripts/approved.json` without modifying the
+earlier draft.
+
 ## Deferred after Phase 0
 
 AI planning, research, scene generation, Google Flow integration or browser automation, VoiceStudio
