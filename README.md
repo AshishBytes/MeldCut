@@ -71,9 +71,29 @@ Research files live under `research/`; immutable script versions and fact-check 
 no unsupported or contradicted claims. It creates `scripts/approved.json` without modifying the
 earlier draft.
 
-## Deferred after Phase 0
+## Phase 2 scene and Flow workflow
 
-AI planning, research, scene generation, Google Flow integration or browser automation, VoiceStudio
-API integration, FFmpeg/Remotion rendering, ASS subtitle generation, budgets, quality checks, and a
-dashboard are intentionally not implemented yet. Google Flow remains a manual prompt/download step;
-no official API or browser automation is assumed.
+Phase 2 keeps AI planning separate from deterministic validation. Use Codex with the
+`reels-planner` and `flow-prompt-generator` skills to create versioned scene and prompt artifacts.
+The CLI validates and tracks them; it does not automate Google Flow.
+
+```text
+studio scenes status <project>
+studio scenes validate <project>
+studio scenes show <project>
+studio flow prompts <project>
+studio flow validate <project>
+studio flow status <project>
+studio flow record <project> <shot_id> --model <manual-label>
+studio flow review <project> <shot_id> --status approved --notes "Human review"
+```
+
+Scene plans are bound to `scripts/approved.json` and its SHA-256 content hash. Flow generation
+records represent only manually confirmed submissions; no command claims that Google Flow generated
+or downloaded a clip automatically.
+
+## Deferred beyond Phase 2
+
+Google Flow browser automation or API integration, VoiceStudio, actual audio timing, FFmpeg/Remotion
+rendering, ASS subtitles, budgets, quality checks, final export, and a dashboard remain deferred.
+Google Flow remains a manual prompt/download step; no official API or browser automation is assumed.

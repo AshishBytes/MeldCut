@@ -1,0 +1,10 @@
+{
+  "entries": [
+    {
+      "continuity_id": "visual-language-clean",
+      "entity_type": "style",
+      "description": "Clean educational visual language with restrained blue and white palette.",
+      "attributes": {"palette": "blue-white", "lighting": "soft even daylight"}
+    }
+  ]
+}

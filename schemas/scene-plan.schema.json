@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "AI Video Studio Scene Plan",
+  "type": "object",
+  "required": ["project_id", "script_id", "script_version", "script_content_sha256", "scene_plan_id", "version", "created_at", "timing_basis", "estimated_total_duration", "narrative_sections", "shots", "continuity_references", "approval_status"],
+  "properties": {
+    "project_id": {"type": "string", "format": "uuid"}, "script_id": {"type": "string", "format": "uuid"},
+    "script_version": {"type": "string"}, "script_content_sha256": {"type": "string", "pattern": "^[0-9a-fA-F]{64}$"},
+    "scene_plan_id": {"type": "string", "format": "uuid"}, "version": {"type": "string"},
+    "created_at": {"type": "string"}, "timing_basis": {"enum": ["estimated_script", "actual_audio"]},
+    "estimated_total_duration": {"type": "number", "exclusiveMinimum": 0},
+    "narrative_sections": {"type": "array", "items": {"type": "object", "required": ["scene_id", "order", "title", "narration_text", "shot_ids", "boundary_reason"]}},
+    "shots": {"type": "array", "items": {"type": "object", "required": ["shot_id", "scene_id", "order", "shot_type", "asset_source", "narration_text", "narration_reference", "estimated_start_time", "estimated_end_time", "estimated_duration", "importance_score", "quality_tier", "generation_status"]}},
+    "continuity_references": {"type": "array", "items": {"type": "string"}},
+    "approval_status": {"enum": ["pending", "approved", "rejected"]}
+  }
+}

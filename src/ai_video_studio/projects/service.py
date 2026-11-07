@@ -17,6 +17,7 @@ REQUIRED_DIRECTORIES = (
     "assets", "scenes", "audio", "subtitles", "outputs", "tmp", "logs",
     "research", "scripts", "reports",
 )
+OPTIONAL_DIRECTORIES = ("flow", "assets/generated", "assets/references")
 SLUG_PATTERN = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_-]*$")
 REQUIRED_MANIFEST_FIELDS = {
     "project_id", "name", "created_at", "status", "aspect_ratio", "resolution", "fps", "rendering"
@@ -40,6 +41,8 @@ class ProjectService:
         project_path.mkdir(parents=True, exist_ok=False)
         for directory in REQUIRED_DIRECTORIES:
             (project_path / directory).mkdir()
+        for directory in OPTIONAL_DIRECTORIES:
+            (project_path / directory).mkdir(parents=True)
         manifest = ProjectManifest.new(project_name)
         self._write_json(project_path / MANIFEST_FILENAME, manifest.to_dict())
         LOGGER.info("Initialized project at %s", project_path)

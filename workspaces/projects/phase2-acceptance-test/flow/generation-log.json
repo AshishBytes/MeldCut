@@ -1,0 +1,29 @@
+{
+  "records": [
+    {
+      "record_id": "575f241c-2d59-4e53-9be3-cc694305c5b7",
+      "shot_id": "shot-001",
+      "prompt_id": "b3f4b4a2-4c15-4b5f-8f9d-7f1a54f7c101",
+      "prompt_version": "001",
+      "model": "manual-flow",
+      "resolution": "unverified",
+      "requested_duration": null,
+      "account_alias": null,
+      "submission_date": "2026-11-07T21:40:05.468074+00:00",
+      "download_date": null,
+      "downloaded_filename": null,
+      "actual_generation_charge": null,
+      "review_status": "submitted_manually",
+      "notes": "Manual submission not yet performed"
+    }
+  ],
+  "reviews": [
+    {
+      "review_id": "a30fb876-3e33-47aa-b1aa-7ba2fdadef47",
+      "shot_id": "shot-001",
+      "status": "reviewing",
+      "notes": "Awaiting manual Flow result",
+      "reviewed_at": "2026-11-07T21:40:06.088673+00:00"
+    }
+  ]
+}
