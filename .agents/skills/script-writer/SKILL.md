@@ -1,3 +1,8 @@
+---
+name: script-writer
+description: Write source-grounded short-form narration drafts with adaptive duration estimates.
+---
+
 # Script Writer
 
 ## Purpose and responsibilities

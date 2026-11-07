@@ -1,0 +1,64 @@
+{
+  "sources": [
+    {
+      "source_id": "gps-overview",
+      "title": "GPS",
+      "publisher": "National Coordination Office for Space-Based Positioning, Navigation, and Timing",
+      "url": "https://www.gps.gov/gps",
+      "publication_date": null,
+      "access_date": "2026-11-08",
+      "source_type": "official_government_webpage",
+      "relevant_findings": ["GPS has space, control, and user segments.", "The user segment receives satellite signals and calculates three-dimensional position and time."],
+      "supported_claim_ids": ["gps-claim-001", "gps-claim-003"],
+      "reliability_notes": "Official U.S. government GPS program overview."
+    },
+    {
+      "source_id": "gps-how-it-works",
+      "title": "How GPS Works",
+      "publisher": "National Coordination Office for Space-Based Positioning, Navigation, and Timing",
+      "url": "https://www.gps.gov/sites/default/files/2025-08/Educational_Poster.pdf",
+      "publication_date": "2025-08",
+      "access_date": "2026-11-08",
+      "source_type": "official_government_educational_poster",
+      "relevant_findings": ["Signals provide satellite locations and precise time.", "Distance is calculated from signal rate and travel time.", "At least four satellites support a three-dimensional position and time solution."],
+      "supported_claim_ids": ["gps-claim-001", "gps-claim-002", "gps-claim-003"],
+      "reliability_notes": "Official educational material from the GPS program; concise explanatory source."
+    },
+    {
+      "source_id": "esa-satellite-navigation",
+      "title": "How satellite navigation works",
+      "publisher": "European Space Agency",
+      "url": "https://www.esa.int/Applications/Satellite_navigation/Galileo/First_Galileo_Launch/How_satellite_navigation_works",
+      "publication_date": "2005-12-06",
+      "access_date": "2026-11-08",
+      "source_type": "official_space_agency_webpage",
+      "relevant_findings": ["A receiver measures distances by timing radio waves from at least four navigation satellites.", "The fourth measurement helps derive the receiver's time reference and resolves the extra time dimension."],
+      "supported_claim_ids": ["gps-claim-002", "gps-claim-003", "gps-claim-004"],
+      "reliability_notes": "Official ESA explanation of the general satellite-navigation measurement model; used for the geometry and timing explanation, not as a GPS-specific constellation source."
+    },
+    {
+      "source_id": "gps-accuracy",
+      "title": "GPS Accuracy",
+      "publisher": "National Coordination Office for Space-Based Positioning, Navigation, and Timing",
+      "url": "https://www.gps.gov/gps-accuracy",
+      "publication_date": null,
+      "access_date": "2026-11-08",
+      "source_type": "official_government_faq",
+      "relevant_findings": ["Accuracy depends on satellite geometry, blockage, atmospheric conditions, and receiver design.", "Smartphone accuracy can worsen near buildings, bridges, and trees."],
+      "supported_claim_ids": ["gps-claim-005"],
+      "reliability_notes": "Official accuracy guidance; conditions are more important than a universal single-number claim."
+    },
+    {
+      "source_id": "nasa-gps",
+      "title": "How Does GPS Work?",
+      "publisher": "NASA Space Place",
+      "url": "https://spaceplace.nasa.gov/gps/en/",
+      "publication_date": "2019-06-27",
+      "access_date": "2026-11-08",
+      "source_type": "official_science_education_webpage",
+      "relevant_findings": ["A GPS receiver in a phone listens for satellite signals.", "Four or more satellite distances allow the receiver to calculate location."],
+      "supported_claim_ids": ["gps-claim-001", "gps-claim-003"],
+      "reliability_notes": "NASA educational explanation written for general audiences; useful for smartphone framing."
+    }
+  ]
+}

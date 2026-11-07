@@ -1,3 +1,8 @@
+---
+name: fact-checker
+description: Fact-check script claims against sources and produce explicit evidence statuses.
+---
+
 # Fact Checker
 
 ## Purpose and responsibilities
@@ -27,8 +32,9 @@ Codex by asking Codex to use the `fact-checker` skill; the CLI only stores and v
 ## Output format
 
 Follow `schemas/fact-check.schema.json`. Every claim has a unique ID, statement, status, and an
-evidence list. Claims without evidence must use an explicit uncertainty status. Repeated copies of
-one unsupported claim are not independent verification.
+evidence list. Include the SHA-256 hash of the exact `draft-###.json` bytes in `script_sha256`.
+Claims without evidence must use an explicit uncertainty status. Repeated copies of one unsupported
+claim are not independent verification.
 
 ## Quality and error handling
 

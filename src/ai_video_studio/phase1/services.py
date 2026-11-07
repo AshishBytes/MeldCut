@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import hashlib
 import re
 from dataclasses import replace
 from pathlib import Path
@@ -131,6 +132,10 @@ class ScriptService:
             raise Phase1Error(f"Invalid fact-check report: {exc}") from exc
         if report.project_id != script.project_id or report.script_id != script.script_id or report.version != script.version:
             raise Phase1Error("Fact-check report does not match the script being approved")
+        script_path = self.storage.project_path(project, root) / "scripts" / f"draft-{script.version}.json"
+        actual_hash = hashlib.sha256(script_path.read_bytes()).hexdigest()
+        if report.script_sha256.lower() != actual_hash:
+            raise Phase1Error("Fact-check report does not match the current script content")
         blocking = {"unsupported", "contradicted"}
         if any(claim.status in blocking for claim in report.claims):
             raise Phase1Error("Unsupported or contradicted claims must be resolved before approval")
@@ -154,9 +159,22 @@ class FactCheckService:
         filename = f"scripts/fact-check-{number}.json"
         data = self.storage.read_json(project_path, filename, root)
         try:
-            return FactCheckReport.from_dict(data)
+            report = FactCheckReport.from_dict(data)
         except ArtifactValidationError as exc:
             raise _model_error(exc, project_path / filename) from exc
+        script_path = project_path / "scripts" / f"draft-{number}.json"
+        if not script_path.is_file():
+            raise Phase1Error(f"Script version for fact-check does not exist: {script_path}")
+        try:
+            script = ScriptVersion.from_dict(json.loads(script_path.read_text(encoding="utf-8")))
+        except (json.JSONDecodeError, ArtifactValidationError) as exc:
+            raise Phase1Error(f"Invalid script paired with fact-check: {exc}") from exc
+        actual_hash = hashlib.sha256(script_path.read_bytes()).hexdigest()
+        if report.project_id != script.project_id or report.script_id != script.script_id or report.version != script.version:
+            raise Phase1Error("Fact-check report does not identify the matching script version")
+        if report.script_sha256.lower() != actual_hash:
+            raise Phase1Error("Fact-check report does not match the current script content")
+        return report
 
     def status(self, project: Path, version: str, root: Path = Path("workspaces/projects")) -> str:
         return self.read(project, version, root).overall_status

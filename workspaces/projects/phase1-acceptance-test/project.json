@@ -1,0 +1,28 @@
+{
+  "project_id": "c7352ef5-9192-40bf-8e8f-2a4ddf5eac3e",
+  "name": "phase1-acceptance-test",
+  "created_at": "2026-11-07T21:25:39.543788+00:00",
+  "status": "draft",
+  "language": "en",
+  "platform_targets": [
+    "instagram_reels",
+    "youtube_shorts"
+  ],
+  "aspect_ratio": "9:16",
+  "resolution": {
+    "width": 1080,
+    "height": 1920
+  },
+  "fps": 24,
+  "audio_provider": "manual",
+  "narration_file": null,
+  "estimated_duration_seconds": null,
+  "actual_duration_seconds": null,
+  "scenes": [],
+  "assets": [],
+  "rendering": {
+    "codec": "h264",
+    "audio_codec": "aac",
+    "container": "mp4"
+  }
+}

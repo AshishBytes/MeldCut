@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from dataclasses import asdict, dataclass, field
 from datetime import date, datetime, timezone
+import re
 from typing import Any, ClassVar
 from uuid import UUID, uuid4
 
@@ -260,6 +261,7 @@ class FactCheckReport:
     project_id: str
     script_id: str
     version: str
+    script_sha256: str
     checked_at: str
     claims: list[FactCheckClaim]
     overall_status: str
@@ -270,6 +272,9 @@ class FactCheckReport:
         project_id = _uuid(data, "project_id")
         script_id = _uuid(data, "script_id")
         version = _string(data, "version")
+        script_sha256 = _string(data, "script_sha256")
+        if not re.fullmatch(r"[0-9a-fA-F]{64}", script_sha256):
+            raise ArtifactValidationError("script_sha256 must be a 64-character SHA-256 hex digest")
         checked_at = _timestamp(data, "checked_at")
         raw_claims = _required(data, "claims")
         if not isinstance(raw_claims, list) or not all(isinstance(item, dict) for item in raw_claims):
@@ -278,4 +283,4 @@ class FactCheckReport:
         overall_status = _string(data, "overall_status")
         if overall_status not in {"fact_check_complete", "requires_human_review"}:
             raise ArtifactValidationError("overall_status is invalid")
-        return cls(report_id, project_id, script_id, version, checked_at, claims, overall_status)
+        return cls(report_id, project_id, script_id, version, script_sha256, checked_at, claims, overall_status)

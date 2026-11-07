@@ -1,4 +1,5 @@
 import json
+import hashlib
 import tempfile
 import unittest
 from pathlib import Path
@@ -71,7 +72,7 @@ class Phase1Tests(unittest.TestCase):
         with self.assertRaises(ArtifactValidationError):
             FactCheckReport.from_dict({
                 "report_id": str(uuid4()), "project_id": self.project_id, "script_id": str(uuid4()),
-                "version": "001", "checked_at": "2026-11-08", "claims": [{
+                "version": "001", "script_sha256": "0" * 64, "checked_at": "2026-11-08", "claims": [{
                     "claim_id": "c1", "statement": "Claim", "status": "made_up", "evidence_source_ids": []
                 }], "overall_status": "fact_check_complete"
             })
@@ -88,7 +89,8 @@ class Phase1Tests(unittest.TestCase):
         script_path.write_text(json.dumps(script_data), encoding="utf-8")
         report = {
             "report_id": str(uuid4()), "project_id": self.project_id, "script_id": script.script_id,
-            "version": "001", "checked_at": "2026-11-08", "claims": [],
+            "version": "001", "script_sha256": hashlib.sha256(script_path.read_bytes()).hexdigest(),
+            "checked_at": "2026-11-08", "claims": [],
             "overall_status": "fact_check_complete",
         }
         (self.project / "scripts" / "fact-check-001.json").write_text(json.dumps(report), encoding="utf-8")
@@ -107,16 +109,52 @@ class Phase1Tests(unittest.TestCase):
         data.update({"workflow_status": "awaiting_approval", "fact_check_status": "fact_check_complete"})
         path.write_text(json.dumps(data), encoding="utf-8")
         report = {"report_id": str(uuid4()), "project_id": self.project_id, "script_id": script.script_id,
-                  "version": "001", "checked_at": "2026-11-08", "claims": [{
+                  "version": "001", "script_sha256": hashlib.sha256(path.read_bytes()).hexdigest(),
+                  "checked_at": "2026-11-08", "claims": [{
                       "claim_id": "c1", "statement": "Unsupported", "status": "unsupported",
                       "evidence_source_ids": []}], "overall_status": "fact_check_complete"}
         (self.project / "scripts" / "fact-check-001.json").write_text(json.dumps(report), encoding="utf-8")
         with self.assertRaisesRegex(Phase1Error, "Unsupported"):
             script_service.approve(self.project, "001", self.root)
 
+    def test_fact_check_for_version_001_cannot_approve_version_002(self) -> None:
+        script_service = ScriptService()
+        first = script_service.create(self.project, self.project_id, "First", "Topic", "First narration.", root=self.root)
+        second = script_service.create(self.project, self.project_id, "Second", "Topic", "Second narration.", root=self.root)
+        second_path = self.project / "scripts" / "draft-002.json"
+        second_data = json.loads(second_path.read_text(encoding="utf-8"))
+        second_data.update({"workflow_status": "awaiting_approval", "fact_check_status": "fact_check_complete"})
+        second_path.write_text(json.dumps(second_data), encoding="utf-8")
+        report = {"report_id": str(uuid4()), "project_id": self.project_id, "script_id": first.script_id,
+                  "version": "001", "script_sha256": hashlib.sha256((self.project / "scripts" / "draft-001.json").read_bytes()).hexdigest(),
+                  "checked_at": "2026-11-08", "claims": [], "overall_status": "fact_check_complete"}
+        (self.project / "scripts" / "fact-check-002.json").write_text(json.dumps(report), encoding="utf-8")
+        with self.assertRaisesRegex(Phase1Error, "does not match"):
+            script_service.approve(self.project, "002", self.root)
+
+    def test_fact_check_cannot_approve_modified_script_content(self) -> None:
+        script_service = ScriptService()
+        script = script_service.create(self.project, self.project_id, "Draft", "Topic", "Original narration.", root=self.root)
+        path = self.project / "scripts" / "draft-001.json"
+        data = json.loads(path.read_text(encoding="utf-8"))
+        data.update({"workflow_status": "awaiting_approval", "fact_check_status": "fact_check_complete"})
+        path.write_text(json.dumps(data), encoding="utf-8")
+        original_hash = hashlib.sha256(path.read_bytes()).hexdigest()
+        report = {"report_id": str(uuid4()), "project_id": self.project_id, "script_id": script.script_id,
+                  "version": "001", "script_sha256": original_hash, "checked_at": "2026-11-08",
+                  "claims": [], "overall_status": "fact_check_complete"}
+        (self.project / "scripts" / "fact-check-001.json").write_text(json.dumps(report), encoding="utf-8")
+        data["narration_text"] = "Modified after fact-check."
+        path.write_text(json.dumps(data), encoding="utf-8")
+        with self.assertRaisesRegex(Phase1Error, "content"):
+            script_service.approve(self.project, "001", self.root)
+
     def test_fact_check_service_reads_versioned_report(self) -> None:
-        report = {"report_id": str(uuid4()), "project_id": self.project_id, "script_id": str(uuid4()),
-                  "version": "001", "checked_at": "2026-11-08", "claims": [],
+        script = ScriptService().create(self.project, self.project_id, "Draft", "Topic", "Narration.", root=self.root)
+        draft_path = self.project / "scripts" / "draft-001.json"
+        report = {"report_id": str(uuid4()), "project_id": self.project_id, "script_id": script.script_id,
+                  "version": "001", "script_sha256": hashlib.sha256(draft_path.read_bytes()).hexdigest(),
+                  "checked_at": "2026-11-08", "claims": [],
                   "overall_status": "requires_human_review"}
         (self.project / "scripts" / "fact-check-001.json").write_text(json.dumps(report), encoding="utf-8")
         self.assertEqual(FactCheckService().status(self.project, "draft-001", self.root), "requires_human_review")

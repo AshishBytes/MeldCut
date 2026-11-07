@@ -15,7 +15,7 @@ invoke Codex or require an LLM API.
 3. Ask Codex to use `.agents/skills/script-writer/SKILL.md`, then save `scripts/draft-001.json` and
    `scripts/draft-001.md` (or the next unused version).
 4. Ask Codex to use `.agents/skills/fact-checker/SKILL.md`, then save the matching
-   `scripts/fact-check-001.json` and validate it.
+   `scripts/fact-check-001.json` with the SHA-256 of the exact draft JSON bytes, and validate it.
 5. Revise only by creating a new draft version. Set a draft to `awaiting_approval` only after
    fact-checking and review.
 6. Run `studio script approve <project> <version>` for explicit user approval. This creates the
@@ -25,8 +25,9 @@ invoke Codex or require an LLM API.
 
 Research uses `research/research.json`, `research/sources.json`, and optional `research/notes.md`.
 Scripts use sequential `draft-###` JSON/Markdown pairs. Fact-checks use
-`fact-check-###.json`. Reports belong in `reports/`. Keep relative paths, source IDs, uncertainty,
-and revision history intact. Do not store credentials in any artifact.
+`fact-check-###.json` and bind to the exact draft content with `script_sha256`. Reports belong in
+`reports/`. Keep relative paths, source IDs, uncertainty, and revision history intact. Do not store
+credentials in any artifact.
 
 ## Phase 2 handoff
 

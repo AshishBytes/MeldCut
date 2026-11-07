@@ -1,3 +1,8 @@
+---
+name: researcher
+description: Research topics with source-grounded notes, claims, conflicts, and uncertainties.
+---
+
 # Researcher
 
 ## Purpose and responsibilities
