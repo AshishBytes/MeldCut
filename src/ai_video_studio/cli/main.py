@@ -13,6 +13,8 @@ from ai_video_studio.core.logging import configure_logging
 from ai_video_studio.projects.service import ProjectError, ProjectService
 from ai_video_studio.phase1.services import FactCheckService, ResearchService, ScriptService
 from ai_video_studio.phase2.services import FlowPromptService, ScenePlanService
+from ai_video_studio.assets.service import AssetService
+from ai_video_studio.budget.service import BudgetService
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -96,6 +98,30 @@ def build_parser() -> argparse.ArgumentParser:
     review_parser.add_argument("--status", required=True, choices=("reviewing", "approved", "rejected", "retry_pending", "failed", "generated", "downloaded"))
     review_parser.add_argument("--notes", default="")
     review_parser.add_argument("--root", type=Path, default=Path("workspaces/projects"))
+    transition_parser = flow_subparsers.add_parser("transition", help="advance a manual Flow lifecycle state")
+    transition_parser.add_argument("project", type=Path)
+    transition_parser.add_argument("shot_id")
+    transition_parser.add_argument("--status", required=True,
+                                   choices=("ready_for_flow", "generated", "downloaded", "retry_pending", "failed"))
+    transition_parser.add_argument("--downloaded-filename")
+    transition_parser.add_argument("--action-source", default="cli")
+    transition_parser.add_argument("--notes", default="")
+    transition_parser.add_argument("--root", type=Path, default=Path("workspaces/projects"))
+
+    assets_parser = subparsers.add_parser("assets", help="register and validate project assets")
+    assets_sub = assets_parser.add_subparsers(dest="assets_command", required=True)
+    for command in ("status", "scan", "validate", "list", "report"):
+        p = assets_sub.add_parser(command); p.add_argument("project", type=Path); p.add_argument("--root", type=Path, default=Path("workspaces/projects"))
+    p = assets_sub.add_parser("show"); p.add_argument("project", type=Path); p.add_argument("asset_id"); p.add_argument("--root", type=Path, default=Path("workspaces/projects"))
+    p = assets_sub.add_parser("register"); p.add_argument("project", type=Path); p.add_argument("shot_id"); p.add_argument("file_path", type=Path); p.add_argument("--asset-type", default="flow_video"); p.add_argument("--asset-source", default="flow_generated"); p.add_argument("--scene-id"); p.add_argument("--attempt-id"); p.add_argument("--prompt-id"); p.add_argument("--prompt-version"); p.add_argument("--notes", default=""); p.add_argument("--root", type=Path, default=Path("workspaces/projects"))
+
+    budget_parser = subparsers.add_parser("budget", help="estimate and record manual Flow credits")
+    budget_sub = budget_parser.add_subparsers(dest="budget_command", required=True)
+    for command in ("estimate", "show", "report"):
+        p = budget_sub.add_parser(command); p.add_argument("project", type=Path); p.add_argument("--root", type=Path, default=Path("workspaces/projects"))
+    p = budget_sub.add_parser("pricing"); p.add_argument("--path", type=Path, default=Path("config/flow-pricing.json"))
+    p = budget_sub.add_parser("set-balance"); p.add_argument("account"); p.add_argument("--category", required=True); p.add_argument("--balance", required=True, type=float); p.add_argument("--balance-date"); p.add_argument("--expiry-date"); p.add_argument("--notes", default="")
+    p = budget_sub.add_parser("record-charge"); p.add_argument("project", type=Path); p.add_argument("shot_id"); p.add_argument("--actual-credits", required=True, type=float); p.add_argument("--attempt-id"); p.add_argument("--account-alias"); p.add_argument("--source", default="manual_flow_interface"); p.add_argument("--is-retry", action="store_true"); p.add_argument("--notes", default=""); p.add_argument("--root", type=Path, default=Path("workspaces/projects"))
     return parser
 
 
@@ -109,6 +135,8 @@ def main(argv: list[str] | None = None) -> int:
     fact_check_service = FactCheckService()
     scene_service = ScenePlanService()
     flow_service = FlowPromptService(scene_service=scene_service)
+    asset_service = AssetService()
+    budget_service = BudgetService()
 
     try:
         if args.command == "version":
@@ -176,9 +204,33 @@ def main(argv: list[str] | None = None) -> int:
                                               args.requested_duration, args.account_alias, args.downloaded_filename,
                                               args.actual_generation_charge, args.notes, args.root)
                 print(f"Recorded manual Flow submission: {record.record_id}")
-            else:
+            elif args.flow_command == "review":
                 event = flow_service.review(args.project, args.shot_id, args.status, args.notes, args.root)
                 print(f"Recorded Flow review: {event['review_id']}")
+            else:
+                event = flow_service.transition(args.project, args.shot_id, args.status, args.notes,
+                                                args.action_source, args.downloaded_filename, args.root)
+                print(f"Recorded Flow transition: {event['from_status']} -> {event['to_status']}")
+            return 0
+        if args.command == "assets":
+            if args.assets_command == "register":
+                record = asset_service.register(args.project, args.file_path, args.shot_id, asset_type=args.asset_type, asset_source=args.asset_source, scene_id=args.scene_id, attempt_id=args.attempt_id, prompt_id=args.prompt_id, prompt_version=args.prompt_version, notes=args.notes, root=args.root); print(json.dumps(record.to_dict(), indent=2))
+            elif args.assets_command == "list": print(json.dumps(asset_service.read_manifest(args.project, args.root).to_dict(), indent=2))
+            elif args.assets_command == "show":
+                record = next((x for x in asset_service.read_manifest(args.project, args.root).assets if x.asset_id == args.asset_id), None)
+                if record is None: raise ProjectError(f"Unknown asset: {args.asset_id}")
+                print(json.dumps(record.to_dict(), indent=2))
+            else:
+                result = asset_service.scan(args.project, args.root) if args.assets_command in {"status", "scan"} else asset_service.validate(args.project, args.root)
+                print(json.dumps(result, indent=2));
+                if args.assets_command == "validate" and not result.get("valid"): return 1
+            return 0
+        if args.command == "budget":
+            if args.budget_command == "pricing": print(json.dumps(budget_service.pricing(args.path), indent=2))
+            elif args.budget_command == "set-balance": print(json.dumps(budget_service.set_balance(args.account, args.category, args.balance, balance_date=args.balance_date, expiry_date=args.expiry_date, notes=args.notes), indent=2))
+            elif args.budget_command == "record-charge": print(json.dumps(budget_service.record_charge(args.project, args.shot_id, args.actual_credits, attempt_id=args.attempt_id, account_alias=args.account_alias, source=args.source, notes=args.notes, is_retry=args.is_retry, root=args.root), indent=2))
+            elif args.budget_command == "show": print(json.dumps(budget_service.show(args.project, args.root), indent=2))
+            else: print(json.dumps(budget_service.report(args.project, args.root), indent=2))
             return 0
         parser.print_help()
         return 0

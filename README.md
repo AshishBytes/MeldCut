@@ -86,6 +86,7 @@ studio flow validate <project>
 studio flow status <project>
 studio flow record <project> <shot_id> --model <manual-label>
 studio flow review <project> <shot_id> --status approved --notes "Human review"
+studio flow transition <project> <shot_id> --status generated --notes "Manual result confirmed"
 ```
 
 Scene plans are bound to `scripts/approved.json` and its SHA-256 content hash. Flow generation
@@ -97,3 +98,30 @@ or downloaded a clip automatically.
 Google Flow browser automation or API integration, VoiceStudio, actual audio timing, FFmpeg/Remotion
 rendering, ASS subtitles, budgets, quality checks, final export, and a dashboard remain deferred.
 Google Flow remains a manual prompt/download step; no official API or browser automation is assumed.
+
+## Phase 3 assets and budgets
+
+Register a manually downloaded clip without overwriting the original:
+
+```text
+studio assets register <project> <shot-id> <file> --attempt-id <generation-record-id>
+studio assets validate <project>
+studio assets report <project>
+```
+
+Asset copies use unique names under `assets/generated/<shot-id>/`; the append-only manifest records
+checksums and inspection results. FFprobe is used when installed. Without FFprobe, technical media
+metadata remains explicitly unverified. Registration does not mark a Flow shot downloaded or
+approved; approval requires a validated asset linked to the generation attempt.
+
+Pricing is editable in `config/flow-pricing.json`. It is intentionally empty until a source-dated
+entry is verified against the current Flow interface and [official Flow credit documentation](https://support.google.com/flow/answer/16526234).
+The budget service supports multiple pricing models, provisional estimated-script budgets, manual
+balances, and manually entered actual charges:
+
+```text
+studio budget pricing
+studio budget estimate <project>
+studio budget record-charge <project> <shot-id> --actual-credits N --attempt-id ID
+studio budget set-balance <account> --category daily_free --balance 50
+```

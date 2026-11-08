@@ -23,24 +23,6 @@
       "importance_score": 8,
       "quality_tier": "B",
       "generation_status": "ready_for_flow"
-    },
-    {
-      "prompt_id": "b3f4b4a2-4c15-4b5f-8f9d-7f1a54f7c102",
-      "project_id": "f8a2c5ee-82a2-4721-8d78-275dce7a68cf",
-      "scene_id": "scene-001",
-      "shot_id": "shot-002",
-      "prompt_version": "001",
-      "prompt_text": "Vertical 9:16 educational motion-graphic-style shot. The blue route on a clean map separates into three simple illustrated panels that appear in sequence. Centered composition, gentle lateral reveal, soft even daylight impression, restrained blue-and-white palette, one ordered visual action, no text or captions inside the generated footage.",
-      "negative_prompt": "No logos, no dense UI, no unreadable labels, no unrelated objects, no conflicting color palette, no rapid cuts.",
-      "aspect_ratio": "9:16",
-      "requested_resolution": null,
-      "model_or_generation_mode": "manual Flow submission; model unverified",
-      "estimated_duration": 2.5,
-      "reference_assets": [],
-      "continuity_instructions": ["Continue visual-language-clean from shot-001; preserve the blue-white palette and simple educational geometry."],
-      "importance_score": 6,
-      "quality_tier": "B",
-      "generation_status": "planned"
     }
   ]
 }

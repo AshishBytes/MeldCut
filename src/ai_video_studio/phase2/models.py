@@ -332,6 +332,8 @@ class GenerationRecord:
     actual_generation_charge: float | None
     review_status: str
     notes: str
+    recorded_at: str | None = None
+    action_source: str = "cli"
 
     @classmethod
     def from_dict(cls, data: dict[str, Any]) -> "GenerationRecord":
@@ -351,7 +353,13 @@ class GenerationRecord:
         notes = data.get("notes", "")
         if not isinstance(notes, str):
             raise ArtifactValidationError("notes must be a string")
+        recorded_at = data.get("recorded_at")
+        if recorded_at is not None:
+            _timestamp(data, "recorded_at")
+        action_source = data.get("action_source", "cli")
+        if not isinstance(action_source, str) or not action_source.strip():
+            raise ArtifactValidationError("action_source must be a non-empty string")
         return cls(record_id, data["shot_id"], data["prompt_id"], data["prompt_version"], data.get("model"),
                    data.get("resolution"), data.get("requested_duration"), data.get("account_alias"),
                    data.get("submission_date"), data.get("download_date"), data.get("downloaded_filename"),
-                   data.get("actual_generation_charge"), review, notes)
+                   data.get("actual_generation_charge"), review, notes, recorded_at, action_source)

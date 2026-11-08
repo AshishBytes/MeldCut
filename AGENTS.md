@@ -43,8 +43,24 @@ or dashboard behavior to Phase 1.
 3. Ask Codex to use `.agents/skills/flow-prompt-generator/SKILL.md` with the validated scene plan.
 4. Save versioned `flow/prompts-###.json` and validate with `studio flow validate <project>`.
 5. Submit prompts to Google Flow manually. Use `studio flow record` only for a manually confirmed
-   submission, and `studio flow review` for a human review event. The CLI never claims generation
-   or download success by itself.
+   submission. Advance confirmed lifecycle states with `studio flow transition` and use
+   `studio flow review` for human review events. The CLI never claims generation or download
+   success by itself.
 
 Phase 2 must bind scene plans to the exact approved script hash, preserve all prior versions, and
 leave `actual_audio` timing unused until a later audio phase.
+
+## Phase 3 workflow
+
+Assets are append-only records in `assets/manifest.json`; originals are preserved and registered
+copies use unique names under type-specific asset folders. Register a confirmed Flow download with
+its generation attempt ID using `studio assets register`, then validate it. Registration alone does
+not change the Flow lifecycle. A shot cannot be approved until its downloaded Flow asset is
+registered and validated.
+
+Flow budgets are provisional until actual narration exists. Pricing is configuration, not code;
+unverified entries never produce authoritative totals. Use `studio budget estimate`, `show`,
+`report`, `pricing`, `set-balance`, and `record-charge`. Balances and actual charges are manual.
+Never store credentials or claim Flow generation/download success without a manual confirmation.
+
+Rendering, audio integration, subtitles, Flow automation, and dashboard work remain deferred.

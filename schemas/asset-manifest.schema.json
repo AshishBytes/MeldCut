@@ -1,0 +1,6 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": ["schema_version", "manifest_version", "assets", "events"],
+  "properties": {"schema_version":{"type":"integer"},"manifest_version":{"type":"integer"},"assets":{"type":"array","items":{"type":"object","required":["asset_id","project_id","asset_type","relative_path","file_size","sha256","validation_status","review_status"]}},"events":{"type":"array"}}
+}

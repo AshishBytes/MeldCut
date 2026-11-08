@@ -26,6 +26,18 @@ class Phase2Error(ProjectError):
 
 VERSION_PATTERN = re.compile(r"^(?:scene-plan-|prompts-)?([0-9]{3})\.json$")
 FILENAME_PATTERN = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]*$")
+TRANSITIONS: dict[str, set[str]] = {
+    "planned": {"ready_for_flow"},
+    "ready_for_flow": {"submitted_manually"},
+    "submitted_manually": {"generated", "failed"},
+    "generated": {"downloaded", "failed"},
+    "downloaded": {"reviewing", "failed"},
+    "reviewing": {"approved", "rejected", "failed"},
+    "approved": set(),
+    "rejected": {"retry_pending"},
+    "retry_pending": {"ready_for_flow"},
+    "failed": {"retry_pending"},
+}
 
 
 def _model_error(exc: ArtifactValidationError, path: Path) -> Phase2Error:
@@ -191,7 +203,9 @@ class FlowPromptService:
         plan = self.scene_service.validate(project_path, root)
         if package.project_id != plan.project_id or package.scene_plan_id != plan.scene_plan_id or package.scene_plan_version != plan.version:
             raise Phase2Error("Prompt package does not identify the current scene plan")
-        shot_ids = {shot.shot_id for shot in plan.shots}
+        shot_sources = {shot.shot_id: shot.asset_source for shot in plan.shots}
+        shot_ids = set(shot_sources)
+        expected_prompt_shots = {shot_id for shot_id, source in shot_sources.items() if source == "flow_generated"}
         prompt_ids: set[str] = set()
         prompt_shots: set[str] = set()
         for prompt in package.prompts:
@@ -199,10 +213,12 @@ class FlowPromptService:
                 raise Phase2Error(f"Duplicate prompt ID: {prompt.prompt_id}")
             if prompt.shot_id not in shot_ids:
                 raise Phase2Error(f"Prompt references unknown shot: {prompt.shot_id}")
+            if shot_sources[prompt.shot_id] != "flow_generated":
+                raise Phase2Error(f"Non-generated shot must not have a Flow prompt: {prompt.shot_id}")
             prompt_ids.add(prompt.prompt_id)
             prompt_shots.add(prompt.shot_id)
-        if prompt_shots != shot_ids:
-            raise Phase2Error("Prompt package must contain exactly one prompt per shot")
+        if prompt_shots != expected_prompt_shots:
+            raise Phase2Error("Prompt package must contain exactly one prompt for each flow_generated shot")
         return package
 
     def validate(self, project: Path, root: Path = Path("workspaces/projects")) -> FlowPromptPackage:
@@ -217,8 +233,11 @@ class FlowPromptService:
             data = json.loads(log_path.read_text(encoding="utf-8"))
             records = [GenerationRecord.from_dict(item) for item in data.get("records", [])]
             reviews = data.get("reviews", [])
+            transitions = data.get("transitions", [])
             if not isinstance(reviews, list):
                 raise ArtifactValidationError("reviews must be an array")
+            if not isinstance(transitions, list):
+                raise ArtifactValidationError("transitions must be an array")
         except (json.JSONDecodeError, ArtifactValidationError) as exc:
             raise Phase2Error(f"Invalid generation log: {exc}") from exc
         by_status: dict[str, int] = {}
@@ -226,10 +245,16 @@ class FlowPromptService:
         for review in reviews:
             if isinstance(review, dict) and isinstance(review.get("shot_id"), str) and isinstance(review.get("status"), str):
                 latest_reviews[review["shot_id"]] = review["status"]
+        latest_transitions: dict[str, str] = {}
+        for transition in transitions:
+            if isinstance(transition, dict) and isinstance(transition.get("record_id"), str) and isinstance(transition.get("to_status"), str):
+                latest_transitions[transition["record_id"]] = transition["to_status"]
         for record in records:
-            effective_status = latest_reviews.get(record.shot_id, record.review_status)
+            effective_status = latest_transitions.get(record.record_id, record.review_status)
+            if record.record_id not in latest_transitions:
+                effective_status = latest_reviews.get(record.shot_id, effective_status)
             by_status[effective_status] = by_status.get(effective_status, 0) + 1
-        return {"records": len(records), "reviews": len(reviews), "by_status": by_status}
+        return {"records": len(records), "reviews": len(reviews), "transitions": len(transitions), "by_status": by_status}
 
     def record(self, project: Path, shot_id: str, model: str | None = None, resolution: str | None = None,
                requested_duration: float | None = None, account_alias: str | None = None,
@@ -247,41 +272,127 @@ class FlowPromptService:
             raise Phase2Error("actual_generation_charge must be non-negative")
         project_path = self.storage.ensure_directories(project, root)
         log = self._read_log(project_path)
+        shot_records = [item for item in log["records"] if item.get("shot_id") == shot_id]
+        prompt_status = self._prompt_status(prompt.generation_status, shot_id, log["transitions"])
+        if shot_records:
+            latest_record = shot_records[-1]
+            current_status = self._record_status(latest_record, log["transitions"])
+            if current_status == "approved" and latest_record.get("prompt_version") != prompt.prompt_version:
+                pass
+            elif current_status not in {"retry_pending", "ready_for_flow"}:
+                raise Phase2Error("A generation record already exists for this shot; use an explicit retry event first")
+        elif prompt_status != "ready_for_flow":
+            raise Phase2Error(f"Shot must be ready_for_flow before submission; current status is {prompt_status}")
         for item in log["records"]:
-            if item["shot_id"] == shot_id and item["prompt_id"] == prompt.prompt_id and item["prompt_version"] == prompt.prompt_version:
+            if item["shot_id"] == shot_id and item["prompt_id"] == prompt.prompt_id and item["prompt_version"] == prompt.prompt_version and not shot_records:
                 raise Phase2Error("A generation record already exists for this shot and prompt version")
         record = GenerationRecord(str(uuid4()), shot_id, prompt.prompt_id, prompt.prompt_version, model,
                                   resolution, requested_duration, account_alias, _now(), None,
-                                  downloaded_filename, actual_generation_charge, "submitted_manually", notes)
+                                  downloaded_filename, actual_generation_charge, "submitted_manually", notes, _now(), "cli")
         log["records"].append(record.__dict__)
+        if shot_records and self._record_status(shot_records[-1], log["transitions"]) == "approved" and shot_records[-1].get("prompt_version") != prompt.prompt_version:
+            previous_status = prompt_status
+        else:
+            previous_status = self._record_status(shot_records[-1], log["transitions"]) if shot_records else prompt_status
+        log["transitions"].append(self._transition_event(shot_id, record.record_id, previous_status,
+                                                         "submitted_manually", "cli", notes))
         self._write_log(project_path, log)
         return record
 
     def review(self, project: Path, shot_id: str, status: str, notes: str = "",
                root: Path = Path("workspaces/projects")) -> dict[str, Any]:
-        if status not in {"reviewing", "approved", "rejected", "retry_pending", "failed", "generated", "downloaded"}:
-            raise Phase2Error("review status must be reviewing, approved, rejected, retry_pending, failed, generated, or downloaded")
-        project_path = self.storage.ensure_directories(project, root)
+        if status not in {"reviewing", "approved", "rejected"}:
+            raise Phase2Error("review status must be reviewing, approved, or rejected")
+        event = self.transition(project, shot_id, status, notes, "cli", root=root)
+        project_path = self.storage.project_path(project, root)
         log = self._read_log(project_path)
-        if not any(item.get("shot_id") == shot_id for item in log["records"]):
-            raise Phase2Error(f"No generation record exists for shot: {shot_id}")
-        event = {"review_id": str(uuid4()), "shot_id": shot_id, "status": status, "notes": notes, "reviewed_at": _now()}
-        log["reviews"].append(event)
+        log["reviews"].append({"review_id": str(uuid4()), "shot_id": shot_id, "status": status,
+                                "notes": notes, "reviewed_at": event["transitioned_at"],
+                                "action_source": "cli", "transition_id": event["transition_id"]})
         self._write_log(project_path, log)
         return event
+
+    def transition(self, project: Path, shot_id: str, status: str, notes: str = "",
+                   action_source: str = "cli", downloaded_filename: str | None = None,
+                   root: Path = Path("workspaces/projects")) -> dict[str, Any]:
+        if status not in TRANSITIONS:
+            raise Phase2Error(f"Unknown generation status: {status}")
+        if not action_source.strip():
+            raise Phase2Error("action_source must not be empty")
+        if status in {"generated", "downloaded", "approved", "rejected", "failed", "retry_pending"} and not notes.strip():
+            raise Phase2Error(f"A note is required for {status} transitions")
+        if downloaded_filename is not None and (Path(downloaded_filename).name != downloaded_filename or not FILENAME_PATTERN.fullmatch(downloaded_filename) or Path(downloaded_filename).suffix.lower() not in {".mp4", ".mov", ".webm"}):
+            raise Phase2Error("downloaded_filename must be a safe video filename without path separators")
+        package = self.read_latest(project, root)
+        prompt = next((item for item in package.prompts if item.shot_id == shot_id), None)
+        if prompt is None:
+            raise Phase2Error(f"No prompt found for shot: {shot_id}")
+        project_path = self.storage.ensure_directories(project, root)
+        log = self._read_log(project_path)
+        shot_records = [item for item in log["records"] if item.get("shot_id") == shot_id]
+        if not shot_records:
+            current_status = self._prompt_status(prompt.generation_status, shot_id, log["transitions"])
+            if status != "ready_for_flow" or current_status != "planned":
+                raise Phase2Error(f"Shot has no generation record; only planned -> ready_for_flow is allowed (current: {current_status})")
+            event = self._transition_event(shot_id, None, current_status, status, action_source, notes)
+            log["transitions"].append(event)
+            self._write_log(project_path, log)
+            return event
+        record = shot_records[-1]
+        current_status = self._record_status(record, log["transitions"])
+        if status == "downloaded" and current_status != "generated":
+            raise Phase2Error("A shot cannot be downloaded before it is generated")
+        if status == "reviewing" and current_status != "downloaded":
+            raise Phase2Error("A shot cannot enter review before it is downloaded")
+        if status not in TRANSITIONS[current_status]:
+            raise Phase2Error(f"Invalid generation transition: {current_status} -> {status}")
+        if status == "downloaded":
+            if not downloaded_filename:
+                raise Phase2Error("downloaded requires --downloaded-filename as manual confirmation")
+        if status == "approved":
+            from ai_video_studio.assets.service import AssetService
+            if not AssetService().has_valid_asset(project_path, shot_id, record.get("record_id")):
+                raise Phase2Error("A shot cannot be approved until its downloaded Flow asset is registered and validated")
+        event = self._transition_event(shot_id, record["record_id"], current_status, status, action_source, notes, downloaded_filename)
+        log["transitions"].append(event)
+        self._write_log(project_path, log)
+        return event
+
+    @staticmethod
+    def _transition_event(shot_id: str, record_id: str | None, from_status: str, to_status: str,
+                          action_source: str, notes: str, downloaded_filename: str | None = None) -> dict[str, Any]:
+        return {"transition_id": str(uuid4()), "shot_id": shot_id, "record_id": record_id,
+                "from_status": from_status, "to_status": to_status, "transitioned_at": _now(),
+                "action_source": action_source, "notes": notes, "downloaded_filename": downloaded_filename}
+
+    @staticmethod
+    def _record_status(record: dict[str, Any], transitions: list[dict[str, Any]]) -> str:
+        status = record.get("review_status", "submitted_manually")
+        for transition in transitions:
+            if transition.get("record_id") == record.get("record_id"):
+                status = transition.get("to_status", status)
+        return status
+
+    @classmethod
+    def _prompt_status(cls, default_status: str, shot_id: str, transitions: list[dict[str, Any]]) -> str:
+        status = default_status
+        for transition in transitions:
+            if transition.get("record_id") is None and transition.get("shot_id") == shot_id:
+                status = transition.get("to_status", status)
+        return status
 
     @staticmethod
     def _read_log(project_path: Path) -> dict[str, list[dict[str, Any]]]:
         path = project_path / "flow" / "generation-log.json"
         if not path.is_file():
-            return {"records": [], "reviews": []}
+            return {"records": [], "reviews": [], "transitions": []}
         try:
             data = json.loads(path.read_text(encoding="utf-8"))
         except json.JSONDecodeError as exc:
             raise Phase2Error(f"Invalid generation log: {exc.msg}") from exc
-        if not isinstance(data, dict) or not isinstance(data.get("records", []), list) or not isinstance(data.get("reviews", []), list):
-            raise Phase2Error("Generation log must contain records and reviews arrays")
-        return {"records": data.get("records", []), "reviews": data.get("reviews", [])}
+        if not isinstance(data, dict) or not isinstance(data.get("records", []), list) or not isinstance(data.get("reviews", []), list) or not isinstance(data.get("transitions", []), list):
+            raise Phase2Error("Generation log must contain records, reviews, and transitions arrays")
+        return {"records": data.get("records", []), "reviews": data.get("reviews", []), "transitions": data.get("transitions", [])}
 
     def _write_log(self, project_path: Path, log: dict[str, list[dict[str, Any]]]) -> None:
         self.storage.replace_json(project_path, "flow/generation-log.json", log, project_path.parent.parent)

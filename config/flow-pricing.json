@@ -1,5 +1,13 @@
 {
-  "note": "Pricing is intentionally not populated in Phase 0; verify current pricing manually before use.",
   "provider": "google_flow",
-  "automated_api": false
+  "automated_api": false,
+  "retry_reserve_percent": 20,
+  "quality_strategy": {
+    "A": {"resolution": "720p", "model": "Omni Flash 1.2", "generation_mode": "standard"},
+    "B": {"resolution": "360p", "model": "Omni Flash 1.2", "generation_mode": "standard"},
+    "C": {"resolution": "360p", "model": "Omni Flash 1.2", "generation_mode": "standard"}
+  },
+  "entries": [],
+  "verification_policy": "An empty registry is intentional. Add source-dated entries only after checking the current Flow interface and official documentation. Unverified entries are never used as authoritative estimates.",
+  "official_reference": "https://support.google.com/flow/answer/16526234"
 }

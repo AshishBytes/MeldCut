@@ -25,6 +25,19 @@ class Phase2Tests(unittest.TestCase):
         self.script_hash = hashlib.sha256((self.project / "scripts" / "approved.json").read_bytes()).hexdigest()
         continuity = {"entries": [{"continuity_id": "location-phone", "entity_type": "location", "description": "A modern city street", "attributes": {"palette": "cool blue"}}]}
         (self.project / "scenes" / "continuity.json").write_text(json.dumps(continuity), encoding="utf-8")
+        # Phase 3 approval integrity: the fixture represents a previously
+        # validated downloaded asset without requiring a real media file.
+        (self.project / "assets" / "manifest.json").write_text(json.dumps({
+            "schema_version": 1, "manifest_version": 1, "assets": [{
+                "asset_id": str(uuid4()), "project_id": self.project_id, "shot_id": "shot-001",
+                "scene_id": "scene-001", "asset_type": "flow_video", "original_filename": "fixture.mp4",
+                "stored_filename": "fixture.mp4", "relative_path": "assets/generated/shot-001/fixture.mp4",
+                "file_size": 1, "sha256": "0" * 64, "mime_type": "video/mp4", "extension": ".mp4",
+                "registered_at": "2026-11-08T00:00:00+00:00", "asset_source": "flow_generated",
+                "validation_status": "valid", "review_status": "unreviewed", "metadata": {}, "notes": "fixture"
+            }], "events": []}), encoding="utf-8")
+        (self.project / "assets" / "generated" / "shot-001").mkdir(parents=True, exist_ok=True)
+        (self.project / "assets" / "generated" / "shot-001" / "fixture.mp4").write_bytes(b"fixture")
         self.write_plan()
 
     def tearDown(self) -> None:
@@ -95,6 +108,17 @@ class Phase2Tests(unittest.TestCase):
         with self.assertRaisesRegex(Phase2Error, "stale"):
             ScenePlanService().validate(self.project, self.root)
 
+    def test_new_scene_plan_version_does_not_overwrite_previous_version(self) -> None:
+        original_path = self.project / "scenes" / "scene-plan-001.json"
+        original_content = original_path.read_text(encoding="utf-8")
+        next_path = self.project / "scenes" / "scene-plan-002.json"
+        next_data = json.loads(original_content)
+        next_data["version"] = "002"
+        next_data["scene_plan_id"] = str(uuid4())
+        next_path.write_text(json.dumps(next_data), encoding="utf-8")
+        self.assertEqual(original_path.read_text(encoding="utf-8"), original_content)
+        self.assertEqual(ScenePlanService().validate(self.project, self.root).version, "002")
+
     def test_invalid_shot_order_gap_and_narration_coverage_fail(self) -> None:
         shots = [self.shot("shot-001", "scene-001", 1, 0, 2, "First sentence."),
                  self.shot("shot-002", "scene-001", 3, 2.5, 4, "Wrong sentence.")]
@@ -120,14 +144,83 @@ class Phase2Tests(unittest.TestCase):
         (self.project / "flow" / "prompts-001.json").write_text(json.dumps(self.prompt_package()), encoding="utf-8")
         service = FlowPromptService()
         record = service.record(self.project, "shot-001", model="manual-flow", resolution="unverified", root=self.root)
+        manifest_path = self.project / "assets" / "manifest.json"
+        manifest = json.loads(manifest_path.read_text(encoding="utf-8")); manifest["assets"][0]["generation_attempt_id"] = record.record_id
+        manifest_path.write_text(json.dumps(manifest), encoding="utf-8")
         self.assertEqual(record.review_status, "submitted_manually")
+        with self.assertRaisesRegex(Phase2Error, "cannot be downloaded"):
+            service.transition(self.project, "shot-001", "downloaded", "Too early", root=self.root)
+        with self.assertRaisesRegex(Phase2Error, "before it is downloaded"):
+            service.review(self.project, "shot-001", "reviewing", "Too early", self.root)
+        with self.assertRaises(Phase2Error):
+            service.review(self.project, "shot-001", "approved", "Too early", self.root)
+        service.transition(self.project, "shot-001", "generated", "Manual generation result confirmed.", root=self.root)
+        service.transition(self.project, "shot-001", "downloaded", "Downloaded file confirmed.", "file-check", "shot-001.mp4", self.root)
+        service.review(self.project, "shot-001", "reviewing", "Ready for human review.", self.root)
+        service.review(self.project, "shot-001", "approved", "Human review passed.", self.root)
         with self.assertRaisesRegex(Phase2Error, "already exists"):
             service.record(self.project, "shot-001", model="manual-flow", root=self.root)
-        event = service.review(self.project, "shot-001", "approved", "Human review passed.", self.root)
-        self.assertEqual(event["status"], "approved")
+        log = json.loads((self.project / "flow" / "generation-log.json").read_text(encoding="utf-8"))
+        self.assertTrue(all(item["transitioned_at"] and item["action_source"] for item in log["transitions"]))
+        self.assertEqual(log["transitions"][-1]["to_status"], "approved")
         self.assertEqual(service.generation_status(self.project, self.root)["by_status"], {"approved": 1})
         with self.assertRaisesRegex(Phase2Error, "safe video filename"):
             service.record(self.project, "shot-002", downloaded_filename="..\\outside.mp4", root=self.root)
+
+    def test_rejected_and_failed_shots_require_explicit_retry(self) -> None:
+        (self.project / "flow" / "prompts-001.json").write_text(json.dumps(self.prompt_package()), encoding="utf-8")
+        service = FlowPromptService()
+        first = service.record(self.project, "shot-001", root=self.root)
+        manifest_path = self.project / "assets" / "manifest.json"
+        manifest = json.loads(manifest_path.read_text(encoding="utf-8")); manifest["assets"][0]["generation_attempt_id"] = first.record_id
+        manifest_path.write_text(json.dumps(manifest), encoding="utf-8")
+        service.transition(self.project, "shot-001", "generated", "Generated result confirmed.", root=self.root)
+        service.transition(self.project, "shot-001", "downloaded", "Downloaded result confirmed.", "file-check", "first.mp4", self.root)
+        service.review(self.project, "shot-001", "reviewing", "Review started.", self.root)
+        service.review(self.project, "shot-001", "rejected", "Continuity mismatch.", self.root)
+        with self.assertRaisesRegex(Phase2Error, "retry event"):
+            service.record(self.project, "shot-001", root=self.root)
+        service.transition(self.project, "shot-001", "retry_pending", "Retry explicitly requested.", root=self.root)
+        service.transition(self.project, "shot-001", "ready_for_flow", "Retry is ready for manual submission.", root=self.root)
+        retry = service.record(self.project, "shot-001", root=self.root)
+        self.assertNotEqual(retry.record_id, "")
+        self.assertEqual(service.generation_status(self.project, self.root)["records"], 2)
+        with self.assertRaises(Phase2Error):
+            service.transition(self.project, "shot-001", "downloaded", "Invalid retry transition.", "cli", "retry.mp4", self.root)
+
+    def test_rejected_attempt_does_not_invalidate_previous_approved_attempt(self) -> None:
+        prompt_path = self.project / "flow" / "prompts-001.json"
+        prompt_path.write_text(json.dumps(self.prompt_package()), encoding="utf-8")
+        service = FlowPromptService()
+        first = service.record(self.project, "shot-001", root=self.root)
+        manifest_path = self.project / "assets" / "manifest.json"
+        manifest = json.loads(manifest_path.read_text(encoding="utf-8")); manifest["assets"][0]["generation_attempt_id"] = first.record_id
+        manifest_path.write_text(json.dumps(manifest), encoding="utf-8")
+        service.transition(self.project, "shot-001", "generated", "First result confirmed.", root=self.root)
+        service.transition(self.project, "shot-001", "downloaded", "First download confirmed.", "file-check", "first.mp4", self.root)
+        service.review(self.project, "shot-001", "reviewing", "First review.", self.root)
+        service.review(self.project, "shot-001", "approved", "First attempt approved.", self.root)
+        package = self.prompt_package()
+        package["prompts"][0]["prompt_id"] = str(uuid4())
+        package["prompts"][0]["prompt_version"] = "002"
+        prompt_path.write_text(json.dumps(package), encoding="utf-8")
+        service.record(self.project, "shot-001", root=self.root)
+        service.transition(self.project, "shot-001", "generated", "Second result confirmed.", root=self.root)
+        service.transition(self.project, "shot-001", "downloaded", "Second download confirmed.", "file-check", "second.mp4", self.root)
+        service.review(self.project, "shot-001", "reviewing", "Second review.", self.root)
+        service.review(self.project, "shot-001", "rejected", "Second attempt rejected for continuity.", self.root)
+        self.assertEqual(service.generation_status(self.project, self.root)["by_status"], {"approved": 1, "rejected": 1})
+
+    def test_failed_shot_requires_explicit_retry_before_resubmission(self) -> None:
+        (self.project / "flow" / "prompts-001.json").write_text(json.dumps(self.prompt_package()), encoding="utf-8")
+        service = FlowPromptService()
+        service.record(self.project, "shot-001", root=self.root)
+        service.transition(self.project, "shot-001", "failed", "Manual submission failed.", root=self.root)
+        with self.assertRaisesRegex(Phase2Error, "retry event"):
+            service.record(self.project, "shot-001", root=self.root)
+        service.transition(self.project, "shot-001", "retry_pending", "Retry explicitly requested after failure.", root=self.root)
+        service.transition(self.project, "shot-001", "ready_for_flow", "Retry ready for manual submission.", root=self.root)
+        self.assertEqual(service.record(self.project, "shot-001", root=self.root).review_status, "submitted_manually")
 
     def test_prompt_unknown_shot_fails(self) -> None:
         package = self.prompt_package()
@@ -135,3 +228,16 @@ class Phase2Tests(unittest.TestCase):
         (self.project / "flow" / "prompts-001.json").write_text(json.dumps(package), encoding="utf-8")
         with self.assertRaisesRegex(Phase2Error, "unknown shot"):
             FlowPromptService().validate(self.project, self.root)
+
+    def test_non_generated_shots_do_not_require_or_accept_flow_prompts(self) -> None:
+        plan_path = self.project / "scenes" / "scene-plan-001.json"
+        plan = json.loads(plan_path.read_text(encoding="utf-8"))
+        plan["shots"][1]["asset_source"] = "motion_graphic"
+        plan_path.write_text(json.dumps(plan), encoding="utf-8")
+        package = self.prompt_package()
+        (self.project / "flow" / "prompts-001.json").write_text(json.dumps(package), encoding="utf-8")
+        with self.assertRaisesRegex(Phase2Error, "Non-generated shot"):
+            FlowPromptService().validate(self.project, self.root)
+        package["prompts"] = package["prompts"][:1]
+        (self.project / "flow" / "prompts-001.json").write_text(json.dumps(package), encoding="utf-8")
+        self.assertEqual(len(FlowPromptService().validate(self.project, self.root).prompts), 1)

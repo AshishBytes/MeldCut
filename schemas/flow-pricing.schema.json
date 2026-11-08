@@ -1,0 +1,6 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": ["provider", "entries", "quality_strategy"],
+  "properties": {"provider":{"type":"string"},"retry_reserve_percent":{"type":"number","minimum":0},"entries":{"type":"array"},"quality_strategy":{"type":"object"}}
+}

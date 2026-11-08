@@ -1,0 +1,22 @@
+{
+  "entries": [
+    {
+      "continuity_id": "phone-device",
+      "entity_type": "object",
+      "description": "A modern dark smartphone with a thin blue edge and minimal interface.",
+      "attributes": {"appearance": "dark glass rectangle", "accent": "blue edge"}
+    },
+    {
+      "continuity_id": "cool-blue-style",
+      "entity_type": "style",
+      "description": "Clean educational visual language using cool blue, graphite, and soft white.",
+      "attributes": {"palette": "cool blue and graphite", "contrast": "clear and restrained"}
+    },
+    {
+      "continuity_id": "city-street",
+      "entity_type": "environment",
+      "description": "A modern city street used as a recurring open-sky environment.",
+      "attributes": {"time_of_day": "late morning", "lighting": "soft daylight"}
+    }
+  ]
+}
