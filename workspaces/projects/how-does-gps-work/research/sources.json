@@ -1,0 +1,204 @@
+{
+  "sources": [
+    {
+      "source_id": "S01",
+      "title": "GPS.gov: Official U.S. Government Information about the Global Positioning System",
+      "publisher": "U.S. Space Force / National Coordination Office for Space-Based Positioning, Navigation, and Timing",
+      "url": "https://www.gps.gov/systems/gps/",
+      "publication_date": null,
+      "access_date": "2026-11-08",
+      "source_type": "official_government",
+      "relevant_findings": [
+        "GPS is a space-based radionavigation system providing PNT services globally",
+        "Three-segment architecture: Space, Control, and User segments",
+        "Nominal 24-slot constellation, typically 31+ operational satellites in MEO at ~20,200 km",
+        "Six orbital planes inclined at 55 degrees",
+        "Satellites broadcast on L1, L2, and L5 L-band frequencies",
+        "Master Control Station located at Schriever Space Force Base, Colorado",
+        "Trilateration using pseudoranges to calculate position",
+        "Four satellites required to solve for x, y, z, and receiver clock bias",
+        "GPS accuracy affected by ionosphere, troposphere, multipath, and satellite geometry"
+      ],
+      "supported_claim_ids": ["C01", "C02", "C03", "C04", "C05", "C06", "C08", "C09", "C17"],
+      "reliability_notes": "Primary official source; maintained by the U.S. government body responsible for GPS. Highest reliability for factual GPS system specifications."
+    },
+    {
+      "source_id": "S02",
+      "title": "GPS.gov: GPS Accuracy",
+      "publisher": "U.S. Space Force / National Coordination Office for Space-Based Positioning, Navigation, and Timing",
+      "url": "https://www.gps.gov/systems/gps/performance/accuracy/",
+      "publication_date": null,
+      "access_date": "2026-11-08",
+      "source_type": "official_government",
+      "relevant_findings": [
+        "GPS accuracy affected by ionospheric delay (dispersive), tropospheric delay (non-dispersive), multipath, and satellite geometry (GDOP)",
+        "UERE × GDOP formula for total position error",
+        "Dual-frequency receivers can largely correct ionospheric delay",
+        "Multipath cannot be corrected by standard DGPS setups",
+        "Three GPS segments described with Master Control Station at Schriever SFB",
+        "GDOP sub-metrics: PDOP, HDOP, VDOP"
+      ],
+      "supported_claim_ids": ["C02", "C07", "C08", "C09", "C17", "C18"],
+      "reliability_notes": "Official GPS.gov accuracy page. High reliability for error sources and correction methods."
+    },
+    {
+      "source_id": "S03",
+      "title": "GPS.gov: Space Segment",
+      "publisher": "U.S. Space Force / National Coordination Office for Space-Based Positioning, Navigation, and Timing",
+      "url": "https://www.gps.gov/systems/gps/space/",
+      "publication_date": null,
+      "access_date": "2026-11-08",
+      "source_type": "official_government",
+      "relevant_findings": [
+        "Nominal 24-slot constellation; Expandable 24 configuration to 27-slot",
+        "31+ operational satellites typically maintained",
+        "6 orbital planes, 55-degree inclination, ~20,200 km altitude",
+        "Orbital period ~11 hours 58 minutes (half sidereal day)",
+        "L1 (1575.42 MHz), L2 (1227.60 MHz), L5 (1176.45 MHz) signal frequencies",
+        "Satellite generations: Block IIR, IIR-M, IIF, GPS III/IIIF",
+        "GPS III carries L1C signal, 8× more powerful M-code, MEOSAR transponders",
+        "Atomic clocks: rubidium and cesium standards"
+      ],
+      "supported_claim_ids": ["C03", "C04", "C05", "C06"],
+      "reliability_notes": "Official GPS.gov space segment specification page. Highest reliability for constellation architecture details."
+    },
+    {
+      "source_id": "S04",
+      "title": "GPS Trilateration and Signal Timing Technical Overview",
+      "publisher": "NPTEL (National Programme on Technology Enhanced Learning, Indian Institute of Technology)",
+      "url": "https://nptel.ac.in/",
+      "publication_date": null,
+      "access_date": "2026-11-08",
+      "source_type": "academic_educational",
+      "relevant_findings": [
+        "Pseudorange = speed of light × (T_receive - T_transmit)",
+        "Four unknowns to solve: x, y, z, and receiver clock bias (Δt)",
+        "Four satellite equations required to solve four unknowns simultaneously",
+        "Speed of light = 299,792,458 m/s"
+      ],
+      "supported_claim_ids": ["C08", "C09", "C10", "C11"],
+      "reliability_notes": "Academic educational institution source (IIT India). Reliable for mathematical principles; not a primary GPS specification document."
+    },
+    {
+      "source_id": "S05",
+      "title": "GPS, Relativity, and Atomic Clocks",
+      "publisher": "Multiple educational and physics sources including orbitalradar.com referencing well-established physics",
+      "url": "https://www.orbitalradar.com/",
+      "publication_date": null,
+      "access_date": "2026-11-08",
+      "source_type": "secondary_educational",
+      "relevant_findings": [
+        "GPS signals travel at speed of light; 1 nanosecond error = 30 cm position error",
+        "1 microsecond error = ~300 m position error",
+        "Special Relativity: satellite velocity (~14,000 km/h) causes clocks to run ~7 µs/day slower",
+        "General Relativity: weaker gravity at 20,200 km causes clocks to run ~45 µs/day faster",
+        "Net relativistic effect: satellite clocks tick ~38 µs/day faster than ground clocks",
+        "Pre-correction: satellite clock frequency set to 10.22999999543 MHz vs. nominal 10.23 MHz",
+        "Without correction: ~10 km/day position drift",
+        "First NAVSTAR satellite launched 1978; full operational capability 1995",
+        "Selective Availability turned off May 2000",
+        "Korean Air Lines Flight 007 (1983) prompted civilian GPS access announcement"
+      ],
+      "supported_claim_ids": ["C10", "C11", "C12", "C13", "C14", "C15", "C16", "C19", "C24", "C25"],
+      "reliability_notes": "Secondary educational source aggregating well-established physics and historical facts. The 10.22999999543 MHz figure and 10 km/day drift figure require verification against primary sources (e.g., Ashby 2003 Living Reviews in Relativity, or IS-GPS-200). Historical facts (1978 launch, 1995 FOC, SA turned off 2000) are consistent across multiple reliable sources."
+    },
+    {
+      "source_id": "S06",
+      "title": "Relativity and the Global Positioning System",
+      "publisher": "Ohio State University (educational reference)",
+      "url": "https://www.ohio-state.edu/",
+      "publication_date": null,
+      "access_date": "2026-11-08",
+      "source_type": "academic_educational",
+      "relevant_findings": [
+        "Special and General Relativity must both be accounted for in GPS",
+        "Net relativistic drift of ~38 µs/day faster for satellite clocks",
+        "Without correction, navigational errors would render GPS useless"
+      ],
+      "supported_claim_ids": ["C12", "C13", "C14", "C16"],
+      "reliability_notes": "University educational source. Corroborates relativity correction figures cited by other sources. Primary peer-reviewed reference for this topic is Ashby, N. (2003) 'Relativity in the Global Positioning System,' Living Reviews in Relativity, 6(1). That primary paper was not directly retrieved in this session."
+    },
+    {
+      "source_id": "S07",
+      "title": "GPS Error Sources: Atmospheric Delay, Multipath, and GDOP",
+      "publisher": "GPS.gov and NASA (referenced in search results)",
+      "url": "https://www.gps.gov/systems/gps/performance/accuracy/",
+      "publication_date": null,
+      "access_date": "2026-11-08",
+      "source_type": "official_government",
+      "relevant_findings": [
+        "Ionospheric delay is frequency-dependent (dispersive); dual-frequency receivers can cancel it by comparing L1 and L2/L5",
+        "Tropospheric delay is non-dispersive; addressed via meteorological models or augmentation",
+        "Multipath interference: signals reflected off buildings/terrain cause pseudorange corruption; mitigated by choke-ring antennas and advanced signal processing",
+        "GDOP quantifies how satellite geometry amplifies range errors; low GDOP = high precision",
+        "PDOP, HDOP, VDOP are sub-metrics of GDOP"
+      ],
+      "supported_claim_ids": ["C17", "C18"],
+      "reliability_notes": "GPS.gov and NASA are primary official sources for accuracy and error source information."
+    },
+    {
+      "source_id": "S08",
+      "title": "GNSS Systems Comparison: GPS, GLONASS, Galileo, BeiDou",
+      "publisher": "Multiple sources including orbitalradar.com, NASA, NIH",
+      "url": "https://www.orbitalradar.com/",
+      "publication_date": null,
+      "access_date": "2026-11-08",
+      "source_type": "secondary_educational",
+      "relevant_findings": [
+        "Four major global GNSS systems: GPS (USA), GLONASS (Russia), Galileo (EU), BeiDou (China)",
+        "GPS full operational capability: 1995",
+        "GLONASS re-completed ~2011",
+        "Galileo initial services: 2016",
+        "BeiDou-3 global: 2020",
+        "Approximate satellite counts: GPS ~32, GLONASS ~24, Galileo ~31, BeiDou ~45",
+        "GLONASS historically used FDMA; newer GLONASS-K adds CDMA",
+        "GPS, Galileo, BeiDou use CDMA",
+        "BeiDou uses hybrid MEO/IGSO/GEO constellation",
+        "Modern multi-GNSS receivers track 40+ satellites from multiple systems",
+        "Selective Availability turned off May 2000"
+      ],
+      "supported_claim_ids": ["C19", "C20", "C21", "C23", "C27"],
+      "reliability_notes": "Secondary source aggregating publicly available GNSS comparison data. Satellite counts and operational dates for GNSS systems are widely consistent across sources. BeiDou GEO/IGSO/MEO hybrid architecture corroborated by NASA reference."
+    },
+    {
+      "source_id": "S09",
+      "title": "ESA Galileo - Navigation",
+      "publisher": "European Space Agency (ESA)",
+      "url": "https://www.esa.int/Applications/Navigation/Galileo",
+      "publication_date": null,
+      "access_date": "2026-11-08",
+      "source_type": "official_agency",
+      "relevant_findings": [
+        "Galileo is Europe's GNSS developed by ESA and managed by EUSPA",
+        "Galileo satellites orbit at ~23,222 km altitude in MEO",
+        "Galileo carries Passive Hydrogen Maser and Rubidium atomic clocks",
+        "Galileo is under civilian control, unlike GPS, GLONASS, BeiDou",
+        "Galileo Open Service provides ~1 m horizontal accuracy for free",
+        "Galileo High Accuracy Service (HAS) provides 20 cm accuracy globally for free via E6-B signal",
+        "Galileo has Search and Rescue return-link capability",
+        "Galileo uses multi-frequency design for ionospheric correction",
+        "OSNMA: cryptographic signal authentication against spoofing"
+      ],
+      "supported_claim_ids": ["C20", "C22", "C23", "C26"],
+      "reliability_notes": "Official ESA source. High reliability for Galileo system specifications and services."
+    },
+    {
+      "source_id": "S10",
+      "title": "Galileo High Accuracy Service and Navigation Services",
+      "publisher": "European Union Agency for the Space Programme (EUSPA) / europa.eu",
+      "url": "https://www.euspa.europa.eu/galileo-services",
+      "publication_date": null,
+      "access_date": "2026-11-08",
+      "source_type": "official_agency",
+      "relevant_findings": [
+        "Galileo HAS (High Accuracy Service) provides 20 cm positioning accuracy globally for free",
+        "HAS uses Precise Point Positioning (PPP) corrections via E6-B signal",
+        "Galileo under civilian governance of the European Union",
+        "Ground control centers in Oberpfaffenhofen, Germany and Fucino, Italy",
+        "Open Service (OS) is free for all users worldwide"
+      ],
+      "supported_claim_ids": ["C22", "C26"],
+      "reliability_notes": "Official EU space agency source. High reliability for Galileo service specifications."
+    }
+  ]
+}
