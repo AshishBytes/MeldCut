@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import os
 import shutil
 import subprocess
 from pathlib import Path
@@ -14,9 +15,12 @@ def inspect_audio(path: Path) -> tuple[str, dict[str, Any], list[str]]:
     if size == 0:
         return "invalid", {"file_size": 0}, ["file is zero bytes"]
     metadata: dict[str, Any] = {"file_size": size}
-    executable = shutil.which("ffprobe")
+    configured = os.environ.get("AI_VIDEO_STUDIO_FFPROBE")
+    executable = configured if configured else shutil.which("ffprobe")
     if executable is None:
         return "uninspectable", metadata, ["ffprobe is unavailable; audio metadata is unverified"]
+    if configured and not Path(configured).is_file():
+        return "uninspectable", metadata, [f"configured ffprobe does not exist: {configured}"]
     try:
         result = subprocess.run(
             [executable, "-v", "error", "-print_format", "json", "-show_format", "-show_streams", str(path)],

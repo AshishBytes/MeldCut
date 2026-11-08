@@ -1,0 +1,14 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": ["subtitle_id", "audio_id", "audio_sha256", "alignment_id", "alignment_sha256", "script_version", "script_sha256", "ass_relative_path", "ass_sha256", "status"],
+  "properties": {
+    "subtitle_id": {"type": "string"}, "audio_id": {"type": "string"},
+    "audio_sha256": {"type": "string", "pattern": "^[0-9a-fA-F]{64}$"},
+    "alignment_id": {"type": "string"}, "alignment_sha256": {"type": "string", "pattern": "^[0-9a-fA-F]{64}$"},
+    "script_version": {"type": "string"}, "script_sha256": {"type": "string", "pattern": "^[0-9a-fA-F]{64}$"},
+    "ass_relative_path": {"type": "string"}, "ass_sha256": {"type": "string", "pattern": "^[0-9a-fA-F]{64}$"},
+    "status": {"enum": ["generated", "validated", "approved", "stale", "failed"]}
+  },
+  "additionalProperties": true
+}

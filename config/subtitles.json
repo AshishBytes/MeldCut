@@ -1,0 +1,17 @@
+{
+  "words_per_caption": 8,
+  "max_line_length": 34,
+  "min_caption_duration": 0.6,
+  "max_caption_duration": 5.0,
+  "max_words_per_minute": 220,
+  "word_highlight": true,
+  "font_name": "Arial",
+  "font_size": 72,
+  "primary_colour": "&H00FFFFFF",
+  "highlight_colour": "&H0000D7FF",
+  "outline_colour": "&H00000000",
+  "back_colour": "&H80000000",
+  "outline": 3,
+  "shadow": 1,
+  "margin_v": 220
+}

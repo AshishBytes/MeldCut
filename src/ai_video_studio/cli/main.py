@@ -17,6 +17,7 @@ from ai_video_studio.assets.service import AssetService
 from ai_video_studio.budget.service import BudgetService
 from ai_video_studio.phase4.service import AudioService
 from ai_video_studio.phase5a.service import RenderService
+from ai_video_studio.phase5b.service import SubtitleService
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -138,12 +139,25 @@ def build_parser() -> argparse.ArgumentParser:
     for command in ("status", "test"):
         p = provider_sub.add_parser(command); p.add_argument("project", type=Path); p.add_argument("--provider", default="voicestudio_local_api"); p.add_argument("--root", type=Path, default=Path("workspaces/projects"))
 
+    subtitles_parser = subparsers.add_parser("subtitles", help="manage checksum-bound ASS subtitles")
+    subtitles_sub = subtitles_parser.add_subparsers(dest="subtitles_command", required=True)
+    p = subtitles_sub.add_parser("status"); p.add_argument("project", type=Path); p.add_argument("--root", type=Path, default=Path("workspaces/projects"))
+    p = subtitles_sub.add_parser("transcript"); p.add_argument("project", type=Path); p.add_argument("audio_id"); p.add_argument("--root", type=Path, default=Path("workspaces/projects"))
+    p = subtitles_sub.add_parser("align"); p.add_argument("project", type=Path); p.add_argument("audio_id"); p.add_argument("script_version"); p.add_argument("--root", type=Path, default=Path("workspaces/projects"))
+    p = subtitles_sub.add_parser("import-alignment"); p.add_argument("project", type=Path); p.add_argument("audio_id"); p.add_argument("file", type=Path); p.add_argument("--root", type=Path, default=Path("workspaces/projects"))
+    p = subtitles_sub.add_parser("validate"); p.add_argument("project", type=Path); p.add_argument("--root", type=Path, default=Path("workspaces/projects"))
+    p = subtitles_sub.add_parser("generate"); p.add_argument("project", type=Path); p.add_argument("--alignment-id"); p.add_argument("--root", type=Path, default=Path("workspaces/projects"))
+    p = subtitles_sub.add_parser("show"); p.add_argument("project", type=Path); p.add_argument("--root", type=Path, default=Path("workspaces/projects"))
+    p = subtitles_sub.add_parser("approve"); p.add_argument("project", type=Path); p.add_argument("--subtitle-id"); p.add_argument("--root", type=Path, default=Path("workspaces/projects"))
+    p = subtitles_sub.add_parser("export-ass"); p.add_argument("project", type=Path); p.add_argument("--subtitle-id"); p.add_argument("--root", type=Path, default=Path("workspaces/projects"))
+
     render_parser = subparsers.add_parser("render", help="prepare and render deterministic media outputs")
     render_sub = render_parser.add_subparsers(dest="render_command", required=True)
     for command in ("status", "inspect", "prepare", "timeline", "validate", "execute", "report"):
         p = render_sub.add_parser(command)
         p.add_argument("project", type=Path)
         if command in {"prepare", "timeline", "execute"}: p.add_argument("--audio-id")
+        if command == "execute": p.add_argument("--subtitles", action="store_true", help="burn in the approved ASS subtitle artifact")
         if command == "inspect": p.add_argument("--asset-id")
         p.add_argument("--root", type=Path, default=Path("workspaces/projects"))
     p = render_sub.add_parser("cancel"); p.add_argument("project", type=Path); p.add_argument("render_id"); p.add_argument("--root", type=Path, default=Path("workspaces/projects"))
@@ -293,12 +307,28 @@ def main(argv: list[str] | None = None) -> int:
                     print(json.dumps({"assets": results}, indent=2))
             elif args.render_command == "timeline": print(json.dumps(render_service.timeline(args.project, args.root, args.audio_id), indent=2))
             elif args.render_command == "prepare": print(json.dumps(render_service.prepare(args.project, args.root, args.audio_id), indent=2))
-            elif args.render_command == "execute": print(json.dumps(render_service.execute(args.project, args.root, args.audio_id), indent=2))
+            elif args.render_command == "execute": print(json.dumps(render_service.execute(args.project, args.root, args.audio_id, args.subtitles), indent=2))
             else:
                 status = render_service.status(args.project, args.root)
                 valid = all(item.get("status") == "complete" and item.get("validation", {}).get("valid") for item in status["renders"])
                 print(json.dumps({"valid": valid, **status}, indent=2))
                 if not valid: return 1
+            return 0
+        if args.command == "subtitles":
+            subtitle_service = SubtitleService()
+            if args.subtitles_command == "status": print(json.dumps(subtitle_service.status(args.project, args.root), indent=2))
+            elif args.subtitles_command == "transcript": print(json.dumps(subtitle_service.transcript_status(args.project, args.audio_id, args.root), indent=2))
+            elif args.subtitles_command == "align": print(json.dumps(subtitle_service.align_status(args.project, args.audio_id, args.script_version, args.root), indent=2))
+            elif args.subtitles_command == "import-alignment": print(json.dumps(subtitle_service.import_alignment(args.project, args.audio_id, args.file, args.root).to_dict(), indent=2))
+            elif args.subtitles_command == "validate": print(json.dumps(subtitle_service.validate(args.project, args.root), indent=2))
+            elif args.subtitles_command == "generate": print(json.dumps(subtitle_service.generate(args.project, args.root, args.alignment_id).to_dict(), indent=2))
+            elif args.subtitles_command == "approve": print(json.dumps(subtitle_service.approve(args.project, args.root, args.subtitle_id).to_dict(), indent=2))
+            elif args.subtitles_command == "export-ass":
+                data = subtitle_service.status(args.project, args.root)
+                candidates = [item for item in data["subtitles"] if not args.subtitle_id or item["subtitle_id"] == args.subtitle_id]
+                if not candidates: raise ProjectError("No subtitle artifact found")
+                print(json.dumps(candidates[-1], indent=2))
+            else: print(json.dumps(subtitle_service.status(args.project, args.root), indent=2))
             return 0
         parser.print_help()
         return 0

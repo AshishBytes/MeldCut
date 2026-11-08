@@ -7,7 +7,9 @@ from uuid import UUID
 from ai_video_studio.phase1.models import ArtifactValidationError
 
 ANALYSIS_STATUSES = {"pending", "successful", "partially_successful", "failed"}
-ALIGNMENT_STATUSES = {"pending", "successful", "partially_successful", "failed"}
+# Phase 4 keeps automatic analysis pending when no engine is available. Phase 5B
+# adds explicit manual/stale/unavailable states without changing that behavior.
+ALIGNMENT_STATUSES = {"pending", "unavailable", "generated", "manually_aligned", "verified", "rejected", "stale", "failed", "successful", "partially_successful"}
 
 
 def _required(data: dict[str, Any], name: str) -> Any:

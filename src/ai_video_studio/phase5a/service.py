@@ -126,12 +126,16 @@ class RenderService:
         self._atomic_json(path / "renders" / f"preparation-{uuid4()}.json", result)
         return result
 
-    def execute(self, project: Path, root: Path = Path("workspaces/projects"), audio_id: str | None = None) -> dict:
+    def execute(self, project: Path, root: Path = Path("workspaces/projects"), audio_id: str | None = None, subtitles: bool = False) -> dict:
         path = self._project(project, root)
         timeline = self.timeline(project, root, audio_id)
+        subtitle_provenance = None
+        if subtitles:
+            from ai_video_studio.phase5b.service import SubtitleService
+            subtitle_provenance = SubtitleService(self.storage).approved_for_audio(project, timeline.get("audio_id") or "", root)
         render_id = str(uuid4())
         output = path / "outputs" / f"render-{render_id}.mp4"
-        manifest = RenderManifest(render_id, timeline["project_id"], timeline["scene_plan_version"], timeline["scene_plan_sha256"], timeline.get("audio_id") or "", timeline.get("audio_sha256") or "", timeline["timing_basis"], self.profile.__dict__, {"preset":"medium","crf":18,"pixel_format":self.profile.pixel_format}, timeline["shots"], str(output.relative_to(path)).replace("\\", "/"), "running", datetime.now(timezone.utc).isoformat())
+        manifest = RenderManifest(render_id, timeline["project_id"], timeline["scene_plan_version"], timeline["scene_plan_sha256"], timeline.get("audio_id") or "", timeline.get("audio_sha256") or "", timeline["timing_basis"], self.profile.__dict__, {"preset":"medium","crf":18,"pixel_format":self.profile.pixel_format}, timeline["shots"], str(output.relative_to(path)).replace("\\", "/"), "running", datetime.now(timezone.utc).isoformat(), subtitle_provenance=subtitle_provenance)
         manifest_path = path / "renders" / f"render-{render_id}.json"; self._atomic_json(manifest_path, manifest.to_dict())
         concat = path / "tmp" / f"concat-{render_id}.txt"; concat.parent.mkdir(parents=True, exist_ok=True)
         try:
@@ -146,7 +150,13 @@ class RenderService:
                 lines.append(f"duration {item['duration_seconds']}")
             concat.write_text("\n".join(lines) + "\n", encoding="utf-8")
             audio = self.audio.show(project, timeline["audio_id"], root)
-            process = self.toolchain().start_ffmpeg(["-y", "-f", "concat", "-safe", "0", "-i", str(concat), "-i", str(path / audio.relative_path), "-map", "0:v:0", "-map", "1:a:0", "-t", str(timeline["actual_duration_seconds"]), "-c:v", "libx264", "-preset", "medium", "-crf", "18", "-pix_fmt", self.profile.pixel_format, "-r", str(self.profile.fps), "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", str(output)])
+            args = ["-y", "-f", "concat", "-safe", "0", "-i", str(concat), "-i", str(path / audio.relative_path), "-map", "0:v:0", "-map", "1:a:0", "-t", str(timeline["actual_duration_seconds"])]
+            if subtitle_provenance:
+                ass_path = (path / subtitle_provenance["ass_relative_path"]).resolve()
+                escaped = ass_path.as_posix().replace("\\", "\\\\").replace(":", "\\:").replace("'", "\\'")
+                args.extend(["-vf", f"subtitles='{escaped}'"])
+            args.extend(["-c:v", "libx264", "-preset", "medium", "-crf", "18", "-pix_fmt", self.profile.pixel_format, "-r", str(self.profile.fps), "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", str(output)])
+            process = self.toolchain().start_ffmpeg(args)
             manifest.process_id = process.pid; self._atomic_json(manifest_path, manifest.to_dict())
             try:
                 _, stderr = process.communicate(timeout=300)

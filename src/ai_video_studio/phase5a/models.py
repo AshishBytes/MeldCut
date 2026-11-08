@@ -51,6 +51,7 @@ class RenderManifest:
     validation: dict[str, Any] | None = None
     error: str | None = None
     process_id: int | None = None
+    subtitle_provenance: dict[str, Any] | None = None
 
     def to_dict(self) -> dict[str, Any]:
         return asdict(self)

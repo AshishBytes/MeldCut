@@ -63,7 +63,8 @@ unverified entries never produce authoritative totals. Use `studio budget estima
 `report`, `pricing`, `set-balance`, and `record-charge`. Balances and actual charges are manual.
 Never store credentials or claim Flow generation/download success without a manual confirmation.
 
-Rendering, audio integration, subtitles, Flow automation, and dashboard work remain deferred.
+Rendering and audio integration are implemented in the later phase sections below. Flow automation
+and dashboard work remain deferred.
 
 ## Phase 4 audio workflow
 
@@ -87,4 +88,10 @@ validated with FFprobe after rendering.
 
 Executable discovery uses PATH first, then `AI_VIDEO_STUDIO_FFMPEG`/`AI_VIDEO_STUDIO_FFPROBE`, then
 the editable `config/media-tools.json`; no paths are hardcoded. Subtitles, Remotion, publishing,
-Flow automation, and semantic speech alignment remain deferred.
+Automatic speech recognition and forced alignment remain unavailable unless a verified local engine
+is installed. Phase 5B uses manually supplied, checksum-bound timestamps and one authoritative ASS
+artifact. Use `studio subtitles import-alignment <project> <audio-id> <file>` with exact current
+audio/script checksums, then `studio subtitles generate`, review, and explicitly approve it. The
+`studio render execute --subtitles` option requires that approved current ASS artifact and records
+its provenance. Never treat proportional scene timing as speech alignment. Remotion, publishing,
+Flow automation, and dashboard work remain deferred.

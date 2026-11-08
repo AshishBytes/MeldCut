@@ -1,6 +1,7 @@
 import json
 import tempfile
 import unittest
+import os
 from pathlib import Path
 from unittest.mock import patch
 from uuid import uuid4
@@ -70,6 +71,13 @@ class Phase4Tests(unittest.TestCase):
         timeline = service.timeline(self.project, artifact.audio_id, self.root)
         self.assertEqual(timeline["status"], "pending")
         self.assertEqual(timeline["shots"], [])
+
+    def test_explicit_ffprobe_environment_path_is_used(self):
+        service = AudioService()
+        with patch.dict(os.environ, {"AI_VIDEO_STUDIO_FFPROBE": str(self.source)}):
+            with patch("ai_video_studio.phase4.inspection.subprocess.run", return_value=FakeProbeResult()), patch("ai_video_studio.phase4.inspection.shutil.which", return_value=None):
+                artifact = service.import_manual(self.project, self.source, root=self.root)
+        self.assertEqual(artifact.technical_metadata.inspection_status, "valid")
 
     def test_alignment_requires_matching_approved_script_and_remains_pending(self):
         service = AudioService(); artifact = service.import_manual(self.project, self.source, root=self.root)

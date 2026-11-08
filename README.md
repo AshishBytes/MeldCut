@@ -165,3 +165,23 @@ Phase 5A creates normalized, narration-only intermediate MP4 files and unique re
 Flow assets remain immutable. Rendering requires approved, checksum-valid video assets and a
 technically valid Phase 4 narration artifact. Motion-graphic entries remain explicit placeholders;
 execution stops until a later rendering phase supplies them.
+
+## Phase 5B subtitles
+
+ASS is the authoritative subtitle artifact. Automatic transcription and forced alignment are not
+installed or claimed. Supply explicitly verified manual timestamps bound to the current approved
+script and imported audio:
+
+```powershell
+studio subtitles import-alignment my-first-reel <audio-id> .\alignment.json
+studio subtitles generate my-first-reel
+studio subtitles validate my-first-reel
+studio subtitles approve my-first-reel
+studio render execute my-first-reel --audio-id <audio-id> --subtitles
+```
+
+The alignment JSON requires exact `audio_sha256` and `script_sha256` values, explicit words and
+sentences, and `timestamp_provenance`. Stale checksums, overlaps, out-of-bounds timestamps, and
+word text that differs from the approved narration are rejected. Each ASS file is unique and
+checksum-bound to its audio, alignment, script, and configuration. Without `--subtitles`, Phase
+5A rendering is unchanged.

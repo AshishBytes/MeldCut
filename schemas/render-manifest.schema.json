@@ -7,6 +7,7 @@
     "scene_plan_version": {"type": "string"}, "scene_plan_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
     "audio_id": {"type": "string", "format": "uuid"}, "audio_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
     "timing_basis": {"enum": ["estimated_script", "actual_audio"]}, "output_profile": {"type": "object"},
-    "sources": {"type": "array"}, "output_path": {"type": "string"}, "status": {"type": "string"}, "process_id": {"type": ["integer", "null"]}
+    "sources": {"type": "array"}, "output_path": {"type": "string"}, "status": {"type": "string"}, "process_id": {"type": ["integer", "null"]},
+    "subtitle_provenance": {"type": ["object", "null"]}
   }
 }
