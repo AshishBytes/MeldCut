@@ -15,6 +15,7 @@ from ai_video_studio.phase1.services import FactCheckService, ResearchService, S
 from ai_video_studio.phase2.services import FlowPromptService, ScenePlanService
 from ai_video_studio.assets.service import AssetService
 from ai_video_studio.budget.service import BudgetService
+from ai_video_studio.phase4.service import AudioService
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -117,11 +118,24 @@ def build_parser() -> argparse.ArgumentParser:
 
     budget_parser = subparsers.add_parser("budget", help="estimate and record manual Flow credits")
     budget_sub = budget_parser.add_subparsers(dest="budget_command", required=True)
-    for command in ("estimate", "show", "report"):
+    for command in ("show", "report"):
         p = budget_sub.add_parser(command); p.add_argument("project", type=Path); p.add_argument("--root", type=Path, default=Path("workspaces/projects"))
     p = budget_sub.add_parser("pricing"); p.add_argument("--path", type=Path, default=Path("config/flow-pricing.json"))
     p = budget_sub.add_parser("set-balance"); p.add_argument("account"); p.add_argument("--category", required=True); p.add_argument("--balance", required=True, type=float); p.add_argument("--balance-date"); p.add_argument("--expiry-date"); p.add_argument("--notes", default="")
     p = budget_sub.add_parser("record-charge"); p.add_argument("project", type=Path); p.add_argument("shot_id"); p.add_argument("--actual-credits", required=True, type=float); p.add_argument("--attempt-id"); p.add_argument("--account-alias"); p.add_argument("--source", default="manual_flow_interface"); p.add_argument("--is-retry", action="store_true"); p.add_argument("--notes", default=""); p.add_argument("--root", type=Path, default=Path("workspaces/projects"))
+    p = budget_sub.add_parser("estimate"); p.add_argument("project", type=Path); p.add_argument("--timing-basis", choices=("estimated_script", "actual_audio"), default="estimated_script"); p.add_argument("--audio-id"); p.add_argument("--audio-sha256"); p.add_argument("--root", type=Path, default=Path("workspaces/projects"))
+
+    audio_parser = subparsers.add_parser("audio", help="import and inspect narration audio")
+    audio_sub = audio_parser.add_subparsers(dest="audio_command", required=True)
+    p = audio_sub.add_parser("status"); p.add_argument("project", type=Path); p.add_argument("--root", type=Path, default=Path("workspaces/projects"))
+    p = audio_sub.add_parser("import"); p.add_argument("project", type=Path); p.add_argument("file", type=Path); p.add_argument("--script-version"); p.add_argument("--root", type=Path, default=Path("workspaces/projects"))
+    for command in ("inspect", "analyze", "show", "timeline"):
+        p = audio_sub.add_parser(command); p.add_argument("project", type=Path); p.add_argument("audio_id"); p.add_argument("--root", type=Path, default=Path("workspaces/projects"))
+    p = audio_sub.add_parser("align"); p.add_argument("project", type=Path); p.add_argument("audio_id"); p.add_argument("script_version"); p.add_argument("--root", type=Path, default=Path("workspaces/projects"))
+    p = audio_sub.add_parser("validate"); p.add_argument("project", type=Path); p.add_argument("--root", type=Path, default=Path("workspaces/projects"))
+    provider = audio_sub.add_parser("provider"); provider_sub = provider.add_subparsers(dest="provider_command", required=True)
+    for command in ("status", "test"):
+        p = provider_sub.add_parser(command); p.add_argument("project", type=Path); p.add_argument("--provider", default="voicestudio_local_api"); p.add_argument("--root", type=Path, default=Path("workspaces/projects"))
     return parser
 
 
@@ -137,6 +151,7 @@ def main(argv: list[str] | None = None) -> int:
     flow_service = FlowPromptService(scene_service=scene_service)
     asset_service = AssetService()
     budget_service = BudgetService()
+    audio_service = AudioService()
 
     try:
         if args.command == "version":
@@ -230,7 +245,25 @@ def main(argv: list[str] | None = None) -> int:
             elif args.budget_command == "set-balance": print(json.dumps(budget_service.set_balance(args.account, args.category, args.balance, balance_date=args.balance_date, expiry_date=args.expiry_date, notes=args.notes), indent=2))
             elif args.budget_command == "record-charge": print(json.dumps(budget_service.record_charge(args.project, args.shot_id, args.actual_credits, attempt_id=args.attempt_id, account_alias=args.account_alias, source=args.source, notes=args.notes, is_retry=args.is_retry, root=args.root), indent=2))
             elif args.budget_command == "show": print(json.dumps(budget_service.show(args.project, args.root), indent=2))
+            elif args.budget_command == "estimate":
+                timeline = audio_service.timeline(args.project, args.audio_id, args.root) if args.audio_id else None
+                if args.timing_basis == "actual_audio" and (not timeline or timeline.get("status") not in {"provisional_mapping", "successful"}):
+                    raise ProjectError("Actual-audio budget estimates require a verified, non-stale audio timeline")
+                overrides = {item["shot_id"]: item["duration_seconds"] for item in (timeline or {}).get("shots", [])} or None
+                print(json.dumps(budget_service.estimate(args.project, args.root, timing_basis=args.timing_basis, duration_overrides=overrides, audio_sha256=(timeline or {}).get("audio_sha256", args.audio_sha256)), indent=2))
             else: print(json.dumps(budget_service.report(args.project, args.root), indent=2))
+            return 0
+        if args.command == "audio":
+            if args.audio_command == "import": print(json.dumps(audio_service.import_manual(args.project, args.file, args.script_version, args.root).to_dict(), indent=2))
+            elif args.audio_command == "status": print(json.dumps({"artifacts": [item.to_dict() for item in audio_service.list(args.project, args.root)]}, indent=2))
+            elif args.audio_command == "validate": print(json.dumps(audio_service.validate(args.project, args.root), indent=2))
+            elif args.audio_command == "inspect": print(json.dumps(audio_service.show(args.project, args.audio_id, args.root).technical_metadata.__dict__, indent=2))
+            elif args.audio_command == "analyze": print(json.dumps(audio_service.analyze(args.project, args.audio_id, args.root).to_dict(), indent=2))
+            elif args.audio_command == "align": print(json.dumps(audio_service.align(args.project, args.audio_id, args.script_version, args.root).to_dict(), indent=2))
+            elif args.audio_command == "timeline": print(json.dumps(audio_service.timeline(args.project, args.audio_id, args.root), indent=2))
+            elif args.audio_command == "show": print(json.dumps(audio_service.show(args.project, args.audio_id, args.root).to_dict(), indent=2))
+            elif args.provider_command == "status": print(json.dumps(audio_service.provider_status(args.provider), indent=2))
+            else: print(json.dumps(audio_service.provider_test(args.provider), indent=2))
             return 0
         parser.print_help()
         return 0

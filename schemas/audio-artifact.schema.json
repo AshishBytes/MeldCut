@@ -1,0 +1,13 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": ["audio_id", "project_id", "provider", "relative_path", "sha256", "file_size", "script_version", "script_sha256", "technical_metadata", "analysis"],
+  "properties": {
+    "audio_id": {"type": "string", "format": "uuid"}, "project_id": {"type": "string", "format": "uuid"},
+    "provider": {"type": "object", "required": ["provider", "provider_status"]}, "relative_path": {"type": "string"},
+    "sha256": {"type": "string", "pattern": "^[0-9a-fA-F]{64}$"}, "file_size": {"type": "integer", "minimum": 1},
+    "script_version": {"type": ["string", "null"]}, "script_sha256": {"type": ["string", "null"]},
+    "technical_metadata": {"type": "object", "required": ["inspection_status", "file_size"]},
+    "analysis": {"type": "object", "required": ["status"]}
+  }
+}

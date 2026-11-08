@@ -64,3 +64,15 @@ unverified entries never produce authoritative totals. Use `studio budget estima
 Never store credentials or claim Flow generation/download success without a manual confirmation.
 
 Rendering, audio integration, subtitles, Flow automation, and dashboard work remain deferred.
+
+## Phase 4 audio workflow
+
+Manual narration is imported with `studio audio import <project> <file>` and copied into the
+project asset registry without overwriting the original. Audio artifacts bind to the exact approved
+script JSON checksum. `studio audio inspect`, `validate`, `analyze`, `align`, and `timeline` expose
+technical metadata and explicit pending states.
+
+FFprobe is inspection-only. If it is unavailable, duration and codec metadata are not invented and
+the artifact cannot be technically validated. No verified local speech recognizer or forced-aligner
+is installed in this repository, so analysis and word-level alignment remain pending. The
+VoiceStudio adapter is deliberately unconfigured because no local API contract was documented.

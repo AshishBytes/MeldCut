@@ -1,0 +1,6 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": ["audio_id", "audio_sha256", "timing_basis", "actual_duration_seconds", "shots"],
+  "properties": {"timing_basis":{"const":"actual_audio"},"actual_duration_seconds":{"type":["number","null"]},"shots":{"type":"array"}}
+}

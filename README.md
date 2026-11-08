@@ -125,3 +125,23 @@ studio budget estimate <project>
 studio budget record-charge <project> <shot-id> --actual-credits N --attempt-id ID
 studio budget set-balance <account> --category daily_free --balance 50
 ```
+
+## Phase 4 audio ingestion
+
+Import narration only after an approved script exists:
+
+```text
+studio audio import <project> <audio-file>
+studio audio status <project>
+studio audio inspect <project> <audio-id>
+studio audio validate <project>
+studio audio analyze <project> <audio-id>
+studio audio align <project> <audio-id> <script-version>
+studio audio timeline <project> <audio-id>
+studio audio provider status <project>
+```
+
+Manual audio is copied into `assets/audio/` and registered in both the asset manifest and the
+audio manifest. FFprobe is used when available; without it, metadata is explicitly unverified.
+No speech recognition or forced-alignment engine is bundled. The VoiceStudio provider remains an
+explicitly unsupported adapter until a verified local API contract is supplied.

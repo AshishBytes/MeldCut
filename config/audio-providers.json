@@ -1,3 +1,10 @@
 {
-  "providers": ["manual", "voicestudio_local_api"]
+  "providers": ["manual", "voicestudio_local_api"],
+  "manual": {"enabled": true},
+  "voicestudio_local_api": {
+    "enabled": false,
+    "base_url_env": "VOICESTUDIO_BASE_URL",
+    "status": "unsupported_unconfigured",
+    "notes": "No VoiceStudio API documentation or usable local endpoint contract is present in this repository. Configure only after supplying verified documentation."
+  }
 }

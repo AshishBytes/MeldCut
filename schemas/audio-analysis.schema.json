@@ -1,0 +1,6 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": ["status", "speech_segments", "sentence_alignments", "word_alignments", "uncertain_regions"],
+  "properties": {"status":{"enum":["pending","successful","partially_successful","failed"]},"speech_segments":{"type":"array"},"sentence_alignments":{"type":"array"},"word_alignments":{"type":"array"},"uncertain_regions":{"type":"array","items":{"type":"string"}}}
+}

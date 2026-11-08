@@ -16,7 +16,9 @@ class BudgetService:
         return data
     def _budget_path(self, project: Path, root: Path) -> Path:
         p = self.storage.project_path(project, root); (p / "budget").mkdir(parents=True, exist_ok=True); return p
-    def estimate(self, project: Path, root: Path = Path("workspaces/projects"), pricing_path: Path = Path("config/flow-pricing.json")) -> dict:
+    def estimate(self, project: Path, root: Path = Path("workspaces/projects"), pricing_path: Path = Path("config/flow-pricing.json"), *, timing_basis: str = "estimated_script", duration_overrides: dict[str, float] | None = None, audio_sha256: str | None = None) -> dict:
+        if timing_basis == "actual_audio" and not duration_overrides:
+            raise ProjectError("Actual-audio budget estimates require verified audio timeline durations")
         p = self._budget_path(project, root)
         scene_candidates = [p / "scenes" / "scene-plan.json", *sorted((p / "scenes").glob("scene-plan-*.json"))]
         prompt_candidates = [p / "flow" / "prompts.json", *sorted((p / "flow").glob("prompts-*.json"))]
@@ -30,23 +32,24 @@ class BudgetService:
         for shot in scene.get("shots", []):
             if shot.get("asset_source") != "flow_generated": continue
             tier = shot.get("quality_tier"); defaults = strategy.get(tier, {})
+            duration = (duration_overrides or {}).get(shot.get("shot_id"), shot.get("estimated_duration", 0))
             prompt = prompt_by_shot.get(shot.get("shot_id"), {}); model = prompt.get("model_or_generation_mode") or defaults.get("model"); resolution = prompt.get("requested_resolution") or defaults.get("resolution"); mode = defaults.get("generation_mode")
             entry = next((e for e in entries if e.get("model") == model and e.get("resolution") == resolution and (e.get("generation_mode") in (None, mode))), None)
             credits = None; status = "unavailable"
             if entry and entry.get("verification_status") == "verified":
                 method = entry.get("pricing_model")
                 if method == "per_second" and isinstance(entry.get("credits_per_second"), (int,float)):
-                    credits = shot.get("estimated_duration", 0) * entry["credits_per_second"] * entry.get("output_count", 1); status = "verified"
+                    credits = duration * entry["credits_per_second"] * entry.get("output_count", 1); status = "verified"
                 elif method == "fixed_per_generation" and isinstance(entry.get("fixed_credits_per_generation"), (int,float)):
                     credits = entry["fixed_credits_per_generation"] * entry.get("output_count", 1); status = "verified"
                 elif method == "duration_tier":
                     for tier_row in entry.get("duration_tiers", []):
-                        if shot.get("estimated_duration", 0) <= tier_row.get("max_seconds", 0): credits = tier_row.get("credits", 0) * entry.get("output_count", 1); status = "verified"; break
+                        if duration <= tier_row.get("max_seconds", 0): credits = tier_row.get("credits", 0) * entry.get("output_count", 1); status = "verified"; break
             if credits is None: unavailable = True
             else: base += credits
-            rows.append({"shot_id": shot.get("shot_id"), "quality_tier": tier, "model": model, "resolution": resolution, "duration": shot.get("estimated_duration"), "estimated_credits": credits, "status": status})
+            rows.append({"shot_id": shot.get("shot_id"), "quality_tier": tier, "model": model, "resolution": resolution, "duration": duration, "estimated_credits": credits, "status": status})
         reserve_percent = float(self.pricing(pricing_path).get("retry_reserve_percent", 20)); reserve = base * reserve_percent / 100 if not unavailable else None
-        return {"timing_basis":"estimated_script", "estimate_status":"provisional_estimate", "shots":rows, "generated_shot_count":len(rows), "base_generation_credits":base if not unavailable else None, "retry_reserve_percent":reserve_percent, "retry_reserve_credits":reserve, "total_estimated_credits":(base + reserve) if reserve is not None else None, "pricing_available":not unavailable}
+        return {"timing_basis":timing_basis, "estimate_status":"provisional_estimate" if timing_basis == "estimated_script" else "actual_audio_estimate", "audio_sha256":audio_sha256, "shots":rows, "generated_shot_count":len(rows), "base_generation_credits":base if not unavailable else None, "retry_reserve_percent":reserve_percent, "retry_reserve_credits":reserve, "total_estimated_credits":(base + reserve) if reserve is not None else None, "pricing_available":not unavailable}
     def show(self, project: Path, root: Path = Path("workspaces/projects")) -> dict: return self._read_json(self._budget_path(project, root) / "estimate.json", {})
     def report(self, project: Path, root: Path = Path("workspaces/projects")) -> dict:
         estimate = self.estimate(project, root); p = self._budget_path(project, root)
