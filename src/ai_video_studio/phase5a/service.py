@@ -5,6 +5,7 @@ import json
 import os
 import subprocess
 import tempfile
+import hashlib
 from datetime import datetime, timezone
 from pathlib import Path
 from uuid import uuid4
@@ -171,6 +172,9 @@ class RenderService:
             validation = self.validate_output(output)
             if not validation["valid"]: raise ProjectError("Rendered output failed profile validation")
             manifest.status = "complete"; manifest.completed_at = datetime.now(timezone.utc).isoformat(); manifest.validation = validation; manifest.process_id = None
+            manifest.output_sha256 = sha256_file(output)
+            manifest.output_metadata = validation.get("metadata")
+            manifest.tool_versions = {"ffmpeg": self.toolchain().ffmpeg_version, "ffprobe": self.toolchain().ffprobe_version}
         except ProjectError as exc:
             current_manifest = json.loads(manifest_path.read_text(encoding="utf-8")) if manifest_path.is_file() else {}
             if current_manifest.get("status") == "cancelled":

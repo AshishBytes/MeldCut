@@ -185,3 +185,27 @@ sentences, and `timestamp_provenance`. Stale checksums, overlaps, out-of-bounds 
 word text that differs from the approved narration are rejected. Each ASS file is unique and
 checksum-bound to its audio, alignment, script, and configuration. Without `--subtitles`, Phase
 5A rendering is unchanged.
+
+## Phase 5C final QA
+
+After a completed render, run read-only quality assurance:
+
+```powershell
+studio qa inspect <project> <render-id>
+studio qa validate <project> <render-id>
+studio qa frames <project> <render-id>
+studio qa report <project> <render-id>
+```
+
+Frames are stored under `qa/<qa-run-id>/`; reports are written under `reports/` and distinguish
+automated media checks from required manual review. Automated checks cover MP4/H.264/1080x1920/
+24fps/yuv420p, AAC audio, duration consistency, audio signal, output checksum, and subtitle
+provenance. Subtitle visibility, safe-area placement, glyph correctness, semantic synchronization,
+transitions, and black frames remain manual checklist items.
+
+Export an approved ASS artifact without changing the authoritative source:
+
+```powershell
+studio subtitles export-ass <project> --subtitle-id <id>
+studio subtitles export-ass <project> --subtitle-id <id> --destination exports/review/subtitles.ass
+```

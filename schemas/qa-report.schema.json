@@ -1,0 +1,9 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": ["qa_run_id", "render_id", "valid", "checks", "manual_review_required"],
+  "properties": {
+    "qa_run_id": {"type": "string"}, "render_id": {"type": "string"}, "valid": {"type": "boolean"},
+    "checks": {"type": "object"}, "manual_review_required": {"type": "array", "items": {"type": "string"}}
+  }
+}

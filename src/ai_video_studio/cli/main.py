@@ -18,6 +18,7 @@ from ai_video_studio.budget.service import BudgetService
 from ai_video_studio.phase4.service import AudioService
 from ai_video_studio.phase5a.service import RenderService
 from ai_video_studio.phase5b.service import SubtitleService
+from ai_video_studio.phase5c.service import QualityAssuranceService
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -149,7 +150,7 @@ def build_parser() -> argparse.ArgumentParser:
     p = subtitles_sub.add_parser("generate"); p.add_argument("project", type=Path); p.add_argument("--alignment-id"); p.add_argument("--root", type=Path, default=Path("workspaces/projects"))
     p = subtitles_sub.add_parser("show"); p.add_argument("project", type=Path); p.add_argument("--root", type=Path, default=Path("workspaces/projects"))
     p = subtitles_sub.add_parser("approve"); p.add_argument("project", type=Path); p.add_argument("--subtitle-id"); p.add_argument("--root", type=Path, default=Path("workspaces/projects"))
-    p = subtitles_sub.add_parser("export-ass"); p.add_argument("project", type=Path); p.add_argument("--subtitle-id"); p.add_argument("--root", type=Path, default=Path("workspaces/projects"))
+    p = subtitles_sub.add_parser("export-ass"); p.add_argument("project", type=Path); p.add_argument("--subtitle-id"); p.add_argument("--destination", type=Path); p.add_argument("--root", type=Path, default=Path("workspaces/projects"))
 
     render_parser = subparsers.add_parser("render", help="prepare and render deterministic media outputs")
     render_sub = render_parser.add_subparsers(dest="render_command", required=True)
@@ -161,6 +162,13 @@ def build_parser() -> argparse.ArgumentParser:
         if command == "inspect": p.add_argument("--asset-id")
         p.add_argument("--root", type=Path, default=Path("workspaces/projects"))
     p = render_sub.add_parser("cancel"); p.add_argument("project", type=Path); p.add_argument("render_id"); p.add_argument("--root", type=Path, default=Path("workspaces/projects"))
+
+    qa_parser = subparsers.add_parser("qa", help="run final-render quality assurance")
+    qa_sub = qa_parser.add_subparsers(dest="qa_command", required=True)
+    for command in ("status",):
+        p = qa_sub.add_parser(command); p.add_argument("project", type=Path); p.add_argument("--root", type=Path, default=Path("workspaces/projects"))
+    for command in ("inspect", "frames", "validate", "report"):
+        p = qa_sub.add_parser(command); p.add_argument("project", type=Path); p.add_argument("render_id"); p.add_argument("--root", type=Path, default=Path("workspaces/projects"))
     return parser
 
 
@@ -323,12 +331,18 @@ def main(argv: list[str] | None = None) -> int:
             elif args.subtitles_command == "validate": print(json.dumps(subtitle_service.validate(args.project, args.root), indent=2))
             elif args.subtitles_command == "generate": print(json.dumps(subtitle_service.generate(args.project, args.root, args.alignment_id).to_dict(), indent=2))
             elif args.subtitles_command == "approve": print(json.dumps(subtitle_service.approve(args.project, args.root, args.subtitle_id).to_dict(), indent=2))
-            elif args.subtitles_command == "export-ass":
-                data = subtitle_service.status(args.project, args.root)
-                candidates = [item for item in data["subtitles"] if not args.subtitle_id or item["subtitle_id"] == args.subtitle_id]
-                if not candidates: raise ProjectError("No subtitle artifact found")
-                print(json.dumps(candidates[-1], indent=2))
+            elif args.subtitles_command == "export-ass": print(json.dumps(subtitle_service.export_ass(args.project, args.destination, args.root, args.subtitle_id), indent=2))
             else: print(json.dumps(subtitle_service.status(args.project, args.root), indent=2))
+            return 0
+        if args.command == "qa":
+            qa_service = QualityAssuranceService()
+            if args.qa_command == "status":
+                print(json.dumps({"renders": render_service.status(args.project, args.root), "qa_directory": "qa/", "manual_review_required": True}, indent=2))
+            elif args.qa_command == "inspect": print(json.dumps(qa_service.inspect(args.project, args.render_id, args.root), indent=2))
+            elif args.qa_command == "frames": print(json.dumps(qa_service.frames(args.project, args.render_id, args.root), indent=2))
+            elif args.qa_command == "validate":
+                result = qa_service.validate(args.project, args.render_id, args.root); print(json.dumps(result, indent=2)); return 0 if result["valid"] else 1
+            else: print(json.dumps(qa_service.report(args.project, args.render_id, args.root), indent=2))
             return 0
         parser.print_help()
         return 0

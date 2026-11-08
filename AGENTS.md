@@ -95,3 +95,11 @@ audio/script checksums, then `studio subtitles generate`, review, and explicitly
 `studio render execute --subtitles` option requires that approved current ASS artifact and records
 its provenance. Never treat proportional scene timing as speech alignment. Remotion, publishing,
 Flow automation, and dashboard work remain deferred.
+
+## Phase 5C final QA workflow
+
+`studio subtitles export-ass <project> [--subtitle-id ID] [--destination relative/path.ass]` creates
+a new checksum-verified copy inside the project and refuses overwrites. For a completed render use
+`studio qa inspect`, `studio qa validate`, `studio qa frames`, and `studio qa report`. Frames are
+stored under unique `qa/<run-id>/` directories. Reports separate automated media checks from manual
+visual review. OCR, glyph correctness, and semantic subtitle synchronization remain manual checks.

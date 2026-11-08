@@ -89,6 +89,7 @@ class SubtitleArtifact:
     validation: dict[str, Any]
     created_at: str
     approved_at: str | None = None
+    selected_font: dict[str, Any] | None = None
 
     def to_dict(self) -> dict[str, Any]:
         return asdict(self)

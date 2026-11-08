@@ -41,6 +41,7 @@ def inspect_video(path: Path, tools: MediaToolchain) -> dict[str, Any]:
         "pixel_format": video.get("pix_fmt"),
         "audio_stream_present": any(item.get("codec_type") == "audio" for item in streams),
         "audio_codec": next((item.get("codec_name") for item in streams if item.get("codec_type") == "audio"), None),
+        "audio_duration_seconds": _number(next((item.get("duration") for item in streams if item.get("codec_type") == "audio"), None)),
         "streams": streams,
     }
 

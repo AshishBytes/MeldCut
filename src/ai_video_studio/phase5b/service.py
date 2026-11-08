@@ -14,6 +14,7 @@ from ai_video_studio.projects.service import ProjectError
 
 from .alignment import digest_json, validate_alignment_input
 from .ass import generate_ass, validate_ass
+from .fonts import resolve_font
 from .models import AlignmentArtifact, AlignedSentence, AlignedWord, SubtitleArtifact, SubtitleConfig
 
 
@@ -120,7 +121,9 @@ class SubtitleService:
             config_data = json.loads(config_path.read_text(encoding="utf-8")) if config_path.is_file() else {}
         except json.JSONDecodeError as exc:
             raise ProjectError(f"Invalid subtitle configuration: {config_path}") from exc
-        config = SubtitleConfig(**config_data)
+        config = SubtitleConfig(**{key: value for key, value in config_data.items() if key in SubtitleConfig.__dataclass_fields__})
+        selected_font = resolve_font(config.font_name, config_data.get("fallback_fonts", ["Arial", "Nirmala UI", "Segoe UI"]))
+        config.font_name = selected_font["selected"]
         ass = generate_ass(alignment.sentences, alignment.words, config)
         validate_ass(ass)
         subtitle_id = str(uuid4())
@@ -134,8 +137,40 @@ class SubtitleService:
             generation_version="5B-1", ass_relative_path=ass_relative, ass_sha256=sha256_file(ass_path),
             status="validated", validation={"valid": True, "word_highlight": config.word_highlight},
             created_at=datetime.now(timezone.utc).isoformat())
+        artifact.selected_font = selected_font
         self.storage.write_text_new(project, f"subtitles/generated/subtitle-{subtitle_id}.json", json.dumps(artifact.to_dict(), indent=2) + "\n", root)
         return artifact
+
+    def export_ass(self, project: Path, destination: Path | None = None, root: Path = Path("workspaces/projects"),
+                   subtitle_id: str | None = None) -> dict:
+        path = self._project(project, root)
+        files = self._subtitle_files(path)
+        if subtitle_id:
+            files = [item for item in files if item.stem == f"subtitle-{subtitle_id}"]
+        if not files:
+            raise ProjectError("No subtitle artifact found")
+        artifact = self._read_subtitle(files[-1])
+        if artifact.status != "approved":
+            raise ProjectError("Only an approved subtitle artifact can be exported")
+        source = path / artifact.ass_relative_path
+        if not source.is_file() or sha256_file(source) != artifact.ass_sha256:
+            raise ProjectError("Authoritative ASS artifact is missing or has a stale checksum")
+        relative = destination or Path(f"exports/subtitles/{artifact.subtitle_id}.ass")
+        if relative.is_absolute():
+            try:
+                relative = relative.resolve().relative_to(path.resolve())
+            except ValueError as exc:
+                raise ProjectError("ASS export destination must remain inside the project workspace") from exc
+        target = self.storage._safe_path(path, str(relative).replace("\\", "/"))
+        if target.exists():
+            raise ProjectError(f"Refusing to overwrite existing ASS export: {target}")
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_bytes(source.read_bytes())
+        provenance = {"subtitle_id": artifact.subtitle_id, "source_relative_path": artifact.ass_relative_path,
+                      "source_sha256": artifact.ass_sha256, "export_relative_path": str(target.relative_to(path)).replace("\\", "/"),
+                      "export_sha256": sha256_file(target), "created_at": datetime.now(timezone.utc).isoformat()}
+        self.storage.write_json_new(project, f"{str(target.relative_to(path)).replace('\\', '/')}.provenance.json", provenance, root)
+        return provenance
 
     def approve(self, project: Path, root: Path = Path("workspaces/projects"), subtitle_id: str | None = None) -> SubtitleArtifact:
         path = self._project(project, root)

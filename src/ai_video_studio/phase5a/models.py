@@ -52,6 +52,10 @@ class RenderManifest:
     error: str | None = None
     process_id: int | None = None
     subtitle_provenance: dict[str, Any] | None = None
+    output_sha256: str | None = None
+    output_metadata: dict[str, Any] | None = None
+    tool_versions: dict[str, str] | None = None
+    qa: dict[str, Any] | None = None
 
     def to_dict(self) -> dict[str, Any]:
         return asdict(self)
