@@ -1,0 +1,7 @@
+{
+  "ffmpeg_path": null,
+  "ffprobe_path": null,
+  "ffmpeg_env": "AI_VIDEO_STUDIO_FFMPEG",
+  "ffprobe_env": "AI_VIDEO_STUDIO_FFPROBE",
+  "timeout_seconds": 300
+}

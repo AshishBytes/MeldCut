@@ -23,7 +23,7 @@ class AssetService:
     def _write(self, p: Path, manifest: AssetManifest) -> None:
         path = p / "assets" / "manifest.json"; tmp = path.with_suffix(".json.tmp")
         tmp.write_text(json.dumps(manifest.to_dict(), indent=2) + "\n", encoding="utf-8"); tmp.replace(path)
-    def register(self, project: Path, source_file: Path, shot_id: str | None = None, *, asset_type: str = "flow_video", asset_source: str = "flow_generated", scene_id: str | None = None, attempt_id: str | None = None, prompt_id: str | None = None, prompt_version: str | None = None, notes: str = "", root: Path = Path("workspaces/projects")) -> AssetRecord:
+    def register(self, project: Path, source_file: Path, shot_id: str | None = None, *, asset_type: str = "flow_video", asset_source: str = "flow_generated", scene_id: str | None = None, attempt_id: str | None = None, prompt_id: str | None = None, prompt_version: str | None = None, notes: str = "", ffprobe_path: str | None = None, root: Path = Path("workspaces/projects")) -> AssetRecord:
         p = self.ensure_directories(project, root)
         source_input = Path(source_file).expanduser()
         if source_input.is_symlink(): raise ProjectError("Symlink sources are not allowed")
@@ -45,7 +45,7 @@ class AssetService:
         base = f"{shot}_{uuid4().hex[:8]}_v1{source.suffix.lower()}" if shot_id else f"asset_{uuid4().hex[:8]}_v1{source.suffix.lower()}"
         target = target_dir / base
         shutil.copy2(source, target)
-        status, metadata, warnings = inspect_media(target)
+        status, metadata, warnings = inspect_media(target, ffprobe_path=ffprobe_path)
         duplicate = any(a.sha256 == digest for a in manifest.assets)
         if duplicate and status == "valid": status = "valid_with_warnings"
         record = AssetRecord(str(uuid4()), json.loads((p / "project.json").read_text(encoding="utf-8"))["project_id"], shot_id, scene_id, asset_type, source.name, target.name, str(target.relative_to(p)).replace("\\", "/"), target.stat().st_size, digest, mimetypes.guess_type(target.name)[0], target.suffix.lower(), datetime.now(timezone.utc).isoformat(), asset_source, attempt_id, prompt_id, prompt_version, status, "unreviewed", metadata, "; ".join(warnings + (["duplicate SHA-256"] if duplicate else [])) if warnings or duplicate else notes)

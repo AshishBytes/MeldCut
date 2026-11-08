@@ -14,11 +14,11 @@ def sha256_file(path: Path) -> str:
         for block in iter(lambda: handle.read(1024 * 1024), b""): digest.update(block)
     return digest.hexdigest()
 
-def inspect_media(path: Path, expected_aspect: str = "9:16") -> tuple[str, dict[str, Any], list[str]]:
+def inspect_media(path: Path, expected_aspect: str = "9:16", ffprobe_path: str | None = None) -> tuple[str, dict[str, Any], list[str]]:
     if not path.is_file(): return "missing", {}, ["file does not exist"]
     if path.stat().st_size == 0: return "invalid", {"file_size": 0}, ["file is zero bytes"]
     metadata: dict[str, Any] = {"file_size": path.stat().st_size, "extension": path.suffix.lower(), "mime_type": mimetypes.guess_type(path.name)[0]}
-    probe = shutil.which("ffprobe")
+    probe = ffprobe_path or shutil.which("ffprobe")
     if probe is None: return "uninspectable", metadata, ["ffprobe is unavailable; technical metadata is unverified"]
     try:
         result = subprocess.run([probe, "-v", "error", "-print_format", "json", "-show_format", "-show_streams", str(path)], capture_output=True, text=True, timeout=30, check=False)

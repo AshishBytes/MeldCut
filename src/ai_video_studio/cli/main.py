@@ -16,6 +16,7 @@ from ai_video_studio.phase2.services import FlowPromptService, ScenePlanService
 from ai_video_studio.assets.service import AssetService
 from ai_video_studio.budget.service import BudgetService
 from ai_video_studio.phase4.service import AudioService
+from ai_video_studio.phase5a.service import RenderService
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -136,6 +137,16 @@ def build_parser() -> argparse.ArgumentParser:
     provider = audio_sub.add_parser("provider"); provider_sub = provider.add_subparsers(dest="provider_command", required=True)
     for command in ("status", "test"):
         p = provider_sub.add_parser(command); p.add_argument("project", type=Path); p.add_argument("--provider", default="voicestudio_local_api"); p.add_argument("--root", type=Path, default=Path("workspaces/projects"))
+
+    render_parser = subparsers.add_parser("render", help="prepare and render deterministic media outputs")
+    render_sub = render_parser.add_subparsers(dest="render_command", required=True)
+    for command in ("status", "inspect", "prepare", "timeline", "validate", "execute", "report"):
+        p = render_sub.add_parser(command)
+        p.add_argument("project", type=Path)
+        if command in {"prepare", "timeline", "execute"}: p.add_argument("--audio-id")
+        if command == "inspect": p.add_argument("--asset-id")
+        p.add_argument("--root", type=Path, default=Path("workspaces/projects"))
+    p = render_sub.add_parser("cancel"); p.add_argument("project", type=Path); p.add_argument("render_id"); p.add_argument("--root", type=Path, default=Path("workspaces/projects"))
     return parser
 
 
@@ -152,6 +163,7 @@ def main(argv: list[str] | None = None) -> int:
     asset_service = AssetService()
     budget_service = BudgetService()
     audio_service = AudioService()
+    render_service = RenderService()
 
     try:
         if args.command == "version":
@@ -264,6 +276,29 @@ def main(argv: list[str] | None = None) -> int:
             elif args.audio_command == "show": print(json.dumps(audio_service.show(args.project, args.audio_id, args.root).to_dict(), indent=2))
             elif args.provider_command == "status": print(json.dumps(audio_service.provider_status(args.provider), indent=2))
             else: print(json.dumps(audio_service.provider_test(args.provider), indent=2))
+            return 0
+        if args.command == "render":
+            if args.render_command == "cancel": print(json.dumps(render_service.cancel(args.project, args.render_id, args.root), indent=2))
+            elif args.render_command == "status" or args.render_command == "report":
+                print(json.dumps(render_service.status(args.project, args.root), indent=2))
+            elif args.render_command == "inspect":
+                if args.asset_id:
+                    print(json.dumps(render_service.inspect_asset(args.project, args.asset_id, args.root), indent=2))
+                else:
+                    manifest = asset_service.read_manifest(args.project, args.root)
+                    results = []
+                    for asset in manifest.assets:
+                        if asset.asset_type == "flow_video":
+                            results.append({"asset_id": asset.asset_id, "inspection": render_service.inspect_asset(args.project, asset.asset_id, args.root)})
+                    print(json.dumps({"assets": results}, indent=2))
+            elif args.render_command == "timeline": print(json.dumps(render_service.timeline(args.project, args.root, args.audio_id), indent=2))
+            elif args.render_command == "prepare": print(json.dumps(render_service.prepare(args.project, args.root, args.audio_id), indent=2))
+            elif args.render_command == "execute": print(json.dumps(render_service.execute(args.project, args.root, args.audio_id), indent=2))
+            else:
+                status = render_service.status(args.project, args.root)
+                valid = all(item.get("status") == "complete" and item.get("validation", {}).get("valid") for item in status["renders"])
+                print(json.dumps({"valid": valid, **status}, indent=2))
+                if not valid: return 1
             return 0
         parser.print_help()
         return 0

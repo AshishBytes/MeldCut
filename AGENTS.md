@@ -76,3 +76,15 @@ FFprobe is inspection-only. If it is unavailable, duration and codec metadata ar
 the artifact cannot be technically validated. No verified local speech recognizer or forced-aligner
 is installed in this repository, so analysis and word-level alignment remain pending. The
 VoiceStudio adapter is deliberately unconfigured because no local API contract was documented.
+
+## Phase 5A rendering workflow
+
+Use `studio render inspect` to verify registered video assets with real FFprobe, then `timeline` to
+bind approved scene-plan shots to approved assets and verified narration timing. `prepare` creates
+normalized 1080x1920/24fps H.264 derivatives without embedded clip audio. `execute` maps the Phase 4
+narration to those clips and records an immutable-source render manifest. Outputs are unique and are
+validated with FFprobe after rendering.
+
+Executable discovery uses PATH first, then `AI_VIDEO_STUDIO_FFMPEG`/`AI_VIDEO_STUDIO_FFPROBE`, then
+the editable `config/media-tools.json`; no paths are hardcoded. Subtitles, Remotion, publishing,
+Flow automation, and semantic speech alignment remain deferred.

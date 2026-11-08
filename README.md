@@ -145,3 +145,23 @@ Manual audio is copied into `assets/audio/` and registered in both the asset man
 audio manifest. FFprobe is used when available; without it, metadata is explicitly unverified.
 No speech recognition or forced-alignment engine is bundled. The VoiceStudio provider remains an
 explicitly unsupported adapter until a verified local API contract is supplied.
+
+## Phase 5A media preparation and rendering
+
+FFmpeg and FFprobe are discovered from `PATH`, `AI_VIDEO_STUDIO_FFMPEG`/
+`AI_VIDEO_STUDIO_FFPROBE`, or `config/media-tools.json`. They are never downloaded automatically.
+
+```text
+studio render status <project>
+studio render inspect <project> [--asset-id <id>]
+studio render timeline <project> [--audio-id <id>]
+studio render prepare <project> [--audio-id <id>]
+studio render execute <project> --audio-id <id>
+studio render validate <project>
+studio render report <project>
+```
+
+Phase 5A creates normalized, narration-only intermediate MP4 files and unique render outputs. Source
+Flow assets remain immutable. Rendering requires approved, checksum-valid video assets and a
+technically valid Phase 4 narration artifact. Motion-graphic entries remain explicit placeholders;
+execution stops until a later rendering phase supplies them.
