@@ -36,14 +36,15 @@ class RenderService:
             self.tools = MediaToolchain.discover()
         return self.tools
 
-    def _project(self, project: Path, root: Path) -> Path:
+    def _project(self, project: Path, root: Path, create_runtime_dirs: bool = True) -> Path:
         path = self.storage.project_path(project, root)
-        (path / "renders").mkdir(parents=True, exist_ok=True)
-        (path / "outputs").mkdir(parents=True, exist_ok=True)
+        if create_runtime_dirs:
+            (path / "renders").mkdir(parents=True, exist_ok=True)
+            (path / "outputs").mkdir(parents=True, exist_ok=True)
         return path
 
     def status(self, project: Path, root: Path = Path("workspaces/projects")) -> dict:
-        path = self._project(project, root)
+        path = self._project(project, root, False)
         manifests = []
         for file in sorted((path / "renders").glob("render-*.json")):
             try: manifests.append(json.loads(file.read_text(encoding="utf-8")))
@@ -128,21 +129,23 @@ class RenderService:
     def execute(self, project: Path, root: Path = Path("workspaces/projects"), audio_id: str | None = None) -> dict:
         path = self._project(project, root)
         timeline = self.timeline(project, root, audio_id)
-        if timeline["audio_id"] is None: raise ProjectError("Rendering requires a verified narration audio artifact")
-        if any(item["source"].get("asset_source") == "motion_graphic_placeholder" for item in timeline["shots"]): raise ProjectError("Rendering cannot execute while motion-graphic placeholders remain")
-        prepared = self.prepare(project, root, audio_id)
         render_id = str(uuid4())
         output = path / "outputs" / f"render-{render_id}.mp4"
-        manifest = RenderManifest(render_id, timeline["project_id"], timeline["scene_plan_version"], timeline["scene_plan_sha256"], timeline["audio_id"], timeline["audio_sha256"], timeline["timing_basis"], self.profile.__dict__, {"preset":"medium","crf":18,"pixel_format":self.profile.pixel_format}, prepared["prepared"], str(output.relative_to(path)).replace("\\", "/"), "running", datetime.now(timezone.utc).isoformat())
+        manifest = RenderManifest(render_id, timeline["project_id"], timeline["scene_plan_version"], timeline["scene_plan_sha256"], timeline.get("audio_id") or "", timeline.get("audio_sha256") or "", timeline["timing_basis"], self.profile.__dict__, {"preset":"medium","crf":18,"pixel_format":self.profile.pixel_format}, timeline["shots"], str(output.relative_to(path)).replace("\\", "/"), "running", datetime.now(timezone.utc).isoformat())
         manifest_path = path / "renders" / f"render-{render_id}.json"; self._atomic_json(manifest_path, manifest.to_dict())
         concat = path / "tmp" / f"concat-{render_id}.txt"; concat.parent.mkdir(parents=True, exist_ok=True)
-        lines = []
-        for item in prepared["prepared"]:
-            lines.append(f"file '{(path / item['source']['relative_path']).as_posix().replace("'", "'\\''")}'")
-            lines.append(f"duration {item['duration_seconds']}")
-        concat.write_text("\n".join(lines) + "\n", encoding="utf-8")
-        audio = self.audio.show(project, timeline["audio_id"], root)
         try:
+            if timeline["audio_id"] is None: raise ProjectError("Rendering requires a verified narration audio artifact")
+            if any(item["source"].get("asset_source") == "motion_graphic_placeholder" for item in timeline["shots"]): raise ProjectError("Rendering cannot execute while motion-graphic placeholders remain")
+            prepared = self.prepare(project, root, audio_id)
+            manifest.sources = prepared["prepared"]; self._atomic_json(manifest_path, manifest.to_dict())
+            lines = []
+            for item in prepared["prepared"]:
+                safe_path = (path / item["source"]["relative_path"]).as_posix().replace("'", "'\\''")
+                lines.append(f"file '{safe_path}'")
+                lines.append(f"duration {item['duration_seconds']}")
+            concat.write_text("\n".join(lines) + "\n", encoding="utf-8")
+            audio = self.audio.show(project, timeline["audio_id"], root)
             process = self.toolchain().start_ffmpeg(["-y", "-f", "concat", "-safe", "0", "-i", str(concat), "-i", str(path / audio.relative_path), "-map", "0:v:0", "-map", "1:a:0", "-t", str(timeline["actual_duration_seconds"]), "-c:v", "libx264", "-preset", "medium", "-crf", "18", "-pix_fmt", self.profile.pixel_format, "-r", str(self.profile.fps), "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", str(output)])
             manifest.process_id = process.pid; self._atomic_json(manifest_path, manifest.to_dict())
             try:
@@ -151,11 +154,21 @@ class RenderService:
                 process.kill(); process.communicate()
                 raise ProjectError("ffmpeg render timed out after 300s") from exc
             if process.returncode != 0: raise ProjectError(f"ffmpeg failed with exit code {process.returncode}: {(stderr or '').strip()[-2000:]}")
+            current_manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+            if current_manifest.get("status") == "cancelled":
+                if output.exists(): output.unlink()
+                raise ProjectError("Render was cancelled")
             validation = self.validate_output(output)
             if not validation["valid"]: raise ProjectError("Rendered output failed profile validation")
             manifest.status = "complete"; manifest.completed_at = datetime.now(timezone.utc).isoformat(); manifest.validation = validation; manifest.process_id = None
         except ProjectError as exc:
+            current_manifest = json.loads(manifest_path.read_text(encoding="utf-8")) if manifest_path.is_file() else {}
+            if current_manifest.get("status") == "cancelled":
+                if output.exists(): output.unlink()
+                raise
             manifest.status = "failed"; manifest.error = str(exc); manifest.process_id = None; self._atomic_json(manifest_path, manifest.to_dict()); raise
+        finally:
+            if concat.exists(): concat.unlink()
         self._atomic_json(manifest_path, manifest.to_dict())
         return manifest.to_dict()
 
@@ -165,14 +178,19 @@ class RenderService:
         manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
         if manifest.get("status") != "running": raise ProjectError(f"Render is not running: {render_id}")
         pid = manifest.get("process_id")
-        if pid:
-            subprocess.run(["taskkill", "/PID", str(pid), "/T", "/F"], capture_output=True, text=True, check=False)
+        if not pid:
+            raise ProjectError(f"Render has no active process ID: {render_id}")
+        result = subprocess.run(["taskkill", "/PID", str(pid), "/T", "/F"], capture_output=True, text=True, check=False)
+        if result.returncode != 0:
+            raise ProjectError(f"Could not cancel render process {pid}: {(result.stderr or result.stdout).strip()}")
         manifest["status"] = "cancelled"; manifest["completed_at"] = datetime.now(timezone.utc).isoformat(); manifest["process_id"] = None
+        output = path / manifest.get("output_path", "")
+        if output.is_file(): output.unlink()
         self._atomic_json(manifest_path, manifest); return manifest
 
     def validate_output(self, output: Path) -> dict:
         metadata = inspect_video(output, self.toolchain())
-        checks = {"resolution": metadata.get("width") == self.profile.width and metadata.get("height") == self.profile.height, "aspect_ratio": metadata.get("width", 0) / metadata.get("height", 1) == self.profile.width / self.profile.height, "frame_rate": _fps_matches(metadata.get("frame_rate"), self.profile.fps), "video_codec": metadata.get("video_codec") == self.profile.video_codec, "audio_present": metadata.get("audio_stream_present") is True, "audio_codec": metadata.get("audio_codec") == self.profile.audio_codec, "file_size": metadata.get("file_size", 0) > 0}
+        checks = {"resolution": metadata.get("width") == self.profile.width and metadata.get("height") == self.profile.height, "aspect_ratio": _aspect_matches(metadata.get("width"), metadata.get("height"), self.profile.width, self.profile.height), "frame_rate": _fps_matches(metadata.get("frame_rate"), self.profile.fps), "video_codec": metadata.get("video_codec") == self.profile.video_codec, "audio_present": metadata.get("audio_stream_present") is True, "audio_codec": metadata.get("audio_codec") == self.profile.audio_codec, "file_size": metadata.get("file_size", 0) > 0}
         return {"valid": all(checks.values()), "checks": checks, "metadata": metadata}
 
     def _resolve_audio(self, project: Path, root: Path, audio_id: str | None):
@@ -196,5 +214,12 @@ def _fps_matches(value: str | None, expected: int) -> bool:
     try:
         numerator, denominator = value.split("/", 1)
         return abs(float(numerator) / float(denominator) - expected) < 0.01
+    except (TypeError, ValueError, ZeroDivisionError):
+        return False
+
+
+def _aspect_matches(width: object, height: object, expected_width: int, expected_height: int) -> bool:
+    try:
+        return abs(float(width) / float(height) - expected_width / expected_height) < 0.0001
     except (TypeError, ValueError, ZeroDivisionError):
         return False

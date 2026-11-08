@@ -28,14 +28,21 @@ class MediaToolchain:
                 config = value if isinstance(value, dict) else {}
             except json.JSONDecodeError as exc:
                 raise ProjectError(f"Invalid media tools configuration: {config_path}") from exc
-        ffmpeg = cls._resolve(os.environ.get("AI_VIDEO_STUDIO_FFMPEG") or config.get("ffmpeg_path"), "ffmpeg")
-        ffprobe = cls._resolve(os.environ.get("AI_VIDEO_STUDIO_FFPROBE") or config.get("ffprobe_path"), "ffprobe")
+        ffmpeg_env = config.get("ffmpeg_env", "AI_VIDEO_STUDIO_FFMPEG")
+        ffprobe_env = config.get("ffprobe_env", "AI_VIDEO_STUDIO_FFPROBE")
+        ffmpeg = cls._resolve(os.environ.get(ffmpeg_env) or config.get("ffmpeg_path"), "ffmpeg")
+        ffprobe = cls._resolve(os.environ.get(ffprobe_env) or config.get("ffprobe_path"), "ffprobe")
         return cls(ffmpeg, ffprobe, cls._version(ffmpeg), cls._version(ffprobe))
 
     @staticmethod
     def _resolve(explicit: str | None, name: str) -> Path:
-        candidate = Path(explicit).expanduser() if explicit else None
-        found = candidate if candidate and candidate.is_file() else (Path(shutil.which(name)) if shutil.which(name) else None)
+        if explicit:
+            candidate = Path(explicit).expanduser()
+            if not candidate.is_file():
+                raise ProjectError(f"Configured {name} executable does not exist: {candidate}")
+            found = candidate
+        else:
+            found = Path(shutil.which(name)) if shutil.which(name) else None
         if found is None:
             raise ProjectError(f"{name} executable was not found. Add it to PATH or configure its explicit path.")
         return found.resolve()
