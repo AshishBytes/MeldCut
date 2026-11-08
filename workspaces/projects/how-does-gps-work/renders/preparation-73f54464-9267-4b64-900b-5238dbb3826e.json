@@ -1,0 +1,196 @@
+{
+  "timing": {
+    "project_id": "1836461b-c8e3-4e9a-8a56-e7ba2066a16c",
+    "scene_plan_version": "001",
+    "scene_plan_sha256": "c18f3ffc99f897527ac13fcb383919f634244fecbb86fd0f83172b1fd12b2986",
+    "timing_basis": "actual_audio",
+    "estimated_duration_seconds": 57.25,
+    "actual_duration_seconds": 60.255917,
+    "audio_id": "88c2256c-0676-40af-8d0e-e2aff8c7a2fd",
+    "audio_sha256": "d95f5db9a7b96e9d474576730d29d643d51f709276d826ad2f08bcf9d2253d6f",
+    "shots": [
+      {
+        "shot_id": "shot-001",
+        "order": 1,
+        "start_seconds": 0.0,
+        "end_seconds": 5.262525502183406,
+        "duration_seconds": 5.262525502183406,
+        "source": {
+          "asset_id": "3d270d5c-64fd-4fc7-8805-937c9b8a1e93",
+          "relative_path": "assets/references/shot-001_9caea050_v1.mp4",
+          "sha256": "ce6098e36d194c68a934373241ee88aedfe5530bb02dc5f24b7668d84a49b246"
+        }
+      },
+      {
+        "shot_id": "shot-002",
+        "order": 2,
+        "start_seconds": 5.262525502183406,
+        "end_seconds": 11.577556104803493,
+        "duration_seconds": 6.315030602620087,
+        "source": {
+          "asset_id": "316fd83f-2929-49d6-93bb-573c76f29473",
+          "relative_path": "assets/generated/shot-002/shot-002_fb3da529_v1.mp4",
+          "sha256": "c76e1e541f75339c391af2a7d437acf5b0311d9692e5feb8b5c100bbd2368021"
+        }
+      },
+      {
+        "shot_id": "shot-003",
+        "order": 3,
+        "start_seconds": 11.577556104803493,
+        "end_seconds": 18.41883925764192,
+        "duration_seconds": 6.841283152838428,
+        "source": {
+          "asset_id": "445bc128-d82b-467c-a118-edbd07d9830a",
+          "relative_path": "assets/generated/shot-003/shot-003_93802abe_v1.mp4",
+          "sha256": "68c6e8309a4a5d81321ab58043f9c411371b45bb1bf9432755cc5f471c6ac45d"
+        }
+      },
+      {
+        "shot_id": "shot-004",
+        "order": 4,
+        "start_seconds": 18.41883925764192,
+        "end_seconds": 25.996875980786026,
+        "duration_seconds": 7.578036723144105,
+        "source": {
+          "asset_id": "b1125eaa-0e1e-4769-a345-2a203bbde2ea",
+          "relative_path": "assets/generated/shot-004/shot-004_fea0932d_v1.mp4",
+          "sha256": "e6fb58185e875063c9753829fce4fe3bf80fe08dad44056b93e5faf70103ad89"
+        }
+      },
+      {
+        "shot_id": "shot-005",
+        "order": 5,
+        "start_seconds": 25.996875980786026,
+        "end_seconds": 35.9956744349345,
+        "duration_seconds": 9.99879845414847,
+        "source": {
+          "asset_id": "aa903c2f-4815-4527-9f85-af5471cd1fbc",
+          "relative_path": "assets/generated/shot-005/shot-005_515e01cc_v1.mp4",
+          "sha256": "24842f56ad9d4ed450ce57d90a5cf862edb62a1986ffffe132e65c3bdc6bbc75"
+        }
+      },
+      {
+        "shot_id": "shot-006",
+        "order": 6,
+        "start_seconds": 35.9956744349345,
+        "end_seconds": 41.25819993711791,
+        "duration_seconds": 5.262525502183406,
+        "source": {
+          "asset_id": "9a90b0f0-cc12-4b90-9085-20ca367f12c6",
+          "relative_path": "assets/generated/shot-006/shot-006_9d02d645_v1.mp4",
+          "sha256": "1530476a91b0b45ba22a3f8678f8df9c2317cd2dc644791220124d28218f67dd"
+        }
+      },
+      {
+        "shot_id": "shot-007",
+        "order": 7,
+        "start_seconds": 41.25819993711791,
+        "end_seconds": 53.94088639737991,
+        "duration_seconds": 12.68268646026201,
+        "source": {
+          "asset_id": "7af51950-130f-4af4-9ea1-f18ab5ab7c12",
+          "relative_path": "assets/generated/shot-007/shot-007_3ea44e40_v1.mp4",
+          "sha256": "24842f56ad9d4ed450ce57d90a5cf862edb62a1986ffffe132e65c3bdc6bbc75"
+        }
+      },
+      {
+        "shot_id": "shot-008",
+        "order": 8,
+        "start_seconds": 53.94088639737991,
+        "end_seconds": 60.255917,
+        "duration_seconds": 6.315030602620087,
+        "source": {
+          "asset_id": "6875bb83-9dc0-4bc5-ae1d-b4f715a33a32",
+          "relative_path": "assets/generated/shot-008/shot-008_83d75700_v1.mp4",
+          "sha256": "1530476a91b0b45ba22a3f8678f8df9c2317cd2dc644791220124d28218f67dd"
+        }
+      }
+    ],
+    "notes": [
+      "Shot timing is scaled from the verified actual narration duration; semantic sentence/word alignment is unavailable."
+    ]
+  },
+  "prepared": [
+    {
+      "shot_id": "shot-001",
+      "duration_seconds": 5.262525502183406,
+      "source": {
+        "asset_id": "ad0c519b-87e2-44ff-ad25-08d5e28c9db8",
+        "relative_path": "assets/generated/shot-001/shot-001_7e35b48f_v1.mp4",
+        "sha256": "c3da4e397a7a635b55c623964a130e196e1583b9c94000fe04bc05b33a65b388"
+      }
+    },
+    {
+      "shot_id": "shot-002",
+      "duration_seconds": 6.315030602620087,
+      "source": {
+        "asset_id": "13caea6f-f29f-4eb6-bf68-41cfcefd21c2",
+        "relative_path": "assets/generated/shot-002/shot-002_1f725611_v1.mp4",
+        "sha256": "8fde5ccad7b54f66fdf0376f9138ef5001828ddcd9cd804886bea5aa836146e6"
+      }
+    },
+    {
+      "shot_id": "shot-003",
+      "duration_seconds": 6.841283152838428,
+      "source": {
+        "asset_id": "8d6b27bf-fa59-4e2d-8866-60a8358127fe",
+        "relative_path": "assets/generated/shot-003/shot-003_53921e7b_v1.mp4",
+        "sha256": "4a816629c275e2b84bbe34a3da40a36fb659c8c83b3f8e672ffb0b8111d8e514"
+      }
+    },
+    {
+      "shot_id": "shot-004",
+      "duration_seconds": 7.578036723144105,
+      "source": {
+        "asset_id": "cf7f76f8-a218-47e9-a48e-78b6182deb3b",
+        "relative_path": "assets/generated/shot-004/shot-004_c5ecb3fd_v1.mp4",
+        "sha256": "d124d2dd1075e20e9e916e4669ad55812621bbdf23e66e5537236eac3fb85a1f"
+      }
+    },
+    {
+      "shot_id": "shot-005",
+      "duration_seconds": 9.99879845414847,
+      "source": {
+        "asset_id": "e1a7325b-3f08-4069-8d24-5077cc6be4c2",
+        "relative_path": "assets/generated/shot-005/shot-005_5f02c201_v1.mp4",
+        "sha256": "6bd7af19939fad2bd44504500a11594b4f0c90ec41de7d0f473de0c2fd5eaa37"
+      }
+    },
+    {
+      "shot_id": "shot-006",
+      "duration_seconds": 5.262525502183406,
+      "source": {
+        "asset_id": "156a4b8f-fc3d-4d4d-b693-471c4c6634ad",
+        "relative_path": "assets/generated/shot-006/shot-006_0619b2f9_v1.mp4",
+        "sha256": "fa33f87f084e8cf74d4fe843aecb7b7676110d9b34a8b2882879c305d683e9cc"
+      }
+    },
+    {
+      "shot_id": "shot-007",
+      "duration_seconds": 12.68268646026201,
+      "source": {
+        "asset_id": "af8742f1-b43c-40f0-ab07-2f5c82a4b1c9",
+        "relative_path": "assets/generated/shot-007/shot-007_ce65a7de_v1.mp4",
+        "sha256": "6bd7af19939fad2bd44504500a11594b4f0c90ec41de7d0f473de0c2fd5eaa37"
+      }
+    },
+    {
+      "shot_id": "shot-008",
+      "duration_seconds": 6.315030602620087,
+      "source": {
+        "asset_id": "f4890249-be56-430b-98fe-b9a93ecdb823",
+        "relative_path": "assets/generated/shot-008/shot-008_941c2b88_v1.mp4",
+        "sha256": "fa33f87f084e8cf74d4fe843aecb7b7676110d9b34a8b2882879c305d683e9cc"
+      }
+    }
+  ],
+  "profile": {
+    "width": 1080,
+    "height": 1920,
+    "fps": 24,
+    "container": "mp4",
+    "video_codec": "h264",
+    "audio_codec": "aac",
+    "pixel_format": "yuv420p"
+  }
+}

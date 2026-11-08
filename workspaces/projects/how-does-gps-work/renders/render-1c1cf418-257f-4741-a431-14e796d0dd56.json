@@ -1,0 +1,390 @@
+{
+  "render_id": "1c1cf418-257f-4741-a431-14e796d0dd56",
+  "project_id": "1836461b-c8e3-4e9a-8a56-e7ba2066a16c",
+  "scene_plan_version": "001",
+  "scene_plan_sha256": "c18f3ffc99f897527ac13fcb383919f634244fecbb86fd0f83172b1fd12b2986",
+  "audio_id": "88c2256c-0676-40af-8d0e-e2aff8c7a2fd",
+  "audio_sha256": "d95f5db9a7b96e9d474576730d29d643d51f709276d826ad2f08bcf9d2253d6f",
+  "timing_basis": "actual_audio",
+  "output_profile": {
+    "width": 1080,
+    "height": 1920,
+    "fps": 24,
+    "container": "mp4",
+    "video_codec": "h264",
+    "audio_codec": "aac",
+    "pixel_format": "yuv420p"
+  },
+  "encoder_settings": {
+    "preset": "medium",
+    "crf": 18,
+    "pixel_format": "yuv420p"
+  },
+  "sources": [
+    {
+      "shot_id": "shot-001",
+      "duration_seconds": 5.262525502183406,
+      "source": {
+        "asset_id": "b6ffa778-739a-4d67-adaf-4ac2756dbc70",
+        "relative_path": "assets/generated/shot-001/shot-001_fa3ba7eb_v1.mp4",
+        "sha256": "c3da4e397a7a635b55c623964a130e196e1583b9c94000fe04bc05b33a65b388"
+      }
+    },
+    {
+      "shot_id": "shot-002",
+      "duration_seconds": 6.315030602620087,
+      "source": {
+        "asset_id": "246ce276-6637-45dd-95c1-df1f29327bc9",
+        "relative_path": "assets/generated/shot-002/shot-002_d6690fb1_v1.mp4",
+        "sha256": "8fde5ccad7b54f66fdf0376f9138ef5001828ddcd9cd804886bea5aa836146e6"
+      }
+    },
+    {
+      "shot_id": "shot-003",
+      "duration_seconds": 6.841283152838428,
+      "source": {
+        "asset_id": "7825b51b-821f-49b3-aafe-ec8fba39ce91",
+        "relative_path": "assets/generated/shot-003/shot-003_081ad646_v1.mp4",
+        "sha256": "4a816629c275e2b84bbe34a3da40a36fb659c8c83b3f8e672ffb0b8111d8e514"
+      }
+    },
+    {
+      "shot_id": "shot-004",
+      "duration_seconds": 7.578036723144105,
+      "source": {
+        "asset_id": "e0099163-229c-41a8-a571-3ddb613b8d02",
+        "relative_path": "assets/generated/shot-004/shot-004_30208e72_v1.mp4",
+        "sha256": "d124d2dd1075e20e9e916e4669ad55812621bbdf23e66e5537236eac3fb85a1f"
+      }
+    },
+    {
+      "shot_id": "shot-005",
+      "duration_seconds": 9.99879845414847,
+      "source": {
+        "asset_id": "906b75d4-1c1c-4550-a2b1-4024b18e8106",
+        "relative_path": "assets/generated/shot-005/shot-005_4bc8121f_v1.mp4",
+        "sha256": "6bd7af19939fad2bd44504500a11594b4f0c90ec41de7d0f473de0c2fd5eaa37"
+      }
+    },
+    {
+      "shot_id": "shot-006",
+      "duration_seconds": 5.262525502183406,
+      "source": {
+        "asset_id": "bbb5d3b9-8e51-4898-b5dd-9984a2d3022d",
+        "relative_path": "assets/generated/shot-006/shot-006_b9790ec3_v1.mp4",
+        "sha256": "fa33f87f084e8cf74d4fe843aecb7b7676110d9b34a8b2882879c305d683e9cc"
+      }
+    },
+    {
+      "shot_id": "shot-007",
+      "duration_seconds": 12.68268646026201,
+      "source": {
+        "asset_id": "5b66c756-6d0e-4d5c-873c-109f2816cf1c",
+        "relative_path": "assets/generated/shot-007/shot-007_081e58f7_v1.mp4",
+        "sha256": "6bd7af19939fad2bd44504500a11594b4f0c90ec41de7d0f473de0c2fd5eaa37"
+      }
+    },
+    {
+      "shot_id": "shot-008",
+      "duration_seconds": 6.315030602620087,
+      "source": {
+        "asset_id": "ababfa2e-c2ec-443e-a277-ae15442e62cf",
+        "relative_path": "assets/generated/shot-008/shot-008_c26945b0_v1.mp4",
+        "sha256": "fa33f87f084e8cf74d4fe843aecb7b7676110d9b34a8b2882879c305d683e9cc"
+      }
+    }
+  ],
+  "output_path": "outputs/render-1c1cf418-257f-4741-a431-14e796d0dd56.mp4",
+  "status": "complete",
+  "created_at": "2026-11-08T11:56:23.633933+00:00",
+  "completed_at": "2026-11-08T11:57:15.002554+00:00",
+  "validation": {
+    "valid": true,
+    "checks": {
+      "resolution": true,
+      "aspect_ratio": true,
+      "frame_rate": true,
+      "video_codec": true,
+      "audio_present": true,
+      "audio_codec": true,
+      "file_size": true
+    },
+    "metadata": {
+      "file_size": 33543958,
+      "container": "mov,mp4,m4a,3gp,3g2,mj2",
+      "duration_seconds": 60.291667,
+      "bitrate": 4450891,
+      "video_stream_count": 1,
+      "video_codec": "h264",
+      "width": 1080,
+      "height": 1920,
+      "frame_rate": "24/1",
+      "pixel_format": "yuv420p",
+      "audio_stream_present": true,
+      "audio_codec": "aac",
+      "audio_duration_seconds": 60.255917,
+      "streams": [
+        {
+          "index": 0,
+          "codec_name": "h264",
+          "codec_long_name": "H.264 / AVC / MPEG-4 AVC / MPEG-4 part 10",
+          "profile": "High",
+          "codec_type": "video",
+          "codec_tag_string": "avc1",
+          "codec_tag": "0x31637661",
+          "mime_codec_string": "avc1.640028",
+          "width": 1080,
+          "height": 1920,
+          "coded_width": 1080,
+          "coded_height": 1920,
+          "has_b_frames": 2,
+          "sample_aspect_ratio": "1:1",
+          "display_aspect_ratio": "9:16",
+          "pix_fmt": "yuv420p",
+          "level": 40,
+          "color_range": "tv",
+          "color_space": "smpte170m",
+          "color_transfer": "iec61966-2-1",
+          "color_primaries": "bt709",
+          "chroma_location": "left",
+          "field_order": "progressive",
+          "is_avc": "true",
+          "nal_length_size": "4",
+          "id": "0x1",
+          "r_frame_rate": "24/1",
+          "avg_frame_rate": "24/1",
+          "time_base": "1/12288",
+          "start_pts": 0,
+          "start_time": "0.000000",
+          "duration_ts": 740864,
+          "duration": "60.291667",
+          "bit_rate": "4332888",
+          "bits_per_raw_sample": "8",
+          "nb_frames": "1447",
+          "extradata_size": 51,
+          "disposition": {
+            "default": 1,
+            "dub": 0,
+            "original": 0,
+            "comment": 0,
+            "lyrics": 0,
+            "karaoke": 0,
+            "forced": 0,
+            "hearing_impaired": 0,
+            "visual_impaired": 0,
+            "clean_effects": 0,
+            "attached_pic": 0,
+            "timed_thumbnails": 0,
+            "non_diegetic": 0,
+            "captions": 0,
+            "descriptions": 0,
+            "metadata": 0,
+            "dependent": 0,
+            "still_image": 0,
+            "multilayer": 0
+          },
+          "tags": {
+            "language": "und",
+            "handler_name": "VideoHandler",
+            "encoder": "Lavc63.1.101 libx264"
+          }
+        },
+        {
+          "index": 1,
+          "codec_name": "aac",
+          "codec_long_name": "AAC (Advanced Audio Coding)",
+          "profile": "LC",
+          "codec_type": "audio",
+          "codec_tag_string": "mp4a",
+          "codec_tag": "0x6134706d",
+          "mime_codec_string": "mp4a.40.2",
+          "sample_fmt": "fltp",
+          "sample_rate": "24000",
+          "channels": 1,
+          "channel_layout": "mono",
+          "bits_per_sample": 0,
+          "initial_padding": 1024,
+          "id": "0x2",
+          "r_frame_rate": "0/0",
+          "avg_frame_rate": "0/0",
+          "time_base": "1/24000",
+          "start_pts": 0,
+          "start_time": "0.000000",
+          "duration_ts": 1446142,
+          "duration": "60.255917",
+          "bit_rate": "113176",
+          "nb_frames": "1414",
+          "extradata_size": 5,
+          "disposition": {
+            "default": 1,
+            "dub": 0,
+            "original": 0,
+            "comment": 0,
+            "lyrics": 0,
+            "karaoke": 0,
+            "forced": 0,
+            "hearing_impaired": 0,
+            "visual_impaired": 0,
+            "clean_effects": 0,
+            "attached_pic": 0,
+            "timed_thumbnails": 0,
+            "non_diegetic": 0,
+            "captions": 0,
+            "descriptions": 0,
+            "metadata": 0,
+            "dependent": 0,
+            "still_image": 0,
+            "multilayer": 0
+          },
+          "tags": {
+            "language": "und",
+            "handler_name": "SoundHandler"
+          }
+        }
+      ]
+    }
+  },
+  "error": null,
+  "process_id": null,
+  "subtitle_provenance": null,
+  "output_sha256": "85274910bb6016965252d596d86ab645226b8d91aae869204c5a0d21ea27285b",
+  "output_metadata": {
+    "file_size": 33543958,
+    "container": "mov,mp4,m4a,3gp,3g2,mj2",
+    "duration_seconds": 60.291667,
+    "bitrate": 4450891,
+    "video_stream_count": 1,
+    "video_codec": "h264",
+    "width": 1080,
+    "height": 1920,
+    "frame_rate": "24/1",
+    "pixel_format": "yuv420p",
+    "audio_stream_present": true,
+    "audio_codec": "aac",
+    "audio_duration_seconds": 60.255917,
+    "streams": [
+      {
+        "index": 0,
+        "codec_name": "h264",
+        "codec_long_name": "H.264 / AVC / MPEG-4 AVC / MPEG-4 part 10",
+        "profile": "High",
+        "codec_type": "video",
+        "codec_tag_string": "avc1",
+        "codec_tag": "0x31637661",
+        "mime_codec_string": "avc1.640028",
+        "width": 1080,
+        "height": 1920,
+        "coded_width": 1080,
+        "coded_height": 1920,
+        "has_b_frames": 2,
+        "sample_aspect_ratio": "1:1",
+        "display_aspect_ratio": "9:16",
+        "pix_fmt": "yuv420p",
+        "level": 40,
+        "color_range": "tv",
+        "color_space": "smpte170m",
+        "color_transfer": "iec61966-2-1",
+        "color_primaries": "bt709",
+        "chroma_location": "left",
+        "field_order": "progressive",
+        "is_avc": "true",
+        "nal_length_size": "4",
+        "id": "0x1",
+        "r_frame_rate": "24/1",
+        "avg_frame_rate": "24/1",
+        "time_base": "1/12288",
+        "start_pts": 0,
+        "start_time": "0.000000",
+        "duration_ts": 740864,
+        "duration": "60.291667",
+        "bit_rate": "4332888",
+        "bits_per_raw_sample": "8",
+        "nb_frames": "1447",
+        "extradata_size": 51,
+        "disposition": {
+          "default": 1,
+          "dub": 0,
+          "original": 0,
+          "comment": 0,
+          "lyrics": 0,
+          "karaoke": 0,
+          "forced": 0,
+          "hearing_impaired": 0,
+          "visual_impaired": 0,
+          "clean_effects": 0,
+          "attached_pic": 0,
+          "timed_thumbnails": 0,
+          "non_diegetic": 0,
+          "captions": 0,
+          "descriptions": 0,
+          "metadata": 0,
+          "dependent": 0,
+          "still_image": 0,
+          "multilayer": 0
+        },
+        "tags": {
+          "language": "und",
+          "handler_name": "VideoHandler",
+          "encoder": "Lavc63.1.101 libx264"
+        }
+      },
+      {
+        "index": 1,
+        "codec_name": "aac",
+        "codec_long_name": "AAC (Advanced Audio Coding)",
+        "profile": "LC",
+        "codec_type": "audio",
+        "codec_tag_string": "mp4a",
+        "codec_tag": "0x6134706d",
+        "mime_codec_string": "mp4a.40.2",
+        "sample_fmt": "fltp",
+        "sample_rate": "24000",
+        "channels": 1,
+        "channel_layout": "mono",
+        "bits_per_sample": 0,
+        "initial_padding": 1024,
+        "id": "0x2",
+        "r_frame_rate": "0/0",
+        "avg_frame_rate": "0/0",
+        "time_base": "1/24000",
+        "start_pts": 0,
+        "start_time": "0.000000",
+        "duration_ts": 1446142,
+        "duration": "60.255917",
+        "bit_rate": "113176",
+        "nb_frames": "1414",
+        "extradata_size": 5,
+        "disposition": {
+          "default": 1,
+          "dub": 0,
+          "original": 0,
+          "comment": 0,
+          "lyrics": 0,
+          "karaoke": 0,
+          "forced": 0,
+          "hearing_impaired": 0,
+          "visual_impaired": 0,
+          "clean_effects": 0,
+          "attached_pic": 0,
+          "timed_thumbnails": 0,
+          "non_diegetic": 0,
+          "captions": 0,
+          "descriptions": 0,
+          "metadata": 0,
+          "dependent": 0,
+          "still_image": 0,
+          "multilayer": 0
+        },
+        "tags": {
+          "language": "und",
+          "handler_name": "SoundHandler"
+        }
+      }
+    ]
+  },
+  "tool_versions": {
+    "ffmpeg": "9.0.1-essentials_build-www.gyan.dev",
+    "ffprobe": "9.0.1-essentials_build-www.gyan.dev"
+  },
+  "qa": null
+}
