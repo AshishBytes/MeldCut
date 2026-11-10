@@ -4,8 +4,8 @@
 **Development phase:** CLI/render foundation complete; local browser MVP implemented alongside it.
 **Last completed milestone:** Local React/FastAPI workspace with persistent jobs, browser citation
 entry and claim-by-claim fact-check approval, versioned Remotion music/SFX mixes, editable
-checksum-bound caption timings, and an in-place view of the existing GPS project; the full web
-platform remains in progress.
+checksum-bound caption timings, reusable shared caption presets, and an in-place view of the
+existing GPS project; the full web platform remains in progress.
 **Current implementation status:** Research, script approval, scene planning, Flow prompt/lifecycle,
 asset management, VoiceStudio/manual audio, versioned Remotion music/SFX mixes, PyCaps caption timing
 correction and styling, FFmpeg rendering, subtitles, technical QA, and Remotion rendering are implemented. Flow
@@ -14,8 +14,8 @@ CLI.
 **Current active task:** Expand the web MVP toward the remaining timeline, research, and customization
 requirements while preserving existing production invariants. Google Flow generation and download
 remain manual.
-**Next recommended task:** Add reusable render-backed settings and broader browser acceptance coverage;
-then continue the full nonlinear timeline and advanced workflow gaps.
+**Next recommended task:** Add broader browser acceptance coverage, then continue the full nonlinear
+timeline and advanced workflow gaps.
 
 ## Current project status
 
@@ -35,7 +35,8 @@ existing Python services and reads the existing GPS project in place. It now sup
 citation entry and a claim-by-claim review that writes a new exact-hash-bound script version without
 changing its source draft. Its supported scope and remaining gaps are maintained in
 `docs/web-app/IMPLEMENTATION_STATUS.md`; the timeline editor remains sequence-based, while Audio
-Studio now supports reviewed, versioned music/SFX mixes. Research generation, advanced effects, and
+Studio now supports reviewed, versioned music/SFX mixes. Caption styles can be saved into a shared
+local preset library and applied to other projects. Research generation, advanced effects, and
 render customization are not yet complete.
 
 ## Completed work
@@ -178,6 +179,12 @@ authoritative artifacts; and preserve originals while removing successful tempor
 
 ## Verification history
 
+- **Caption presets and pagination (2026-11-11):** Added a schema-validated shared caption preset
+  store with create, update, list and cross-project apply controls, plus a saved-preset view and
+  50-word pagination in Captions Studio. `.venv\\Scripts\\python.exe -m unittest discover -s tests -v`
+  ran 103 tests; all passed. The targeted preset API regression, `npm run web:build`, Python
+  compilation and `git diff --check` passed. The GPS caption editor loaded its existing source timing
+  in the browser without saving changes to the project.
 - **Web audio and captions (2026-11-11):** Added reviewed, immutable music/SFX tracks to Audio Studio
   and Remotion with offset, source trim, gain, fades, mute and loop. Caption words can be corrected
   into new narration-checksum-bound versions while preserving their PyCaps source. `npm run

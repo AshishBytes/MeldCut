@@ -13,6 +13,9 @@
   and approvals. Remotion props inputs use unique names when the existing project props artifact is
   already present.
 - **Added:** Browser entry for citation references and claim-by-claim manual fact-check review.
+- **Added:** A persistent shared caption preset library with validated create/update operations,
+  duplicate-name protection, cross-project apply controls, and a visible preset list.
+- **Improved:** Large PyCaps word timing files now show 50 editable words per page.
   Evidence source IDs are validated, review reports bind to exact script bytes, and the source draft
   remains unchanged while a new review version is created for approval.
 - **Added:** Versioned music/SFX mix editing in Audio Studio. Uploaded audio is registered as a

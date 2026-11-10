@@ -23,7 +23,7 @@ imply AI generation or an external provider that the repository does not impleme
 | Effects and Transitions | Remotion supports cuts/fades and caption styling | Cut/fade controls are render-backed; arbitrary effects/graphics are not exposed |
 | Render Studio | Remotion render/validate, FFmpeg fallback | Preflight, persistent render job, progress/logs, output preview/download; current render profile remains fixed |
 | Export Studio | Project outputs and validated render metadata | Preview/download, backup/export package; platform publishing is not implemented |
-| Templates and Presets | Shared config files and project manifests | Save/apply supported project profile and caption style; no unsupported provider settings |
+| Templates and Presets | Shared config files and project manifests | Vertical project template; global validated caption styles can be named, listed, updated and applied across projects; render/provider presets are not implemented |
 | Job Manager | Audio generation logs and render manifests | SQLite-backed jobs, history, errors, polling/SSE and restart recovery |
 | Settings | `config/` and environment-backed providers | Read provider/tool status and supported defaults; secrets never returned to browser |
 

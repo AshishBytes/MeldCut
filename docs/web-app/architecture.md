@@ -24,8 +24,9 @@ technical render is not represented as subjective audiovisual approval.
   recovery marks interrupted jobs as interrupted instead of losing their history. SSE streams
   updates and the REST job list remains available after a browser refresh.
 - **Storage:** Existing `workspaces/projects/<slug>/` artifacts remain authoritative. SQLite holds
-  web job state and UI preferences only. Script editor autosave is a separate working buffer;
-  saving a script creates a new validated versioned artifact.
+  web job state; named reusable caption presets live in `workspaces/.studio-web/presets.json` and
+  UI state does not rewrite production artifacts. Script editor autosave is a separate working
+  buffer; saving a script creates a new validated versioned artifact.
 - **Rendering:** Existing Remotion and FFmpeg services remain responsible for composition and
   validation. The web layer exposes only capabilities supported by these engines.
 

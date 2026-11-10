@@ -53,6 +53,28 @@ class WebProjectApiTests(unittest.TestCase):
         self.assertEqual(archived.status_code, 200)
         self.assertEqual(archived.json()["status"], "archived")
 
+    def test_caption_presets_are_shared_validated_and_editable(self) -> None:
+        created = self.client.post("/api/presets/captions", json={"name": "Readable", "style": {}})
+        self.assertEqual(created.status_code, 201, created.text)
+        preset = created.json()
+        self.assertEqual(preset["style"]["fontSize"], 64)
+        self.assertEqual(self.client.get("/api/presets/captions").json()["presets"], [preset])
+
+        duplicate = self.client.post("/api/presets/captions", json={"name": "readable", "style": {}})
+        self.assertEqual(duplicate.status_code, 409)
+
+        changed = self.client.put(f"/api/presets/captions/{preset['preset_id']}", json={
+            "name": "Readable Bold", "style": {"fontSize": 72, "highlightColor": "#ffcc00"},
+        })
+        self.assertEqual(changed.status_code, 200, changed.text)
+        self.assertEqual(changed.json()["style"]["fontSize"], 72)
+        self.assertEqual(changed.json()["style"]["highlightColor"], "#ffcc00")
+
+        missing = self.client.put("/api/presets/captions/missing", json={"name": "Missing", "style": {}})
+        self.assertEqual(missing.status_code, 404)
+        invalid = self.client.post("/api/presets/captions", json={"name": "Invalid", "style": {"fontSize": 10}})
+        self.assertEqual(invalid.status_code, 422)
+
     def test_editor_autosave_is_separate_from_versioned_script_artifacts(self) -> None:
         created = self.client.post("/api/projects", json={
             "slug": "script-buffer", "name": "Script Buffer", "template": "blank",

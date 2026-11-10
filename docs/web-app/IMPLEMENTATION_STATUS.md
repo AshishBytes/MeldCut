@@ -38,8 +38,9 @@ complete.
   version resets only its own status; old generation and approval events remain in history.
 - Project media upload/registration, inspection, preview, search, shot mapping and review actions.
 - PyCaps generation jobs, provenance display, editable word text/timing, and supported Remotion
-  caption styling. Caption edits are immutable versions bound to the source narration checksum;
-  Remotion uses the latest version while retaining the original ASR artifact.
+  caption styling with reusable global presets. Caption edits are immutable versions bound to the
+  source narration checksum; Remotion uses the latest version while retaining the original ASR
+  artifact. Large word files are paginated at 50 rows per page.
 - Versioned timeline shot ordering plus cut/fade transitions, consumed by the existing Remotion
   composition. Audio Studio also uploads and reviews music/SFX, then saves immutable mixes with
   project offset, source trim, volume, fade, mute and optional looping; Remotion consumes those
@@ -71,7 +72,8 @@ complete.
   are not implemented.
 - Effects and graphics are limited to render-backed cut/fade behavior and caption styling.
 - Render profile customization, thumbnail/metadata tooling, publishing integrations, reusable
-  global presets, advanced settings/secret management, and multi-user security are not implemented.
+  presets beyond caption styling, advanced settings/secret management, and multi-user security are
+  not implemented.
 - The current media render requires the existing local engine dependencies and approved project
   inputs. Technical QA does not establish subjective audio/visual quality.
 
@@ -79,7 +81,7 @@ complete.
 
 - Frontend: `npm run web:build` passed with TypeScript checking and a production Vite bundle.
 - Python: `.venv\\Scripts\\python.exe -m compileall -q src tests` passed.
-- Full regression: `.venv\\Scripts\\python.exe -m unittest discover -s tests -v` ran 102 tests; all
+- Full regression: `.venv\\Scripts\\python.exe -m unittest discover -s tests -v` ran 103 tests; all
   passed. Starlette emitted a non-failing warning about the `httpx` TestClient integration.
 - `git diff --check` passed; Git reported only configured LF-to-CRLF notices.
 - GPS read-only integration: asserts the existing project UUID, nine scene shots, registered assets,
@@ -96,6 +98,10 @@ complete.
   timing preserves track offset/source trim/fades, and unreviewed media cannot enter the render mix.
 - Caption timing API regression: manual word corrections create a new checksum-bound artifact,
   preserve the ASR source bytes, reject overlapping timings, and are consumed by the synthetic render.
+- Caption preset regression: validated global caption presets can be named, edited, listed and
+  applied to any project. They are stored separately from production artifacts in local web state.
+- Caption word editor pagination: timing files render 50 editable words per page to keep large ASR
+  files responsive.
 - Browser audio uploads preserve a sanitized source filename while using a unique temporary folder;
   uploads remain project-owned copies with inspection and review status.
 - Remotion integration regression: the synthetic end-to-end render includes a reviewed, trimmed,
@@ -103,8 +109,9 @@ complete.
 - Browser check: local dashboard and GPS project page load; the existing output is playable and
   download controls are shown. Script Studio browser check loaded the existing fact-check report and
   showed `Autosaved` after the editor metadata schema fix. Audio Studio loaded the existing GPS
-  narration and a valid 1:10 timeline mix state without writing project artifacts. The API health
-  endpoint reported ready on `127.0.0.1:8766`.
+  narration and a valid 1:10 timeline mix state without writing project artifacts. Captions Studio
+  loads the existing 160-word timing source in 50-row pages and exposes reusable style controls. The
+  API health endpoint reported ready on `127.0.0.1:8766`.
 
 ## Resume guidance
 

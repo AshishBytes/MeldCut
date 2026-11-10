@@ -10,6 +10,7 @@ import os
 import re
 import shutil
 import tempfile
+import threading
 import zipfile
 from dataclasses import asdict, is_dataclass, replace
 from datetime import datetime, timezone
@@ -47,7 +48,7 @@ from ai_video_studio.projects.status import ProjectStatusService
 
 from ai_video_studio.web.jobs import JobManager
 from ai_video_studio.web.schemas import (
-    AudioGenerate, AudioMixUpdate, CaptionStyle, CaptionTimingEdit, FactCheckImport, FlowPromptEdit, FlowRecord, FlowTransition,
+    AudioGenerate, AudioMixUpdate, CaptionPresetCreate, CaptionPresetUpdate, CaptionStyle, CaptionTimingEdit, FactCheckImport, FlowPromptEdit, FlowRecord, FlowTransition,
     ManualFactCheck, ResearchSourceCreate,
     ProjectConfigUpdate, ProjectCreate, ProjectDuplicate, ProjectRename, ReviewRequest,
     ResearchNotes, ScenePlanCreate, ScriptBuffer, TimelineEdit,
@@ -133,6 +134,8 @@ class WebServices:
         self.renderer = RenderService()
         database_root = self.projects_root.parent / ".studio-web"
         self.jobs = JobManager(database_root / "jobs.sqlite3")
+        self.presets_path = database_root / "presets.json"
+        self.preset_lock = threading.RLock()
 
     def project(self, slug: str) -> Path:
         if not SLUG_PATTERN.fullmatch(slug):
@@ -1363,6 +1366,52 @@ def create_app(projects_root: Path | None = None) -> FastAPI:
         data = request.model_dump()
         _write_json_atomic(path / "remotion" / "caption-style.json", data)
         return data
+
+    @app.get("/api/presets/captions")
+    def list_caption_presets() -> dict[str, Any]:
+        with services.preset_lock:
+            payload = _read_json(services.presets_path, {"schema_version": 1, "caption_styles": []})
+            if not isinstance(payload, dict) or payload.get("schema_version") != 1 or not isinstance(payload.get("caption_styles"), list):
+                raise HTTPException(status_code=500, detail="Caption preset library is malformed")
+            return {"presets": payload["caption_styles"]}
+
+    @app.post("/api/presets/captions", status_code=201)
+    def create_caption_preset(request: CaptionPresetCreate) -> dict[str, Any]:
+        name = request.name.strip()
+        if not name:
+            raise HTTPException(status_code=422, detail="Preset name cannot be blank")
+        with services.preset_lock:
+            payload = _read_json(services.presets_path, {"schema_version": 1, "caption_styles": []})
+            if not isinstance(payload, dict) or payload.get("schema_version") != 1 or not isinstance(payload.get("caption_styles"), list):
+                raise HTTPException(status_code=500, detail="Caption preset library is malformed")
+            if any(item.get("name", "").casefold() == name.casefold() for item in payload["caption_styles"] if isinstance(item, dict)):
+                raise HTTPException(status_code=409, detail="A caption preset with that name already exists")
+            now = _now()
+            preset = {"preset_id": uuid4().hex, "name": name, "created_at": now,
+                      "updated_at": now, "style": request.style.model_dump()}
+            payload["caption_styles"].append(preset)
+            _write_json_atomic(services.presets_path, payload)
+            return preset
+
+    @app.put("/api/presets/captions/{preset_id}")
+    def update_caption_preset(preset_id: str, request: CaptionPresetUpdate) -> dict[str, Any]:
+        name = request.name.strip()
+        if not name:
+            raise HTTPException(status_code=422, detail="Preset name cannot be blank")
+        with services.preset_lock:
+            payload = _read_json(services.presets_path, {"schema_version": 1, "caption_styles": []})
+            if not isinstance(payload, dict) or payload.get("schema_version") != 1 or not isinstance(payload.get("caption_styles"), list):
+                raise HTTPException(status_code=500, detail="Caption preset library is malformed")
+            presets = payload["caption_styles"]
+            target = next((item for item in presets if isinstance(item, dict) and item.get("preset_id") == preset_id), None)
+            if target is None:
+                raise HTTPException(status_code=404, detail="Caption preset was not found")
+            if any(item.get("preset_id") != preset_id and item.get("name", "").casefold() == name.casefold()
+                   for item in presets if isinstance(item, dict)):
+                raise HTTPException(status_code=409, detail="A caption preset with that name already exists")
+            target.update({"name": name, "style": request.style.model_dump(), "updated_at": _now()})
+            _write_json_atomic(services.presets_path, payload)
+            return target
 
     @app.get("/api/projects/{slug}/timeline")
     def get_timeline(slug: str) -> dict[str, Any]:

@@ -425,6 +425,8 @@ h1, h2, h3 { font-family: "Manrope", "DM Sans", sans-serif; letter-spacing: -.35
 .caption-edit-actions .field { min-width: 205px; margin: 0; }
 .caption-provenance-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 9px; color: var(--subtle); font-size: 8.5px; }
 .word-edit-pager { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 7px 0; color: var(--subtle); font-size: 8px; }
+.caption-preset-controls { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; align-items: end; margin-bottom: 12px; padding: 10px; border: 1px solid var(--border); border-radius: 10px; background: var(--panel-raised); }
+.preset-actions { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 7px; }
 .word-edit-table { max-height: 460px; overflow: auto; border: 1px solid var(--border-soft); border-radius: 7px; }
 .word-edit-head, .word-edit-row { display: grid; grid-template-columns: minmax(100px, 1.5fr) minmax(90px, 1fr) minmax(90px, 1fr) 30px; gap: 7px; align-items: center; padding: 6px 8px; }
 .word-edit-head { position: sticky; top: 0; z-index: 1; color: var(--subtle); background: var(--panel-raised); border-bottom: 1px solid var(--border); font-size: 7.5px; letter-spacing: .08em; }
@@ -630,6 +632,7 @@ h1, h2, h3 { font-family: "Manrope", "DM Sans", sans-serif; letter-spacing: -.35
   .audio-upload-actions { flex-wrap: wrap; }
   .caption-edit-actions { align-items: stretch; flex-direction: column; }
   .caption-edit-actions .field { min-width: 0; }
+  .caption-preset-controls { grid-template-columns: 1fr; }
   .word-edit-head, .word-edit-row { grid-template-columns: minmax(78px, 1.2fr) minmax(68px, 1fr) minmax(68px, 1fr) 26px; gap: 4px; padding: 5px; }
   .storage-usage { text-align: left; padding-left: 0; }
   .asset-meta-grid { grid-template-columns: repeat(2, minmax(0,1fr)); }

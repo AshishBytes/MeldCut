@@ -178,3 +178,13 @@ class CaptionStyle(StrictRequest):
     padding: int = Field(default=22, ge=0, le=80)
     borderRadius: int = Field(default=18, ge=0, le=80)
 
+
+class CaptionPresetCreate(StrictRequest):
+    name: str = Field(min_length=1, max_length=80)
+    style: CaptionStyle
+
+
+class CaptionPresetUpdate(StrictRequest):
+    name: str = Field(min_length=1, max_length=80)
+    style: CaptionStyle
+

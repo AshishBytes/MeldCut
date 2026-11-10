@@ -36,6 +36,7 @@ If PATH has no executable and the selected explicit path does not exist, the CLI
 | `config/reels-profile.json` | Documents the current 9:16, 1080x1920, 24 FPS, MP4/H.264/AAC profile. The render model currently uses these fixed defaults in code rather than dynamically reading this file. |
 | `config/subtitles.json` | ASS caption layout, typography, highlighting, and timing constraints. |
 | `config/flow-pricing.json` | Editable Flow estimates. Its price registry is intentionally empty pending verification. |
+| `workspaces/.studio-web/presets.json` | Named reusable caption styles created in the local web app. These are separate from project artifacts and only use Remotion's supported caption fields. |
 
 ## VoiceStudio
 
