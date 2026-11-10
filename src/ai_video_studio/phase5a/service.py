@@ -2,16 +2,12 @@ from __future__ import annotations
 
 import hashlib
 import json
-import os
 import subprocess
-import tempfile
-import hashlib
 from datetime import datetime, timezone
 from pathlib import Path
 from uuid import uuid4
 
 from ai_video_studio.assets.inspection import sha256_file
-from ai_video_studio.assets.models import AssetManifest
 from ai_video_studio.assets.service import AssetService
 from ai_video_studio.phase1.storage import ArtifactStorage
 from ai_video_studio.phase2.services import ScenePlanService
@@ -90,7 +86,10 @@ class RenderService:
         for shot in plan.shots:
             source = None
             if shot.asset_source == "flow_generated":
-                candidates = [a for a in self.assets.read_manifest(project, root).assets if a.shot_id == shot.shot_id and a.asset_type == "flow_video" and a.review_status == "approved"]
+                asset_manifest = self.assets.read_manifest(project, root)
+                candidates = [a for a in asset_manifest.assets if a.shot_id == shot.shot_id
+                              and a.asset_type == "flow_video"
+                              and self.assets.effective_review_status(asset_manifest, a) == "approved"]
                 if len(candidates) != 1: raise ProjectError(f"Shot {shot.shot_id} requires exactly one approved video asset; found {len(candidates)}")
                 asset = candidates[0]
                 self.inspect_asset(project, asset.asset_id, root)
@@ -122,6 +121,7 @@ class RenderService:
             vf = f"scale={self.profile.width}:{self.profile.height}:force_original_aspect_ratio=increase,crop={self.profile.width}:{self.profile.height},setsar=1,fps={self.profile.fps}"
             self.toolchain().run_ffmpeg(["-y", "-i", str(source), "-vf", vf, "-fps_mode", "cfr", "-an", "-c:v", "libx264", "-preset", "medium", "-crf", "18", "-pix_fmt", self.profile.pixel_format, str(output)])
             prepared_record = self.assets.register(project, output, shot["shot_id"], asset_type="flow_video", asset_source="external", notes=f"Phase 5A normalized derivative of {asset_id}", ffprobe_path=str(self.toolchain().ffprobe), root=root)
+            output.unlink(missing_ok=True)
             prepared.append({"shot_id": shot["shot_id"], "duration_seconds": shot["duration_seconds"], "source": {"asset_id": prepared_record.asset_id, "relative_path": prepared_record.relative_path, "sha256": prepared_record.sha256}})
         result = {"timing": timeline, "prepared": prepared, "profile": self.profile.__dict__}
         self._atomic_json(path / "renders" / f"preparation-{uuid4()}.json", result)

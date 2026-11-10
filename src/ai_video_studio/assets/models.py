@@ -8,7 +8,7 @@ from uuid import UUID, uuid4
 from ai_video_studio.phase1.models import ArtifactValidationError
 
 ASSET_TYPES = {"flow_video", "reference_image", "stock_footage", "motion_graphic", "narration_audio", "music", "sound_effect", "thumbnail", "other"}
-ASSET_SOURCES = {"flow_generated", "reference", "stock", "motion_graphic", "manual_upload", "external"}
+ASSET_SOURCES = {"flow_generated", "tts_generated", "reference", "stock", "motion_graphic", "manual_upload", "external"}
 VALIDATION_STATUSES = {"valid", "valid_with_warnings", "invalid", "missing", "uninspectable"}
 REVIEW_STATUSES = {"unreviewed", "approved", "rejected"}
 

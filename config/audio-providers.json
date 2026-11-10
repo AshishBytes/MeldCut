@@ -1,10 +1,25 @@
 {
+  "schema_version": 1,
   "providers": ["manual", "voicestudio_local_api"],
-  "manual": {"enabled": true},
+  "manual": {
+    "enabled": true
+  },
   "voicestudio_local_api": {
-    "enabled": false,
+    "enabled": true,
+    "base_url": "http://127.0.0.1:3900/v1",
     "base_url_env": "VOICESTUDIO_BASE_URL",
-    "status": "unsupported_unconfigured",
-    "notes": "No VoiceStudio API documentation or usable local endpoint contract is present in this repository. Configure only after supplying verified documentation."
+    "api_key_env": "VOICESTUDIO_API_KEY",
+    "model_env": "VOICESTUDIO_MODEL",
+    "voice_env": "VOICESTUDIO_VOICE",
+    "speed_env": "VOICESTUDIO_SPEED",
+    "guidance_scale_env": "VOICESTUDIO_GUIDANCE_SCALE",
+    "model": "omnivoice",
+    "voice": "default",
+    "speed": 1.0,
+    "guidance_scale": 2.0,
+    "retries": 2,
+    "max_input_chars": 4096,
+    "response_format": "wav",
+    "notes": "Local VoiceStudio speech API. Remote endpoints require HTTPS and an environment-provided API key."
   }
 }

@@ -33,6 +33,12 @@ class ProjectServiceTests(unittest.TestCase):
         manifest = self.read_manifest(project_path)
         self.assertEqual(manifest["resolution"], {"width": 1080, "height": 1920})
         self.assertIsNone(manifest["estimated_duration_seconds"])
+        self.assertTrue((project_path / "input" / "research").is_dir())
+
+    def test_status_cli_writes_a_persistent_project_snapshot(self) -> None:
+        self.create_project()
+        self.assertEqual(main(["status", "demo", "--root", str(self.root)]), 0)
+        self.assertTrue((self.root / "demo" / "reports" / "workflow-state.json").is_file())
 
     def test_duplicate_initialization_preserves_existing_files(self) -> None:
         project_path = self.create_project()

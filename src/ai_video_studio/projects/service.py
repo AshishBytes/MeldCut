@@ -17,7 +17,10 @@ REQUIRED_DIRECTORIES = (
     "assets", "scenes", "audio", "subtitles", "outputs", "tmp", "logs",
     "research", "scripts", "reports",
 )
-OPTIONAL_DIRECTORIES = ("flow", "assets/generated", "assets/references", "assets/stock", "assets/motion-graphics", "assets/audio", "assets/thumbnails", "budget")
+OPTIONAL_DIRECTORIES = (
+    "input", "input/research", "flow", "assets/generated", "assets/references", "assets/stock",
+    "assets/motion-graphics", "assets/audio", "assets/thumbnails", "budget",
+)
 SLUG_PATTERN = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_-]*$")
 REQUIRED_MANIFEST_FIELDS = {
     "project_id", "name", "created_at", "status", "aspect_ratio", "resolution", "fps", "rendering"

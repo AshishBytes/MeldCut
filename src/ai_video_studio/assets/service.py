@@ -52,6 +52,35 @@ class AssetService:
         manifest.assets.append(record); manifest.manifest_version += 1; manifest.events.append({"event":"registered","asset_id":record.asset_id,"at":record.registered_at})
         self._write(p, manifest); return record
     def read_manifest(self, project: Path, root: Path = Path("workspaces/projects")) -> AssetManifest: return self._manifest(self.storage.project_path(project, root))
+    @staticmethod
+    def effective_review_status(manifest: AssetManifest, asset: AssetRecord) -> str:
+        status = asset.review_status
+        for event in manifest.events:
+            if event.get("event") == "reviewed" and event.get("asset_id") == asset.asset_id:
+                status = event.get("review_status", status)
+        return status
+
+    def record_review(self, project: Path, asset_id: str, status: str, notes: str = "", root: Path = Path("workspaces/projects")) -> dict:
+        if status not in {"approved", "rejected"}:
+            raise ProjectError("Asset review status must be approved or rejected")
+        p = self.storage.project_path(project, root)
+        manifest = self._manifest(p)
+        asset = next((item for item in manifest.assets if item.asset_id == asset_id), None)
+        if asset is None:
+            raise ProjectError(f"Unknown asset: {asset_id}")
+        if status == "approved":
+            media = p / asset.relative_path
+            if asset.validation_status not in {"valid", "valid_with_warnings"} or not media.is_file():
+                raise ProjectError("An asset must exist and pass technical validation before approval")
+            if sha256_file(media) != asset.sha256:
+                raise ProjectError("An asset with a stale checksum cannot be approved")
+        event = {"event": "reviewed", "asset_id": asset_id, "review_status": status,
+                 "at": datetime.now(timezone.utc).isoformat(), "notes": notes}
+        manifest.events.append(event)
+        manifest.manifest_version += 1
+        self._write(p, manifest)
+        return event
+
     def scan(self, project: Path, root: Path = Path("workspaces/projects")) -> dict:
         p = self.ensure_directories(project, root); manifest = self._manifest(p); listed = {p / a.relative_path for a in manifest.assets}; files = [f for f in (p / "assets").rglob("*") if f.is_file() and f.name != "manifest.json"]
         hashes: dict[str, list[str]] = {}; unregistered = []

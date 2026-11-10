@@ -36,16 +36,15 @@ class MediaToolchain:
 
     @staticmethod
     def _resolve(explicit: str | None, name: str) -> Path:
+        on_path = shutil.which(name)
+        if on_path:
+            return Path(on_path).resolve()
         if explicit:
             candidate = Path(explicit).expanduser()
             if not candidate.is_file():
                 raise ProjectError(f"Configured {name} executable does not exist: {candidate}")
-            found = candidate
-        else:
-            found = Path(shutil.which(name)) if shutil.which(name) else None
-        if found is None:
-            raise ProjectError(f"{name} executable was not found. Add it to PATH or configure its explicit path.")
-        return found.resolve()
+            return candidate.resolve()
+        raise ProjectError(f"{name} executable was not found. Add it to PATH or configure its explicit path.")
 
     @staticmethod
     def _version(executable: Path) -> str:

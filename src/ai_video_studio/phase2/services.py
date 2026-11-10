@@ -351,11 +351,23 @@ class FlowPromptService:
                 raise Phase2Error("downloaded requires --downloaded-filename as manual confirmation")
         if status == "approved":
             from ai_video_studio.assets.service import AssetService
-            if not AssetService().has_valid_asset(project_path, shot_id, record.get("record_id")):
+            asset_service = AssetService()
+            asset_manifest = asset_service.read_manifest(project, root)
+            matching = [asset for asset in asset_manifest.assets
+                        if asset.shot_id == shot_id and asset.asset_type == "flow_video"
+                        and asset.generation_attempt_id == record.get("record_id")
+                        and asset.validation_status in {"valid", "valid_with_warnings"}
+                        and (project_path / asset.relative_path).is_file()]
+            if len(matching) != 1:
                 raise Phase2Error("A shot cannot be approved until its downloaded Flow asset is registered and validated")
+            from ai_video_studio.assets.inspection import sha256_file
+            if sha256_file(project_path / matching[0].relative_path) != matching[0].sha256:
+                raise Phase2Error("A shot cannot be approved because its registered Flow asset checksum is stale")
         event = self._transition_event(shot_id, record["record_id"], current_status, status, action_source, notes, downloaded_filename)
         log["transitions"].append(event)
         self._write_log(project_path, log)
+        if status == "approved":
+            asset_service.record_review(project, matching[0].asset_id, "approved", notes, root)
         return event
 
     @staticmethod

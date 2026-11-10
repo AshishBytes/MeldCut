@@ -5,6 +5,7 @@ import unittest
 from pathlib import Path
 from uuid import uuid4
 
+from ai_video_studio.assets.service import AssetService
 from ai_video_studio.phase1.models import ScriptVersion
 from ai_video_studio.phase2.models import ArtifactValidationError, FlowPromptPackage, ScenePlan
 from ai_video_studio.phase2.services import FlowPromptService, Phase2Error, Phase2Storage, ScenePlanService
@@ -32,7 +33,7 @@ class Phase2Tests(unittest.TestCase):
                 "asset_id": str(uuid4()), "project_id": self.project_id, "shot_id": "shot-001",
                 "scene_id": "scene-001", "asset_type": "flow_video", "original_filename": "fixture.mp4",
                 "stored_filename": "fixture.mp4", "relative_path": "assets/generated/shot-001/fixture.mp4",
-                "file_size": 1, "sha256": "0" * 64, "mime_type": "video/mp4", "extension": ".mp4",
+                "file_size": 1, "sha256": hashlib.sha256(b"fixture").hexdigest(), "mime_type": "video/mp4", "extension": ".mp4",
                 "registered_at": "2026-11-08T00:00:00+00:00", "asset_source": "flow_generated",
                 "validation_status": "valid", "review_status": "unreviewed", "metadata": {}, "notes": "fixture"
             }], "events": []}), encoding="utf-8")
@@ -164,6 +165,11 @@ class Phase2Tests(unittest.TestCase):
         self.assertTrue(all(item["transitioned_at"] and item["action_source"] for item in log["transitions"]))
         self.assertEqual(log["transitions"][-1]["to_status"], "approved")
         self.assertEqual(service.generation_status(self.project, self.root)["by_status"], {"approved": 1})
+        assets = json.loads((self.project / "assets" / "manifest.json").read_text(encoding="utf-8"))
+        self.assertEqual(assets["assets"][0]["review_status"], "unreviewed")
+        self.assertEqual(assets["events"][-1]["review_status"], "approved")
+        asset_manifest = AssetService().read_manifest(self.project, self.root)
+        self.assertEqual(AssetService.effective_review_status(asset_manifest, asset_manifest.assets[0]), "approved")
         with self.assertRaisesRegex(Phase2Error, "safe video filename"):
             service.record(self.project, "shot-002", downloaded_filename="..\\outside.mp4", root=self.root)
 

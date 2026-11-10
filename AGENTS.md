@@ -1,105 +1,121 @@
-# AI Video Studio Agent Workflow
+# AI Video Studio — agent instructions
 
-## Architecture
+## Session start (required)
 
-This is a CLI-first Python application. `projects/` owns project manifests and safe workspace
-paths. `phase1/` owns deterministic research, script, fact-check, storage, and duration artifacts.
-Codex skills in `.agents/skills/` perform AI-assisted research and writing; the Python CLI does not
-invoke Codex or require an LLM API.
+Before any task:
 
-## Phase 1 workflow
+1. Read this file and `docs/PROJECT_STATE.md`.
+2. Read `docs/WORKFLOW.md` for production operations and the relevant module guide before changing
+   a subsystem.
+3. Inspect the current implementation, manifests, configuration, tests, and working tree. Compare
+   documentation with code when they disagree.
+4. Check current status and completed work. Do not rebuild existing functionality or repeat a
+   verified task without a reason.
 
-1. Initialize and validate a project with `studio init` and `studio validate`.
-2. Ask Codex to use `.agents/skills/researcher/SKILL.md`, then save research artifacts under
-   `research/` and run `studio research validate <project>`.
-3. Ask Codex to use `.agents/skills/script-writer/SKILL.md`, then save `scripts/draft-001.json` and
-   `scripts/draft-001.md` (or the next unused version).
-4. Ask Codex to use `.agents/skills/fact-checker/SKILL.md`, then save the matching
-   `scripts/fact-check-001.json` with the SHA-256 of the exact draft JSON bytes, and validate it.
-5. Revise only by creating a new draft version. Set a draft to `awaiting_approval` only after
-   fact-checking and review.
-6. Run `studio script approve <project> <version>` for explicit user approval. This creates the
-   immutable `scripts/approved.json` artifact and never silently edits an earlier draft.
+## Purpose and architecture
 
-## Artifact rules
+This is a CLI-first Python 3.11+ application for reproducible vertical short-form video projects.
+`studio` performs deterministic project, artifact, media, and validation operations, with an
+explicit VoiceStudio local TTS adapter. Codex skills in `.agents/skills/` perform optional
+AI-assisted research, script writing, fact checking, scene planning, and prompt writing. The CLI
+does not call Codex or an LLM, and it does not automate Google Flow or a browser.
 
-Research uses `research/research.json`, `research/sources.json`, and optional `research/notes.md`.
-Scripts use sequential `draft-###` JSON/Markdown pairs. Fact-checks use
-`fact-check-###.json` and bind to the exact draft content with `script_sha256`. Reports belong in
-`reports/`. Keep relative paths, source IDs, uncertainty, and revision history intact. Do not store
-credentials in any artifact.
+- `projects/`: manifest creation, workspace path safety, and pipeline status.
+- `phase1/`: research, versioned script drafts, fact-check binding, approval, duration estimates.
+- `phase2/`: script-bound scene plans, Flow prompt validation, manual Flow lifecycle records.
+- `assets/`: append-only asset records, file hashes, technical inspection, review events.
+- `budget/`: provisional estimates and manually recorded pricing, balances, and charges.
+- `phase4/`: VoiceStudio local TTS, manual narration import, FFprobe inspection, explicit pending audio analysis/alignment.
+- `phase5a/`: FFmpeg/FFprobe discovery, clip preparation, narration render, output validation.
+- `phase5b/`: manual checksum-bound alignment and ASS generation/approval/export.
+- `phase5c/`: technical final QA, frame extraction, and reports that retain manual review items.
+- `cli/`: `argparse` entry point; `schemas/` and `config/` define data contracts and settings.
 
-## Phase 1 to Phase 2 handoff
+Projects live under `workspaces/projects/<slug>/`. The root `project.json` is the project manifest;
+project artifacts use relative paths. `studio status` writes a derived snapshot to
+`reports/workflow-state.json`; source artifacts remain authoritative.
 
-After Phase 1 approval, Phase 2 may consume `scripts/approved.json`, research references, and
-fact-check results for scene planning. Do not add scene planning, Flow prompts, audio, rendering,
-or dashboard behavior to Phase 1.
+## Production workflow and commands
 
-## Phase 2 workflow
+Read `docs/WORKFLOW.md` for inputs, success criteria, and recovery at each stage. The normal flow:
 
-1. Ask Codex to use `.agents/skills/reels-planner/SKILL.md` with the approved script and research.
-2. Save versioned `scenes/scene-plan-###.json`, `scenes/continuity.json`, and
-   `scenes/timeline-estimate.json`; validate with `studio scenes validate <project>`.
-3. Ask Codex to use `.agents/skills/flow-prompt-generator/SKILL.md` with the validated scene plan.
-4. Save versioned `flow/prompts-###.json` and validate with `studio flow validate <project>`.
-5. Submit prompts to Google Flow manually. Use `studio flow record` only for a manually confirmed
-   submission. Advance confirmed lifecycle states with `studio flow transition` and use
-   `studio flow review` for human review events. The CLI never claims generation or download
-   success by itself.
+1. `studio init <slug>` then put originals under `input/`.
+2. Optionally use the researcher skill; validate saved packages with `studio research validate`.
+3. Use the script-writer and fact-checker skills to create versioned artifacts; explicitly approve
+   with `studio script approve <project> <version>`.
+4. Generate narration with `studio audio generate <project>` using the running VoiceStudio desktop
+   API, or import externally generated narration with `studio audio import <project> <file>`.
+5. Use reels-planner and flow-prompt-generator skills; validate with `studio scenes validate` and
+   `studio flow validate`.
+6. Submit and download Flow clips manually. Record only confirmed actions with `studio flow`,
+   register copies with `studio assets register`, and explicitly review/approve each shot.
+7. Render with `studio render execute <project>`; optionally add approved subtitles with
+   `--subtitles`. Validate with `studio render validate` and `studio qa validate`.
+8. Inspect next actions with `studio status <project>`.
 
-Phase 2 must bind scene plans to the exact approved script hash, preserve all prior versions, and
-leave `actual_audio` timing unused until a later audio phase.
+Run `studio --help` or read `docs/COMMAND_REFERENCE.md` for exact syntax. VoiceStudio TTS is
+available through its documented local API. Google Flow prompt submission, generation, and download
+remain manual because no public Flow generation API contract is available to this CLI. Never
+describe manual Flow work as automatic generation.
 
-## Phase 3 workflow
+## Configuration and media requirements
 
-Assets are append-only records in `assets/manifest.json`; originals are preserved and registered
-copies use unique names under type-specific asset folders. Register a confirmed Flow download with
-its generation attempt ID using `studio assets register`, then validate it. Registration alone does
-not change the Flow lifecycle. A shot cannot be approved until its downloaded Flow asset is
-registered and validated.
+Runtime dependencies are empty in `pyproject.toml`. Install Python 3.11+ and FFmpeg/FFprobe
+separately. Media executable resolution is PATH first, then `AI_VIDEO_STUDIO_FFMPEG` /
+`AI_VIDEO_STUDIO_FFPROBE`, then `config/media-tools.json`. `config/reels-profile.json` currently
+describes the fixed 1080x1920, 24 FPS, MP4/H.264/AAC profile. VoiceStudio defaults live in
+`config/audio-providers.json`; environment variables override them. Local VoiceStudio uses loopback;
+remote endpoints require HTTPS and an environment API key. Never put API keys in source, project
+artifacts, logs, or reports.
 
-Flow budgets are provisional until actual narration exists. Pricing is configuration, not code;
-unverified entries never produce authoritative totals. Use `studio budget estimate`, `show`,
-`report`, `pricing`, `set-balance`, and `record-charge`. Balances and actual charges are manual.
-Never store credentials or claim Flow generation/download success without a manual confirmation.
+## Artifact, asset, and recovery rules
 
-Rendering and audio integration are implemented in the later phase sections below. Flow automation
-and dashboard work remain deferred.
+- Preserve original inputs. Do not overwrite a draft, approval, prompt package, audio, source clip,
+  render, or QA artifact; create a new version/run where the workflow requires it.
+- Research stays under `research/`; original material can be under `input/research/`.
+- Script drafts are sequential `scripts/draft-###.json` + `.md`; fact checks bind exact JSON bytes.
+  Approval is explicit and creates immutable `scripts/approved.json`.
+- Scene plans bind to the exact approved script SHA-256. Keep continuity and timeline artifacts.
+- Asset manifest records are append-only. Review changes are timestamped manifest events. Register
+  a manually confirmed Flow download against its generation attempt ID and verify it before approval.
+- Audio binds to the current approved script checksum. FFprobe absence means unverified media; do
+  not invent technical metadata. Proportional scene scaling is not speech alignment.
+- Render only with all required assets and audio present and valid. Outputs are unique; validate
+  with FFprobe. A successful technical QA report does not prove subjective visual quality.
+- Record substantial changes, exact test results, known limitations, and next steps in
+  `docs/PROJECT_STATE.md`; add meaningful changes to `docs/CHANGELOG.md`; record architectural
+  changes in `docs/DECISIONS.md`. Update this file only when permanent rules or architecture change.
 
-## Phase 4 audio workflow
+## Development and testing
 
-Manual narration is imported with `studio audio import <project> <file>` and copied into the
-project asset registry without overwriting the original. Audio artifacts bind to the exact approved
-script JSON checksum. `studio audio inspect`, `validate`, `analyze`, `align`, and `timeline` expose
-technical metadata and explicit pending states.
+Use the standard library unless a dependency is justified. Keep orchestration, provider adapters,
+project management, rendering, and validation separate. Use typed models, safe project-relative
+paths, actionable errors, atomic writes for manifests, and mocks for external operations.
 
-FFprobe is inspection-only. If it is unavailable, duration and codec metadata are not invented and
-the artifact cannot be technically validated. No verified local speech recognizer or forced-aligner
-is installed in this repository, so analysis and word-level alignment remain pending. The
-VoiceStudio adapter is deliberately unconfigured because no local API contract was documented.
+```powershell
+python -m unittest discover -s tests -v
+python -m compileall -q src tests
+```
 
-## Phase 5A rendering workflow
+Run tests when requested or when needed to verify an implementation. Never make real paid API calls
+in ordinary tests. Do not claim verification without a successful command result.
 
-Use `studio render inspect` to verify registered video assets with real FFprobe, then `timeline` to
-bind approved scene-plan shots to approved assets and verified narration timing. `prepare` creates
-normalized 1080x1920/24fps H.264 derivatives without embedded clip audio. `execute` maps the Phase 4
-narration to those clips and records an immutable-source render manifest. Outputs are unique and are
-validated with FFprobe after rendering.
+## Decisions requiring care
 
-Executable discovery uses PATH first, then `AI_VIDEO_STUDIO_FFMPEG`/`AI_VIDEO_STUDIO_FFPROBE`, then
-the editable `config/media-tools.json`; no paths are hardcoded. Subtitles, Remotion, publishing,
-Automatic speech recognition and forced alignment remain unavailable unless a verified local engine
-is installed. Phase 5B uses manually supplied, checksum-bound timestamps and one authoritative ASS
-artifact. Use `studio subtitles import-alignment <project> <audio-id> <file>` with exact current
-audio/script checksums, then `studio subtitles generate`, review, and explicitly approve it. The
-`studio render execute --subtitles` option requires that approved current ASS artifact and records
-its provenance. Never treat proportional scene timing as speech alignment. Remotion, publishing,
-Flow automation, and dashboard work remain deferred.
+- Do not move AI-assisted content generation into the Python CLI or imply an LLM is bundled.
+- Do not automate Google Flow or claim generation/download without a verified provider contract and
+  explicit manual evidence.
+- Do not silently bypass script fact-check/approval, scene hash binding, manual Flow lifecycle,
+  asset registration/review, audio checksums, or subtitle provenance.
+- Keep research optional. Keep actual audio timing out of Phase 2 estimates; use it only in the
+  audio/render workflow.
+- Preserve existing project compatibility when adding directories or fields. Do not delete or
+  migrate ignored user media as cleanup.
+- Do not add rendering, audio, or dashboard responsibilities back into Phase 1.
 
-## Phase 5C final QA workflow
+## Known limitations
 
-`studio subtitles export-ass <project> [--subtitle-id ID] [--destination relative/path.ass]` creates
-a new checksum-verified copy inside the project and refuses overwrites. For a completed render use
-`studio qa inspect`, `studio qa validate`, `studio qa frames`, and `studio qa report`. Frames are
-stored under unique `qa/<run-id>/` directories. Reports separate automated media checks from manual
-visual review. OCR, glyph correctness, and semantic subtitle synchronization remain manual checks.
+Google Flow submission/download remains manual. ASR, forced alignment, background music/SFX mixing,
+and fully automatic subtitles are not implemented. Current scene timing may be proportionally
+scaled to verified audio duration; semantic synchronization and visual review remain human tasks.
+See `docs/PROJECT_STATE.md` for the latest verification and handoff.

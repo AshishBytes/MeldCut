@@ -2,7 +2,6 @@ from __future__ import annotations
 
 import hashlib
 import json
-import shutil
 from datetime import datetime, timezone
 from pathlib import Path
 from uuid import uuid4
@@ -11,11 +10,12 @@ from ai_video_studio.assets.inspection import AUDIO_EXTENSIONS, sha256_file
 from ai_video_studio.assets.service import AssetService
 from ai_video_studio.budget.service import BudgetService
 from ai_video_studio.phase1.storage import ArtifactStorage
+from ai_video_studio.phase1.models import ScriptVersion
 from ai_video_studio.projects.service import ProjectError
 
 from .inspection import inspect_audio
 from .models import AudioAnalysis, AudioArtifact, AudioProviderMetadata
-from .providers import ManualAudioProvider, VoiceStudioProvider
+from .providers import VoiceStudioProvider
 
 
 class AudioService:
@@ -105,6 +105,181 @@ class AudioService:
         artifacts.append(artifact)
         self._write_manifest(path, artifacts)
         return artifact
+
+    def generate_voicestudio(
+        self,
+        project: Path,
+        *,
+        voice: str | None = None,
+        model: str | None = None,
+        speed: float | None = None,
+        guidance_scale: float | None = None,
+        language: str | None = None,
+        retries: int | None = None,
+        force: bool = False,
+        root: Path = Path("workspaces/projects"),
+    ) -> AudioArtifact:
+        """Synthesize the exact approved narration and register its immutable audio output."""
+        path = self._project(project, root)
+        approved = path / "scripts" / "approved.json"
+        if not approved.is_file():
+            raise ProjectError("An approved script is required before voice generation")
+        approved_bytes = approved.read_bytes()
+        try:
+            script = ScriptVersion.from_dict(json.loads(approved_bytes.decode("utf-8")))
+        except (json.JSONDecodeError, UnicodeDecodeError, ValueError) as exc:
+            raise ProjectError("The approved script artifact is invalid") from exc
+        if script.approval_status != "approved" or script.workflow_status != "approved":
+            raise ProjectError("The script artifact is not explicitly approved")
+        if script.project_id != json.loads((path / "project.json").read_text(encoding="utf-8"))["project_id"]:
+            raise ProjectError("The approved script belongs to a different project")
+
+        provider = VoiceStudioProvider()
+        voice = voice or provider.default_voice
+        model = model or provider.default_model
+        if speed is None:
+            speed = provider.default_speed
+        if guidance_scale is None:
+            guidance_scale = provider.default_guidance_scale
+        if retries is None:
+            retries = provider.default_retries
+        if language is None:
+            language = script.language or None
+        script_hash = hashlib.sha256(approved_bytes).hexdigest()
+        settings = {"provider": VoiceStudioProvider.name, "model": model, "voice": voice,
+                    "speed": speed, "guidance_scale": guidance_scale,
+                    "language": language, "response_format": "wav"}
+        synthesis_hash = hashlib.sha256(json.dumps(
+            {"script_sha256": script_hash, **settings}, sort_keys=True, separators=(",", ":")
+        ).encode("utf-8")).hexdigest()
+
+        artifacts = self._read_manifest(path)
+        if not force:
+            for existing in reversed(artifacts):
+                media = path / existing.relative_path
+                if (existing.script_sha256 == script_hash
+                        and existing.provider.provider == VoiceStudioProvider.name
+                        and existing.provider.response_metadata.get("synthesis_sha256") == synthesis_hash
+                        and media.is_file() and sha256_file(media) == existing.sha256):
+                    inspection_status, technical, warnings = inspect_audio(media)
+                    if inspection_status == "uninspectable":
+                        return existing
+                    if inspection_status in {"valid", "valid_with_warnings"}:
+                        existing.technical_metadata = self._technical(inspection_status, media.stat().st_size, technical, warnings)
+                        if inspection_status in {"valid", "valid_with_warnings"}:
+                            existing.provider.provider_status = "generated"
+                            self._write_manifest(path, artifacts)
+                            self._complete_generation_job(path, existing, inspection_status)
+                        return existing
+
+        job_id = str(uuid4())
+        job = {
+            "job_id": job_id, "status": "running", "started_at": datetime.now(timezone.utc).isoformat(),
+            "completed_at": None, "provider": VoiceStudioProvider.name,
+            "script_version": script.version, "script_sha256": script_hash,
+            "synthesis_sha256": synthesis_hash, "settings": settings,
+            "output_path": None, "error": None,
+        }
+        jobs = self._read_generation_jobs(path)
+        jobs.append(job)
+        self._write_generation_jobs(path, jobs)
+
+        temporary_output = path / "audio" / f".voiceover-{job_id}.wav"
+        try:
+            result = provider.synthesize(
+                script.narration_text, temporary_output, voice=voice, model=model, speed=speed,
+                guidance_scale=guidance_scale, language=language, retries=retries,
+            )
+            asset_record = self.assets.register(
+                path, temporary_output, asset_type="narration_audio",
+                asset_source="tts_generated",
+                notes=f"Generated from approved script {script.version}", root=path.parent,
+            )
+            target = path / asset_record.relative_path
+            inspection_status, technical, warnings = inspect_audio(target)
+            artifact = AudioArtifact(
+                audio_id=str(uuid4()), project_id=script.project_id,
+                provider=AudioProviderMetadata(
+                    VoiceStudioProvider.name,
+                    "generated" if inspection_status in {"valid", "valid_with_warnings"} else "generated_unverified",
+                    response_metadata={**(result.metadata or {}), "synthesis_sha256": synthesis_hash,
+                                       "job_id": job_id},
+                    notes="VoiceStudio local speech API; narration bytes are bound to the approved script checksum.",
+                ),
+                original_filename=target.name, stored_filename=target.name,
+                relative_path=target.relative_to(path).as_posix(), sha256=sha256_file(target),
+                file_size=target.stat().st_size,
+                source_provenance={"approved_script_version": script.version,
+                                   "approved_script_sha256": script_hash,
+                                   "provider_job_id": job_id},
+                script_version=script.version, script_sha256=script_hash,
+                created_at=datetime.now(timezone.utc).isoformat(),
+                technical_metadata=self._technical(inspection_status, target.stat().st_size, technical, warnings),
+            )
+            artifacts.append(artifact)
+            self._write_manifest(path, artifacts)
+            job.update({
+                "status": "complete" if inspection_status in {"valid", "valid_with_warnings"} else "needs_attention",
+                "completed_at": datetime.now(timezone.utc).isoformat(),
+                "output_path": artifact.relative_path,
+                "audio_id": artifact.audio_id,
+                "inspection_status": inspection_status,
+                "error": None if inspection_status in {"valid", "valid_with_warnings"}
+                else "Generated audio is preserved but was not technically verified; install/configure FFprobe and validate it.",
+            })
+            self._replace_generation_job(path, jobs, job)
+            return artifact
+        except BaseException as exc:
+            job.update({
+                "status": "interrupted" if isinstance(exc, KeyboardInterrupt) else "failed",
+                "completed_at": datetime.now(timezone.utc).isoformat(),
+                "error": str(exc)[:500],
+            })
+            self._replace_generation_job(path, jobs, job)
+            raise
+        finally:
+            temporary_output.unlink(missing_ok=True)
+
+    def generation_status(self, project: Path, root: Path = Path("workspaces/projects")) -> dict:
+        path = self._project(project, root)
+        return {"jobs": self._read_generation_jobs(path)}
+
+    def _read_generation_jobs(self, path: Path) -> list[dict]:
+        log_path = path / "audio" / "generation-log.json"
+        if not log_path.is_file():
+            return []
+        try:
+            value = json.loads(log_path.read_text(encoding="utf-8"))
+            jobs = value.get("jobs", []) if isinstance(value, dict) else None
+            if not isinstance(jobs, list) or not all(isinstance(item, dict) for item in jobs):
+                raise ValueError("jobs must be an array of objects")
+            return jobs
+        except (OSError, json.JSONDecodeError, ValueError) as exc:
+            raise ProjectError(f"Invalid audio generation log: {log_path}") from exc
+
+    def _write_generation_jobs(self, path: Path, jobs: list[dict]) -> None:
+        log_path = path / "audio" / "generation-log.json"
+        temporary = log_path.with_suffix(f".{uuid4().hex}.tmp")
+        temporary.write_text(json.dumps({"schema_version": 1, "jobs": jobs}, indent=2) + "\n", encoding="utf-8")
+        temporary.replace(log_path)
+
+    def _replace_generation_job(self, path: Path, jobs: list[dict], updated: dict) -> None:
+        for index, job in enumerate(jobs):
+            if job.get("job_id") == updated.get("job_id"):
+                jobs[index] = updated
+                break
+        self._write_generation_jobs(path, jobs)
+
+    def _complete_generation_job(self, path: Path, artifact: AudioArtifact, inspection_status: str) -> None:
+        job_id = artifact.provider.response_metadata.get("job_id")
+        jobs = self._read_generation_jobs(path)
+        for job in jobs:
+            if job.get("job_id") == job_id:
+                job.update({"status": "complete", "completed_at": datetime.now(timezone.utc).isoformat(),
+                            "output_path": artifact.relative_path, "audio_id": artifact.audio_id,
+                            "inspection_status": inspection_status, "error": None})
+                self._write_generation_jobs(path, jobs)
+                return
 
     @staticmethod
     def _technical(status: str, size: int, metadata: dict, warnings: list[str]):

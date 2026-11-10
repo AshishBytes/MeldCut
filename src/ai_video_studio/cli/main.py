@@ -11,6 +11,7 @@ from pathlib import Path
 from ai_video_studio import __version__
 from ai_video_studio.core.logging import configure_logging
 from ai_video_studio.projects.service import ProjectError, ProjectService
+from ai_video_studio.projects.status import ProjectStatusService
 from ai_video_studio.phase1.services import FactCheckService, ResearchService, ScriptService
 from ai_video_studio.phase2.services import FlowPromptService, ScenePlanService
 from ai_video_studio.assets.service import AssetService
@@ -30,6 +31,10 @@ def build_parser() -> argparse.ArgumentParser:
     subparsers = parser.add_subparsers(dest="command")
 
     subparsers.add_parser("version", help="show the installed Studio version")
+
+    status_parser = subparsers.add_parser("status", help="show project pipeline progress and next action")
+    status_parser.add_argument("project", type=Path, help="project name or workspace path")
+    status_parser.add_argument("--root", type=Path, default=Path("workspaces/projects"))
 
     init_parser = subparsers.add_parser("init", help="create a new project workspace")
     init_parser.add_argument("project_name", help="project name or slug")
@@ -99,7 +104,7 @@ def build_parser() -> argparse.ArgumentParser:
     review_parser = flow_subparsers.add_parser("review", help="append a manual Flow review event")
     review_parser.add_argument("project", type=Path)
     review_parser.add_argument("shot_id")
-    review_parser.add_argument("--status", required=True, choices=("reviewing", "approved", "rejected", "retry_pending", "failed", "generated", "downloaded"))
+    review_parser.add_argument("--status", required=True, choices=("reviewing", "approved", "rejected"))
     review_parser.add_argument("--notes", default="")
     review_parser.add_argument("--root", type=Path, default=Path("workspaces/projects"))
     transition_parser = flow_subparsers.add_parser("transition", help="advance a manual Flow lifecycle state")
@@ -128,10 +133,16 @@ def build_parser() -> argparse.ArgumentParser:
     p = budget_sub.add_parser("record-charge"); p.add_argument("project", type=Path); p.add_argument("shot_id"); p.add_argument("--actual-credits", required=True, type=float); p.add_argument("--attempt-id"); p.add_argument("--account-alias"); p.add_argument("--source", default="manual_flow_interface"); p.add_argument("--is-retry", action="store_true"); p.add_argument("--notes", default=""); p.add_argument("--root", type=Path, default=Path("workspaces/projects"))
     p = budget_sub.add_parser("estimate"); p.add_argument("project", type=Path); p.add_argument("--timing-basis", choices=("estimated_script", "actual_audio"), default="estimated_script"); p.add_argument("--audio-id"); p.add_argument("--audio-sha256"); p.add_argument("--root", type=Path, default=Path("workspaces/projects"))
 
-    audio_parser = subparsers.add_parser("audio", help="import and inspect narration audio")
+    audio_parser = subparsers.add_parser("audio", help="generate, import, and inspect narration audio")
     audio_sub = audio_parser.add_subparsers(dest="audio_command", required=True)
     p = audio_sub.add_parser("status"); p.add_argument("project", type=Path); p.add_argument("--root", type=Path, default=Path("workspaces/projects"))
     p = audio_sub.add_parser("import"); p.add_argument("project", type=Path); p.add_argument("file", type=Path); p.add_argument("--script-version"); p.add_argument("--root", type=Path, default=Path("workspaces/projects"))
+    p = audio_sub.add_parser("generate", help="generate narration from the explicitly approved script with VoiceStudio")
+    p.add_argument("project", type=Path); p.add_argument("--voice"); p.add_argument("--model")
+    p.add_argument("--speed", type=float); p.add_argument("--guidance-scale", type=float)
+    p.add_argument("--language"); p.add_argument("--retries", type=int)
+    p.add_argument("--force", action="store_true", help="create a new generation even when a matching verified output exists")
+    p.add_argument("--root", type=Path, default=Path("workspaces/projects"))
     for command in ("inspect", "analyze", "show", "timeline"):
         p = audio_sub.add_parser(command); p.add_argument("project", type=Path); p.add_argument("audio_id"); p.add_argument("--root", type=Path, default=Path("workspaces/projects"))
     p = audio_sub.add_parser("align"); p.add_argument("project", type=Path); p.add_argument("audio_id"); p.add_argument("script_version"); p.add_argument("--root", type=Path, default=Path("workspaces/projects"))
@@ -190,6 +201,10 @@ def main(argv: list[str] | None = None) -> int:
     try:
         if args.command == "version":
             print(__version__)
+            return 0
+        if args.command == "status":
+            result = ProjectStatusService().status(args.project, args.root)
+            print(json.dumps(result, indent=2))
             return 0
         if args.command == "init":
             project_path = service.initialize(args.project_name, args.root)
@@ -289,7 +304,16 @@ def main(argv: list[str] | None = None) -> int:
             return 0
         if args.command == "audio":
             if args.audio_command == "import": print(json.dumps(audio_service.import_manual(args.project, args.file, args.script_version, args.root).to_dict(), indent=2))
-            elif args.audio_command == "status": print(json.dumps({"artifacts": [item.to_dict() for item in audio_service.list(args.project, args.root)]}, indent=2))
+            elif args.audio_command == "generate":
+                artifact = audio_service.generate_voicestudio(
+                    args.project, voice=args.voice, model=args.model, speed=args.speed,
+                    guidance_scale=args.guidance_scale, language=args.language, retries=args.retries,
+                    force=args.force, root=args.root,
+                )
+                print(json.dumps(artifact.to_dict(), indent=2))
+                if artifact.technical_metadata.inspection_status not in {"valid", "valid_with_warnings"}:
+                    return 1
+            elif args.audio_command == "status": print(json.dumps({"artifacts": [item.to_dict() for item in audio_service.list(args.project, args.root)], **audio_service.generation_status(args.project, args.root)}, indent=2))
             elif args.audio_command == "validate": print(json.dumps(audio_service.validate(args.project, args.root), indent=2))
             elif args.audio_command == "inspect": print(json.dumps(audio_service.show(args.project, args.audio_id, args.root).technical_metadata.__dict__, indent=2))
             elif args.audio_command == "analyze": print(json.dumps(audio_service.analyze(args.project, args.audio_id, args.root).to_dict(), indent=2))
@@ -297,7 +321,10 @@ def main(argv: list[str] | None = None) -> int:
             elif args.audio_command == "timeline": print(json.dumps(audio_service.timeline(args.project, args.audio_id, args.root), indent=2))
             elif args.audio_command == "show": print(json.dumps(audio_service.show(args.project, args.audio_id, args.root).to_dict(), indent=2))
             elif args.provider_command == "status": print(json.dumps(audio_service.provider_status(args.provider), indent=2))
-            else: print(json.dumps(audio_service.provider_test(args.provider), indent=2))
+            else:
+                result = audio_service.provider_test(args.provider)
+                print(json.dumps(result, indent=2))
+                if result.get("status") != "available": return 1
             return 0
         if args.command == "render":
             if args.render_command == "cancel": print(json.dumps(render_service.cancel(args.project, args.render_id, args.root), indent=2))
