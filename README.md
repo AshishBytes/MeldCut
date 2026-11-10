@@ -10,6 +10,21 @@ narration can be generated through the VoiceStudio desktop app's documented loca
 prompt submission and generation remain manual because Flow has no supported public generation API
 for this CLI.
 
+## Browser workspace
+
+The repository also includes a local React/FastAPI workspace for project selection, existing
+artifact review, script versioning, VoiceStudio narration, Flow lifecycle records, media review,
+manual scene-plan editing, deterministic Flow prompt drafts, PyCaps captions, supported timeline
+cuts/fades, and Remotion rendering/export. It preserves the
+CLI and project artifacts. It does not bundle an LLM or automate Google Flow, and it does not yet
+provide a full multitrack nonlinear editor.
+
+Install Python 3.11+, Node.js with npm, and (for media operations) FFmpeg/FFprobe. Double-click
+[`start.bat`](start.bat); it prepares the web dependencies if needed, builds the frontend, starts the
+local server, and opens [http://127.0.0.1:8766](http://127.0.0.1:8766). The server binds to loopback.
+See [web application status](docs/web-app/IMPLEMENTATION_STATUS.md) for supported features and
+remaining work.
+
 ## Install
 
 Requires Python 3.11 or newer and FFmpeg/FFprobe for media inspection and rendering. Install

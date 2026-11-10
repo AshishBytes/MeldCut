@@ -1,17 +1,21 @@
 # Project state and session handoff
 
-**Last updated:** 2026-11-10 (Asia/Kolkata)  
-**Development phase:** Audit/refactor/documentation complete; VoiceStudio local TTS integrated.  
-**Last completed milestone:** First complete Remotion composition render path using manifest-bound
-scene clips, verified narration, and PyCaps word timing provenance.
+**Last updated:** 2026-11-11 (Asia/Kolkata)
+**Development phase:** CLI/render foundation complete; local browser MVP implemented alongside it.
+**Last completed milestone:** Local React/FastAPI workspace with persistent jobs, browser citation
+entry and claim-by-claim fact-check approval, versioned Remotion music/SFX mixes, editable
+checksum-bound caption timings, and an in-place view of the existing GPS project; the full web
+platform remains in progress.
 **Current implementation status:** Research, script approval, scene planning, Flow prompt/lifecycle,
-asset management, VoiceStudio/manual audio, FFmpeg rendering, subtitles, technical QA, PyCaps
-captions, and Remotion rendering are implemented. Flow generation/download remain manual because no
-public Google Flow API contract is available to this CLI.
-**Current active task:** Human audiovisual review of the first project-specific Remotion render when
-real project assets are available. One-command Flow clip generation remains a provider limitation.
-**Next recommended task:** Review captions, semantic scene sync, transitions, black frames, and
-audio quality on the real output. Keep FFmpeg rendering as fallback.
+asset management, VoiceStudio/manual audio, versioned Remotion music/SFX mixes, PyCaps caption timing
+correction and styling, FFmpeg rendering, subtitles, technical QA, and Remotion rendering are implemented. Flow
+generation/download remain manual because no public Google Flow API contract is available to this
+CLI.
+**Current active task:** Expand the web MVP toward the remaining timeline, research, and customization
+requirements while preserving existing production invariants. Google Flow generation and download
+remain manual.
+**Next recommended task:** Add reusable render-backed settings and broader browser acceptance coverage;
+then continue the full nonlinear timeline and advanced workflow gaps.
 
 ## Current project status
 
@@ -25,6 +29,14 @@ The render stage runs as one command after reviewed clips and verified narration
 `studio status <project>` derives stage status, timestamps, errors, and output paths from authoritative
 artifacts and saves a current view at `reports/workflow-state.json`. Refresh the snapshot by running
 the command; it is not an independent source of truth.
+
+The browser workspace starts on Windows with `start.bat` and opens `http://127.0.0.1:8766`. It calls
+existing Python services and reads the existing GPS project in place. It now supports manual browser
+citation entry and a claim-by-claim review that writes a new exact-hash-bound script version without
+changing its source draft. Its supported scope and remaining gaps are maintained in
+`docs/web-app/IMPLEMENTATION_STATUS.md`; the timeline editor remains sequence-based, while Audio
+Studio now supports reviewed, versioned music/SFX mixes. Research generation, advanced effects, and
+render customization are not yet complete.
 
 ## Completed work
 
@@ -74,6 +86,35 @@ the command; it is not an independent source of truth.
   project-local WAV/TXT corpus preparation, conservative local-model execution, long/short Praat
   TextGrid conversion, exact approved-token mapping, checksum binding, sentence coverage, and
   explicit human-review notes. MFA was not installed and no production alignment was run.
+- Added `docs/web-app/architecture.md`, `feature-mapping.md`, `implementation-roadmap.md`, and a
+  maintained status handoff describing the browser application's real capabilities and gaps.
+- Added a FastAPI API beside the CLI for project management, research/script artifacts, VoiceStudio,
+  scenes, Flow prompts/lifecycle, media and review, PyCaps caption operations, timeline edits,
+  Remotion render/validation, exports and diagnostics. Routes call services directly.
+- Added a browser scene editor that builds or versions a plan from an explicitly approved script,
+  checks exact narration coverage and script hash, versions its visual details, and appends its style
+  reference without replacing existing continuity records. Added deterministic Flow prompt drafts
+  from validated shots; users review/edit them before manual generation.
+- Added persistent SQLite web jobs with progress/event streaming, a React/TypeScript workspace shell,
+  and a Windows `start.bat` startup entry point.
+- Preserved the GPS project UUID and existing artifacts on browser reads; the web integration check
+  covers its nine shots, narration, ten assets, prior render, and artifact bytes.
+- Added browser citation entry and claim-by-claim fact-check editing. The API checks registered source
+  IDs, writes a review report against a new immutable script copy, and applies the existing explicit
+  approval rules. Unknown evidence IDs are rejected without creating a partial script version.
+- Fixed Script Studio autosave for loaded versions by accepting its stored version metadata; added a
+  browser verification that the existing GPS draft now reports `Autosaved`. Exclusive web artifact
+  writes now avoid replacing a file won by a concurrent request.
+- Browser project status recognizes the existing GPS MP4 as rendered after profile validation while
+  keeping the missing versioned QA report pending; it does not mutate the manifest or CLI status
+  snapshot.
+- Prevented web project opens from writing `reports/workflow-state.json`. Flow prompt edits now reset
+  lifecycle state per prompt version while retaining earlier approval and attempt history.
+- The browser MVP does not meet the requested full-platform definition of done: no bundled AI
+  research/script/scene generation, full multitrack visual timeline, arbitrary graphics/effects,
+  configurable render profile, or publishing integration. Music/SFX has basic reviewed Remotion mix
+  support; ducking and loudness processing remain unavailable. See
+  `docs/web-app/IMPLEMENTATION_STATUS.md`.
 
 ## Pending work by priority
 
@@ -102,7 +143,8 @@ the command; it is not an independent source of truth.
 
 ### Medium
 
-- Add background music/SFX render support with explicit side-chain/volume rules and clipping tests.
+- Extend basic music/SFX rendering with side-chain/ducking and loudness/clipping analysis where a
+  measured implementation can be validated.
 - Add a schema for `reports/workflow-state.json` if external tools begin consuming the snapshot.
 - Review style/lint consistency in dense existing CLI/render/budget modules without changing
   behavior.
@@ -120,7 +162,7 @@ the command; it is not an independent source of truth.
 |---|---|---|---|
 | Google Flow clip generation is manual. | `phase2/`, Flow skills/config | CLI tracks manual prompt submission/download/review; no public Flow generation API contract is available. | Add only after a supported official contract or explicit alternate provider choice. |
 | VoiceStudio has not been verified against a live desktop app in this environment. | `phase4/providers.py`, local VoiceStudio | Mocked API tests pass; local health check timed out because VoiceStudio was not running. | Start VoiceStudio and run `studio audio provider test <project>`. |
-| Background music and SFX are not mixed. | `phase5a/service.py` | Renderer maps narration only. | Add a tested optional audio graph with explicit levels. |
+| Music/SFX mix is basic. | `phase5a/audio_mix.py`, Remotion composition | Reviewed tracks support source trim, offset, gain, fades, mute and loop; no ducking, loudness analysis or waveform editing. | Add measured side-chain and loudness controls with render validation. |
 | Timing is not semantic alignment. | `phase2/`, `phase4/`, `phase5a/` | Verified audio duration scales scene timing; exact word/sentence alignment remains unavailable. | Use verified/manual alignment; never infer speech timing proportionally. |
 | Render profile configuration is partly descriptive. | `config/reels-profile.json`, `projects/models.py`, `phase5a/models.py` | Runtime currently fixes 1080x1920/24fps/MP4/H.264/AAC in validated defaults. | Make it dynamic only with compatible project/schema/version handling. |
 | Status is refreshed on demand. | `projects/status.py` | `studio status` writes a snapshot; other CLI commands do not update it automatically. | Run status after work; integrate event updates only if a single ledger is later required. |
@@ -135,6 +177,23 @@ exact hashes; keep asset registration append-only with review events; derive sta
 authoritative artifacts; and preserve originals while removing successful temporary preparations.
 
 ## Verification history
+
+- **Web audio and captions (2026-11-11):** Added reviewed, immutable music/SFX tracks to Audio Studio
+  and Remotion with offset, source trim, gain, fades, mute and loop. Caption words can be corrected
+  into new narration-checksum-bound versions while preserving their PyCaps source. `npm run
+  web:build`, Python compilation, `git diff --check`, and the full 102-test suite passed. The
+  synthetic Remotion render includes a reviewed looping music track and consumes the newest edited
+  caption artifact; FFprobe validation passed. Browser audio uploads preserve safe original
+  filenames. Audio Studio and GPS overview were checked in the browser; GPS source artifacts remain
+  unchanged.
+- **Browser MVP (2026-11-10):** `npm run web:build` and
+  `.venv\\Scripts\\python.exe -m compileall -q src tests` passed. The full suite ran 99 tests; all
+  passed. GPS read-only integration checked existing project artifacts. A browser check showed the
+  existing `remotion-final-002.mp4` with playback/download controls. A non-failing Starlette warning
+  notes the current `httpx` TestClient integration is deprecated.
+- **Web runtime:** Uvicorn served the app at `http://127.0.0.1:8766`; `/api/health` returned ready,
+  and the browser rendered the dashboard and existing GPS project view. Port 8765 was already used
+  by a separate local media fixture, so the startup entry uses 8766.
 
 - **Baseline:** `python -m unittest discover -s tests -v` ran 67 tests; 66 passed and the
   missing-FFprobe test failed because it did not mock FFprobe discovery on a machine where FFprobe is

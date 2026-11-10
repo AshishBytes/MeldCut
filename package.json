@@ -2,6 +2,8 @@
   "name": "ai-video-studio-remotion",
   "private": true,
   "scripts": {
+    "web:dev": "vite --config web/vite.config.ts",
+    "web:build": "tsc -p web/tsconfig.json && vite build --config web/vite.config.ts",
     "remotion:studio": "remotion studio remotion/index.ts",
     "remotion:preview": "remotion preview remotion/index.ts",
     "remotion:render": "remotion render remotion/index.ts StudioVertical out/remotion-smoke.mp4"
@@ -9,13 +11,16 @@
   "dependencies": {
     "@remotion/cli": "4.0.542",
     "@remotion/renderer": "4.0.542",
+    "lucide-react": "0.468.0",
     "react": "19.1.0",
     "react-dom": "19.1.0",
     "remotion": "4.0.542"
   },
   "devDependencies": {
+    "@vitejs/plugin-react": "4.3.4",
     "@types/react": "19.1.16",
     "@types/react-dom": "19.1.9",
-    "typescript": "5.9.3"
+    "typescript": "5.9.3",
+    "vite": "6.0.7"
   }
 }

@@ -10,6 +10,8 @@ venv/
 .mypy_cache/
 node_modules/
 out/
+web/dist/
+workspaces/.studio-web/
 
 # Environment and credentials
 .env

@@ -20,7 +20,13 @@ class ProjectStatusService:
     def __init__(self, projects: ProjectService | None = None) -> None:
         self.projects = projects or ProjectService()
 
-    def status(self, project: Path, root: Path = Path("workspaces/projects")) -> dict[str, Any]:
+    def status(
+        self,
+        project: Path,
+        root: Path = Path("workspaces/projects"),
+        *,
+        persist: bool = True,
+    ) -> dict[str, Any]:
         path = self.projects.validate(project, root)
         manifest = self._read_json(path / "project.json") or {}
         stages = [self._stage("project", "complete", manifest.get("created_at"), ["project.json"])]
@@ -81,7 +87,8 @@ class ProjectStatusService:
             "current_stage": current["stage_id"] if current else "complete",
             "stages": stages,
         }
-        self._write_snapshot(path / "reports" / "workflow-state.json", snapshot)
+        if persist:
+            self._write_snapshot(path / "reports" / "workflow-state.json", snapshot)
         return snapshot
 
     def _research(self, path: Path, project: Path, root: Path) -> tuple[str, str | None]:

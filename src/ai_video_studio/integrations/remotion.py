@@ -9,9 +9,11 @@ import subprocess
 import sys
 from pathlib import Path
 from typing import Any
+from uuid import uuid4
 
 from ai_video_studio.projects.service import ProjectError
 from ai_video_studio.phase5a.service import RenderService
+from ai_video_studio.phase5a.audio_mix import resolve_audio_mix
 from ai_video_studio.assets.inspection import sha256_file
 
 
@@ -31,6 +33,39 @@ def _project_path(project: Path, root: Path) -> Path:
     if not (path / "project.json").is_file():
         raise ProjectError(f"Missing project manifest: {path / 'project.json'}")
     return path
+
+
+def _apply_timeline_editor(project_path: Path, timeline: dict[str, Any]) -> dict[str, Any]:
+    """Apply the latest validated web timeline order and supported transitions."""
+    editor_dir = project_path / "timeline"
+    edits = sorted(editor_dir.glob("edits-[0-9][0-9][0-9].json")) if editor_dir.is_dir() else []
+    if not edits:
+        return timeline
+    try:
+        edit = json.loads(edits[-1].read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        raise ProjectError(f"Could not read saved timeline editor version: {exc}") from exc
+    by_id = {shot["shot_id"]: shot for shot in timeline.get("shots", [])}
+    order = edit.get("shot_order")
+    transitions = edit.get("transitions", {})
+    if not isinstance(order, list) or len(order) != len(by_id) or set(order) != set(by_id):
+        raise ProjectError("Saved timeline editor version does not cover the current validated scene plan")
+    if not isinstance(transitions, dict) or any(value not in {"cut", "fade"} for value in transitions.values()):
+        raise ProjectError("Saved timeline editor version contains an unsupported transition")
+    current = 0.0
+    shots = []
+    for shot_id in order:
+        shot = dict(by_id[shot_id])
+        duration = float(shot["end_seconds"]) - float(shot["start_seconds"])
+        shot["start_seconds"] = current
+        shot["end_seconds"] = current + duration
+        shot["transition"] = transitions.get(shot_id, "cut")
+        current += duration
+        shots.append(shot)
+    updated = dict(timeline)
+    updated["shots"] = shots
+    updated["timeline_editor_version"] = edit.get("version")
+    return updated
 
 
 def _pycaps_python() -> Path | None:
@@ -106,10 +141,11 @@ def render(project: Path, destination: Path, title: str = "AI Video Studio", roo
         raise ProjectError(f"Refusing to overwrite Remotion output: {destination}")
     destination.parent.mkdir(parents=True, exist_ok=True)
     if caption_file is None:
-        candidates = sorted((project_path / "captions").glob("*.json"))
-        caption_file = candidates[-1] if candidates else None
-    timeline = RenderService().timeline(project, root)
+        candidates = list((project_path / "captions").glob("*.json"))
+        caption_file = max(candidates, key=lambda item: (item.stat().st_mtime_ns, item.name)) if candidates else None
     project_path = _project_path(project, root)
+    timeline = RenderService().timeline(project, root)
+    timeline = _apply_timeline_editor(project_path, timeline)
     audio_artifact = RenderService().audio.show(project, timeline["audio_id"], root)
     audio_path = (project_path / audio_artifact.relative_path).resolve()
     audio_src = audio_artifact.relative_path.replace("\\", "/")
@@ -134,6 +170,14 @@ def render(project: Path, destination: Path, title: str = "AI Video Studio", roo
                               "timestamp_provenance": raw.get("timestamp_provenance", "engine_verified")}
     if not words:
         raise ProjectError("No PyCaps word-timing JSON was found; generate captions before the Remotion render")
+    mix_files = sorted((project_path / "timeline").glob("audio-mix-[0-9][0-9][0-9].json"))
+    audio_tracks: list[dict[str, Any]] = []
+    if mix_files:
+        try:
+            mix_data = json.loads(mix_files[-1].read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError) as exc:
+            raise ProjectError(f"Could not read saved audio mix: {exc}") from exc
+        audio_tracks = resolve_audio_mix(project_path, timeline, mix_data, root=root)
     scenes = []
     for item in timeline["shots"]:
         source = item["source"]
@@ -148,13 +192,15 @@ def render(project: Path, destination: Path, title: str = "AI Video Studio", roo
     style_file = project_path / "remotion" / "caption-style.json"
     if style_file.is_file():
         style = json.loads(style_file.read_text(encoding="utf-8"))
-    props_file = project_path / "remotion" / "inputs" / "render-props.json"
-    props_file.parent.mkdir(parents=True, exist_ok=True)
+    props_dir = project_path / "remotion" / "inputs"
+    props_dir.mkdir(parents=True, exist_ok=True)
+    base_props = props_dir / "render-props.json"
+    props_file = base_props if not base_props.exists() else props_dir / f"render-props-{uuid4().hex[:8]}.json"
     duration_frames = max(1, round(float(timeline["actual_duration_seconds"]) * 24))
     props_file.write_text(json.dumps({"title": title, "words": words, "audioSrc": audio_src,
                                       "durationInFrames": duration_frames,
                                       "scenes": scenes, "captionProvenance": caption_provenance,
-                                      "captionStyle": style}, indent=2) + "\n", encoding="utf-8")
+                                      "captionStyle": style, "audioTracks": audio_tracks}, indent=2) + "\n", encoding="utf-8")
     run = subprocess.run([npm, "exec", "--", "remotion", "render", "remotion/index.ts", "StudioVertical", str(destination), "--props", str(props_file), "--public-dir", str(project_path), "--frames", f"0-{duration_frames - 1}"], cwd=_repo_root(), capture_output=True, text=True)
     if run.returncode:
         raise ProjectError(f"Remotion render failed: {run.stderr.strip() or run.stdout.strip()}")

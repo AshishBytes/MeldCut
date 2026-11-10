@@ -175,6 +175,43 @@ class Phase2Tests(unittest.TestCase):
         with self.assertRaisesRegex(Phase2Error, "safe video filename"):
             service.record(self.project, "shot-002", downloaded_filename="..\\outside.mp4", root=self.root)
 
+    def test_new_prompt_version_starts_fresh_without_erasing_approved_history(self) -> None:
+        package = self.prompt_package()
+        (self.project / "flow").mkdir(exist_ok=True)
+        (self.project / "flow" / "prompts-001.json").write_text(json.dumps(package), encoding="utf-8")
+        old_prompt = package["prompts"][0]
+        (self.project / "flow" / "generation-log.json").write_text(json.dumps({
+            "records": [{"record_id": "old-attempt", "shot_id": "shot-001",
+                         "prompt_id": old_prompt["prompt_id"], "prompt_version": "001",
+                         "review_status": "submitted_manually"}],
+            "reviews": [],
+            "transitions": [{"transition_id": "old-approved", "shot_id": "shot-001",
+                             "record_id": "old-attempt", "from_status": "reviewing",
+                             "to_status": "approved", "transitioned_at": "2026-11-08",
+                             "action_source": "web", "notes": "Approved old clip."},
+                            {"transition_id": "legacy-ready", "shot_id": "shot-001",
+                             "record_id": None, "from_status": "planned",
+                             "to_status": "ready_for_flow", "transitioned_at": "2026-11-08",
+                             "action_source": "web", "notes": "Legacy prompt lifecycle event."}],
+        }), encoding="utf-8")
+
+        new_package = json.loads(json.dumps(package))
+        new_package["prompt_package_id"] = str(uuid4())
+        new_package["version"] = "002"
+        new_package["prompts"][0]["prompt_id"] = str(uuid4())
+        new_package["prompts"][0]["prompt_version"] = "002"
+        new_package["prompts"][0]["generation_status"] = "planned"
+        (self.project / "flow" / "prompts-002.json").write_text(json.dumps(new_package), encoding="utf-8")
+
+        service = FlowPromptService()
+        ready = service.transition(self.project, "shot-001", "ready_for_flow", "Revised prompt ready.", root=self.root)
+        self.assertEqual(ready["prompt_version"], "002")
+        record = service.record(self.project, "shot-001", model="manual-flow", root=self.root)
+        self.assertEqual(record.prompt_version, "002")
+        log = json.loads((self.project / "flow" / "generation-log.json").read_text(encoding="utf-8"))
+        self.assertEqual([item["record_id"] for item in log["records"]], ["old-attempt", record.record_id])
+        self.assertEqual(log["transitions"][-1]["record_id"], record.record_id)
+
     def test_rejected_and_failed_shots_require_explicit_retry(self) -> None:
         (self.project / "flow" / "prompts-001.json").write_text(json.dumps(self.prompt_package()), encoding="utf-8")
         service = FlowPromptService()

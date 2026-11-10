@@ -115,6 +115,8 @@ class ScenePlanService:
             approved = ScriptVersion.from_dict(json.loads(approved_path.read_text(encoding="utf-8")))
         except (json.JSONDecodeError, ArtifactValidationError) as exc:
             raise Phase2Error(f"Invalid approved script: {exc}") from exc
+        if approved.approval_status != "approved" or approved.workflow_status != "approved":
+            raise Phase2Error("Scene plans require an explicitly approved script")
         if plan.project_id != approved.project_id or plan.script_id != approved.script_id or plan.script_version != approved.version:
             raise Phase2Error("Scene plan does not identify the current approved script")
         if plan.script_content_sha256 != _hash_file(approved_path):
@@ -273,27 +275,20 @@ class FlowPromptService:
         project_path = self.storage.ensure_directories(project, root)
         log = self._read_log(project_path)
         shot_records = [item for item in log["records"] if item.get("shot_id") == shot_id]
-        prompt_status = self._prompt_status(prompt.generation_status, shot_id, log["transitions"])
-        if shot_records:
-            latest_record = shot_records[-1]
+        prompt_records = [item for item in shot_records if item.get("prompt_version") == prompt.prompt_version]
+        prompt_status = self._prompt_status(prompt.generation_status, shot_id, log["transitions"], prompt.prompt_version)
+        if prompt_records:
+            latest_record = prompt_records[-1]
             current_status = self._record_status(latest_record, log["transitions"])
-            if current_status == "approved" and latest_record.get("prompt_version") != prompt.prompt_version:
-                pass
-            elif current_status not in {"retry_pending", "ready_for_flow"}:
+            if current_status not in {"retry_pending", "ready_for_flow"}:
                 raise Phase2Error("A generation record already exists for this shot; use an explicit retry event first")
         elif prompt_status != "ready_for_flow":
             raise Phase2Error(f"Shot must be ready_for_flow before submission; current status is {prompt_status}")
-        for item in log["records"]:
-            if item["shot_id"] == shot_id and item["prompt_id"] == prompt.prompt_id and item["prompt_version"] == prompt.prompt_version and not shot_records:
-                raise Phase2Error("A generation record already exists for this shot and prompt version")
         record = GenerationRecord(str(uuid4()), shot_id, prompt.prompt_id, prompt.prompt_version, model,
                                   resolution, requested_duration, account_alias, _now(), None,
                                   downloaded_filename, actual_generation_charge, "submitted_manually", notes, _now(), "cli")
         log["records"].append(record.__dict__)
-        if shot_records and self._record_status(shot_records[-1], log["transitions"]) == "approved" and shot_records[-1].get("prompt_version") != prompt.prompt_version:
-            previous_status = prompt_status
-        else:
-            previous_status = self._record_status(shot_records[-1], log["transitions"]) if shot_records else prompt_status
+        previous_status = self._record_status(prompt_records[-1], log["transitions"]) if prompt_records else prompt_status
         log["transitions"].append(self._transition_event(shot_id, record.record_id, previous_status,
                                                          "submitted_manually", "cli", notes))
         self._write_log(project_path, log)
@@ -331,15 +326,16 @@ class FlowPromptService:
         project_path = self.storage.ensure_directories(project, root)
         log = self._read_log(project_path)
         shot_records = [item for item in log["records"] if item.get("shot_id") == shot_id]
-        if not shot_records:
-            current_status = self._prompt_status(prompt.generation_status, shot_id, log["transitions"])
+        prompt_records = [item for item in shot_records if item.get("prompt_version") == prompt.prompt_version]
+        if not prompt_records:
+            current_status = self._prompt_status(prompt.generation_status, shot_id, log["transitions"], prompt.prompt_version)
             if status != "ready_for_flow" or current_status != "planned":
                 raise Phase2Error(f"Shot has no generation record; only planned -> ready_for_flow is allowed (current: {current_status})")
-            event = self._transition_event(shot_id, None, current_status, status, action_source, notes)
+            event = self._transition_event(shot_id, None, current_status, status, action_source, notes, prompt_version=prompt.prompt_version)
             log["transitions"].append(event)
             self._write_log(project_path, log)
             return event
-        record = shot_records[-1]
+        record = prompt_records[-1]
         current_status = self._record_status(record, log["transitions"])
         if status == "downloaded" and current_status != "generated":
             raise Phase2Error("A shot cannot be downloaded before it is generated")
@@ -375,10 +371,14 @@ class FlowPromptService:
 
     @staticmethod
     def _transition_event(shot_id: str, record_id: str | None, from_status: str, to_status: str,
-                          action_source: str, notes: str, downloaded_filename: str | None = None) -> dict[str, Any]:
-        return {"transition_id": str(uuid4()), "shot_id": shot_id, "record_id": record_id,
+                          action_source: str, notes: str, downloaded_filename: str | None = None,
+                          prompt_version: str | None = None) -> dict[str, Any]:
+        event = {"transition_id": str(uuid4()), "shot_id": shot_id, "record_id": record_id,
                 "from_status": from_status, "to_status": to_status, "transitioned_at": _now(),
                 "action_source": action_source, "notes": notes, "downloaded_filename": downloaded_filename}
+        if prompt_version is not None:
+            event["prompt_version"] = prompt_version
+        return event
 
     @staticmethod
     def _record_status(record: dict[str, Any], transitions: list[dict[str, Any]]) -> str:
@@ -389,10 +389,15 @@ class FlowPromptService:
         return status
 
     @classmethod
-    def _prompt_status(cls, default_status: str, shot_id: str, transitions: list[dict[str, Any]]) -> str:
+    def _prompt_status(cls, default_status: str, shot_id: str, transitions: list[dict[str, Any]],
+                       prompt_version: str | None = None) -> str:
         status = default_status
         for transition in transitions:
-            if transition.get("record_id") is None and transition.get("shot_id") == shot_id:
+            event_version = transition.get("prompt_version")
+            version_matches = (event_version == prompt_version if event_version is not None
+                               else prompt_version is None or prompt_version == "001")
+            if (transition.get("record_id") is None and transition.get("shot_id") == shot_id
+                    and version_matches):
                 status = transition.get("to_status", status)
         return status
 

@@ -1,5 +1,14 @@
 # Getting started
 
+## Open the browser workspace
+
+On Windows, install Python 3.11+ and Node.js/npm, then double-click `start.bat`. The script prepares
+the web dependencies if needed, builds the frontend, starts a loopback-only server, and opens
+`http://127.0.0.1:8766`. FFmpeg/FFprobe and running provider apps are still needed for the operations
+that use them. The browser workspace is a local UI over the same project files; it does not replace
+the CLI or automate Google Flow. See [web app implementation status](web-app/IMPLEMENTATION_STATUS.md)
+for its supported scope and limitations.
+
 This guide takes a new project from a supplied science script through the implemented production
 steps. The CLI organizes and validates artifacts. Codex skills write research, scripts, scene plans,
 and Flow prompts. VoiceStudio can generate narration through its local API; Google Flow generation
@@ -210,8 +219,9 @@ studio render report gps-explainer
 ```
 
 The output is recorded in a unique `renders/render-<id>.json` manifest and saved as
-`outputs/render-<id>.mp4`. Source Flow clips and the imported voiceover remain preserved. Background
-music and sound-effect mixing are not currently implemented.
+`outputs/render-<id>.mp4`. Source Flow clips and the imported voiceover remain preserved. The CLI
+FFmpeg path renders narration only. The browser Remotion path also supports reviewed, versioned
+music/SFX mixes in Audio Studio with track offset, source trim, volume, fades, mute and looping.
 
 ## 9. Add subtitles and run final QA
 
