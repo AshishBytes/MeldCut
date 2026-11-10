@@ -20,7 +20,7 @@
   optional ngrok basic authentication via environment variables, and a more reliable existing-server
   check in `start.bat`.
 - **Fixed:** `share.bat` now resolves per-user `cloudflared.exe` installations correctly, including
-  email-protected Quick Tunnels.
+  email-protected Quick Tunnels, and uses HTTP/2 for networks that block Cloudflare QUIC.
   Evidence source IDs are validated, review reports bind to exact script bytes, and the source draft
   remains unchanged while a new review version is created for approval.
 - **Added:** Versioned music/SFX mix editing in Audio Studio. Uploaded audio is registered as a

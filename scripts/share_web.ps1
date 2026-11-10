@@ -51,7 +51,7 @@ if ($ngrok) {
 if ($cloudflared) {
     Write-Host "Starting a Cloudflare quick tunnel to $localUrl" -ForegroundColor Cyan
     Write-Host "The public trycloudflare.com URL will appear below. Keep this window open." -ForegroundColor Cyan
-    $cloudflaredArgs = @("tunnel", "--url", $localUrl)
+    $cloudflaredArgs = @("tunnel", "--protocol", "http2", "--url", $localUrl)
     $allowedMail = [Environment]::GetEnvironmentVariable("AI_VIDEO_STUDIO_TUNNEL_ALLOWED_MAIL")
     if ($allowedMail) {
         foreach ($address in ($allowedMail -split "," | ForEach-Object { $_.Trim() } | Where-Object { $_ })) {
