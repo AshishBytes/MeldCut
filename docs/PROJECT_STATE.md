@@ -38,6 +38,9 @@ changing its source draft. Its supported scope and remaining gaps are maintained
 Studio now supports reviewed, versioned music/SFX mixes. Caption styles can be saved into a shared
 local preset library and applied to other projects. Research generation, advanced effects, and
 render customization are not yet complete.
+For remote testing, `share.bat` can bridge the loopback server through an installed ngrok or
+Cloudflare Tunnel client; ngrok can use temporary basic authentication through environment variables.
+The tunnel is temporary and the current app has no built-in authentication.
 
 ## Completed work
 

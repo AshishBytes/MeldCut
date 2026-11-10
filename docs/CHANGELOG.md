@@ -16,6 +16,9 @@
 - **Added:** A persistent shared caption preset library with validated create/update operations,
   duplicate-name protection, cross-project apply controls, and a visible preset list.
 - **Improved:** Large PyCaps word timing files now show 50 editable words per page.
+- **Added:** `share.bat` and a PowerShell helper for temporary ngrok or Cloudflare Tunnel sharing,
+  optional ngrok basic authentication via environment variables, and a more reliable existing-server
+  check in `start.bat`.
   Evidence source IDs are validated, review reports bind to exact script bytes, and the source draft
   remains unchanged while a new review version is created for approval.
 - **Added:** Versioned music/SFX mix editing in Audio Studio. Uploaded audio is registered as a

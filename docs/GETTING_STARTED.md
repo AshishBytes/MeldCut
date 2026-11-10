@@ -9,6 +9,31 @@ that use them. The browser workspace is a local UI over the same project files; 
 the CLI or automate Google Flow. See [web app implementation status](web-app/IMPLEMENTATION_STATUS.md)
 for its supported scope and limitations.
 
+## Share a test URL
+
+The app is intentionally bound to localhost. To let a remote tester reach it, first run `start.bat`,
+install either ngrok or `cloudflared`, ensure its command is on `PATH`, and run `share.bat`. The
+script verifies that the local endpoint is AI Video Studio, then starts the first available tunnel
+client and prints the temporary public URL. Keep the tunnel window open while your friend tests;
+closing it revokes the URL.
+
+The web app currently has no built-in user authentication. For ngrok, you can protect the tunnel
+with temporary basic authentication without putting credentials in the repository:
+
+```powershell
+$env:AI_VIDEO_STUDIO_TUNNEL_USER = "friend"
+$env:AI_VIDEO_STUDIO_TUNNEL_PASSWORD = "use-a-temporary-password"
+.\share.bat
+```
+
+Without those variables, treat the URL as access to the local workspace: share it only with the
+intended tester, avoid exposing sensitive projects, and stop the tunnel when testing is finished. A
+production deployment should add authentication and a separate workspace before public sharing.
+
+For a Cloudflare Quick Tunnel, set `AI_VIDEO_STUDIO_TUNNEL_ALLOWED_MAIL` to one or more comma-separated
+email addresses. Cloudflare Quick Tunnels are temporary and do not support the app's Server-Sent Events,
+so live job progress may require refreshing the page; ngrok is the better fit for the current app.
+
 This guide takes a new project from a supplied science script through the implemented production
 steps. The CLI organizes and validates artifacts. Codex skills write research, scripts, scene plans,
 and Flow prompts. VoiceStudio can generate narration through its local API; Google Flow generation
