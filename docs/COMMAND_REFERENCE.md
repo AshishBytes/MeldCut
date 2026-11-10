@@ -176,8 +176,14 @@ studio captions status
 studio captions generate .\path\to\narration.wav .\workspaces\projects\<slug>\captions\words.json --model tiny --language en
 studio remotion status
 studio remotion preview
-studio remotion render <project> --captions captions/words.json --destination outputs/remotion.mp4
+studio remotion render <project> [--captions captions/words.json] [--destination outputs/remotion.mp4]
 studio remotion validate .\workspaces\projects\<slug>\outputs\remotion.mp4
 ```
 
-`captions generate` writes PyCaps-derived word-level timestamps. Remotion consumes composition inputs and owns the final caption presentation. Existing `studio render execute` remains the FFmpeg fallback and is backward compatible.
+`remotion render` consumes the project manifest directly: it selects the validated scene plan,
+approved registered clips in shot order, verified narration, and the latest PyCaps JSON when
+`--captions` is omitted. Caption JSON must contain `provider: pycaps` and a matching
+`audio_sha256`. The render uses exact word times, verified narration duration, 1080x1920/24,
+source-aspect-ratio cover fitting, muted source audio, cut/fade transitions, readable line
+wrapping, and active-word highlighting. It validates H.264/AAC streams and duration with FFprobe.
+Existing `studio render execute` remains the FFmpeg fallback.

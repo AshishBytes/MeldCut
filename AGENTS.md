@@ -50,8 +50,10 @@ Read `docs/WORKFLOW.md` for inputs, success criteria, and recovery at each stage
    `studio flow validate`.
 6. Submit and download Flow clips manually. Record only confirmed actions with `studio flow`,
    register copies with `studio assets register`, and explicitly review/approve each shot.
-7. Render with `studio render execute <project>`; optionally add approved subtitles with
-   `--subtitles`. Validate with `studio render validate` and `studio qa validate`.
+7. Generate PyCaps word timings with `studio captions generate`, then render with
+   `studio remotion render <project>`. Remotion consumes the project manifest, approved scene
+   plan, registered clips, verified narration, and PyCaps provenance directly. Validate with
+   `studio remotion validate`; `studio render execute <project>` remains the FFmpeg fallback.
 8. Inspect next actions with `studio status <project>`.
 
 Optional local integrations: activate `.pycaps-venv` only for PyCaps work (`.\.pycaps-venv\Scripts\Activate.ps1`); keep the existing `.venv` for Studio. PyCaps is pinned in `requirements-pycaps.txt` and handles transcription/word timestamps. Remotion lives in `remotion/`, uses exact aligned npm versions from `package.json`, and handles composition rendering. Use `studio captions status|generate` and `studio remotion status|preview|render|validate`. FFmpeg/FFprobe remain the inspection and fallback path. Google Flow remains manual.
@@ -83,8 +85,11 @@ artifacts, logs, or reports.
   a manually confirmed Flow download against its generation attempt ID and verify it before approval.
 - Audio binds to the current approved script checksum. FFprobe absence means unverified media; do
   not invent technical metadata. Proportional scene scaling is not speech alignment.
-- Render only with all required assets and audio present and valid. Outputs are unique; validate
-  with FFprobe. A successful technical QA report does not prove subjective visual quality.
+- Render only with all required assets and audio present and valid. Remotion uses verified
+  narration duration as its composition timeline, exact PyCaps word times for captions, and
+  manifest-relative clip paths. Source clip audio is muted and source aspect ratio is preserved.
+  Outputs are unique; validate with FFprobe. A successful technical QA report does not prove
+  subjective visual or audible quality.
 - Record substantial changes, exact test results, known limitations, and next steps in
   `docs/PROJECT_STATE.md`; add meaningful changes to `docs/CHANGELOG.md`; record architectural
   changes in `docs/DECISIONS.md`. Update this file only when permanent rules or architecture change.

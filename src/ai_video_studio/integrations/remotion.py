@@ -11,6 +11,8 @@ from pathlib import Path
 from typing import Any
 
 from ai_video_studio.projects.service import ProjectError
+from ai_video_studio.phase5a.service import RenderService
+from ai_video_studio.assets.inspection import sha256_file
 
 
 def _repo_root() -> Path:
@@ -85,7 +87,8 @@ def generate_captions(audio: Path, destination: Path, model: str = "tiny", langu
     if run.returncode:
         raise ProjectError(f"PyCaps transcription failed: {run.stderr.strip()}")
     data = json.loads(destination.read_text(encoding="utf-8"))
-    data.update({"audio": str(audio), "model": model})
+    data.update({"audio": str(audio), "audio_sha256": sha256_file(audio), "model": model,
+                 "provider_version": "pycaps", "timestamp_provenance": "engine_verified"})
     destination.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
     return data
 
@@ -105,7 +108,13 @@ def render(project: Path, destination: Path, title: str = "AI Video Studio", roo
     if caption_file is None:
         candidates = sorted((project_path / "captions").glob("*.json"))
         caption_file = candidates[-1] if candidates else None
+    timeline = RenderService().timeline(project, root)
+    project_path = _project_path(project, root)
+    audio_artifact = RenderService().audio.show(project, timeline["audio_id"], root)
+    audio_path = (project_path / audio_artifact.relative_path).resolve()
+    audio_src = audio_artifact.relative_path.replace("\\", "/")
     words: list[dict[str, Any]] = []
+    caption_provenance: dict[str, Any] | None = None
     if caption_file is not None:
         caption_path = Path(caption_file)
         if not caption_path.is_absolute():
@@ -113,14 +122,41 @@ def render(project: Path, destination: Path, title: str = "AI Video Studio", roo
         if not caption_path.is_file():
             raise ProjectError(f"Caption data file does not exist: {caption_path}")
         raw = json.loads(caption_path.read_text(encoding="utf-8"))
+        if raw.get("provider") != "pycaps" or raw.get("audio_sha256") != audio_artifact.sha256:
+            raise ProjectError("Caption data must be PyCaps output bound to the current narration checksum")
         words = raw.get("words", [])
+        caption_provenance = {"provider": raw.get("provider"), "provider_version": raw.get("provider_version"),
+                              "source": str(caption_path), "audio_sha256": raw.get("audio_sha256"),
+                              "timestamp_provenance": raw.get("timestamp_provenance", "engine_verified")}
+    if not words:
+        raise ProjectError("No PyCaps word-timing JSON was found; generate captions before the Remotion render")
+    scenes = []
+    for item in timeline["shots"]:
+        source = item["source"]
+        media = (project_path / source["relative_path"]).resolve()
+        if not media.is_file() or sha256_file(media) != source["sha256"]:
+            raise ProjectError(f"Registered scene asset is missing or stale: {media}")
+        scenes.append({"shotId": item["shot_id"], "src": source["relative_path"].replace("\\", "/"),
+                       "startFrame": round(item["start_seconds"] * 24),
+                       "endFrame": round(item["end_seconds"] * 24),
+                       "transition": "fade" if item.get("transition") in {"fade", "crossfade"} else "cut"})
+    style: dict[str, Any] = {}
+    style_file = project_path / "remotion" / "caption-style.json"
+    if style_file.is_file():
+        style = json.loads(style_file.read_text(encoding="utf-8"))
     props_file = project_path / "remotion" / "inputs" / "render-props.json"
     props_file.parent.mkdir(parents=True, exist_ok=True)
-    props_file.write_text(json.dumps({"title": title, "words": words}, indent=2) + "\n", encoding="utf-8")
-    run = subprocess.run([npm, "exec", "--", "remotion", "render", "remotion/index.ts", "StudioVertical", str(destination), "--props", str(props_file)], cwd=_repo_root(), capture_output=True, text=True)
+    duration_frames = max(1, round(float(timeline["actual_duration_seconds"]) * 24))
+    props_file.write_text(json.dumps({"title": title, "words": words, "audioSrc": audio_src,
+                                      "durationInFrames": duration_frames,
+                                      "scenes": scenes, "captionProvenance": caption_provenance,
+                                      "captionStyle": style}, indent=2) + "\n", encoding="utf-8")
+    run = subprocess.run([npm, "exec", "--", "remotion", "render", "remotion/index.ts", "StudioVertical", str(destination), "--props", str(props_file), "--public-dir", str(project_path), "--frames", f"0-{duration_frames - 1}"], cwd=_repo_root(), capture_output=True, text=True)
     if run.returncode:
         raise ProjectError(f"Remotion render failed: {run.stderr.strip() or run.stdout.strip()}")
-    return {"output": str(destination), "caption_file": str(caption_file) if caption_file else None, "word_count": len(words), "stdout": run.stdout[-2000:]}
+    return {"output": str(destination), "caption_file": str(caption_file) if caption_file else None, "word_count": len(words),
+            "caption_provenance": caption_provenance, "audio": str(audio_path), "audio_sha256": audio_artifact.sha256,
+            "scene_count": len(scenes), "duration_seconds": timeline["actual_duration_seconds"], "stdout": run.stdout[-2000:]}
 
 
 def validate_output(path: Path) -> dict[str, Any]:
@@ -135,5 +171,7 @@ def validate_output(path: Path) -> dict[str, Any]:
         raise ProjectError(f"ffprobe could not inspect Remotion output: {run.stderr.strip()}")
     metadata = json.loads(run.stdout)
     video = next((s for s in metadata.get("streams", []) if s.get("codec_type") == "video"), {})
-    result = {"valid": video.get("width") == 1080 and video.get("height") == 1920 and video.get("codec_name") == "h264", "path": str(path), "metadata": metadata}
+    audio = next((s for s in metadata.get("streams", []) if s.get("codec_type") == "audio"), {})
+    duration = float(metadata.get("format", {}).get("duration") or 0)
+    result = {"valid": video.get("width") == 1080 and video.get("height") == 1920 and video.get("codec_name") == "h264" and video.get("r_frame_rate") == "24/1" and audio.get("codec_name") == "aac" and duration > 0, "path": str(path), "duration_seconds": duration, "video": {"codec": video.get("codec_name"), "width": video.get("width"), "height": video.get("height"), "frame_rate": video.get("r_frame_rate")}, "audio": {"codec": audio.get("codec_name"), "sample_rate": audio.get("sample_rate"), "channels": audio.get("channels")}, "metadata": metadata}
     return result

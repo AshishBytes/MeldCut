@@ -2,19 +2,16 @@
 
 **Last updated:** 2026-11-10 (Asia/Kolkata)  
 **Development phase:** Audit/refactor/documentation complete; VoiceStudio local TTS integrated.  
-**Last completed milestone:** VoiceStudio speech generation, persistence, validation, tests, and
-provider documentation.  
+**Last completed milestone:** First complete Remotion composition render path using manifest-bound
+scene clips, verified narration, and PyCaps word timing provenance.
 **Current implementation status:** Research, script approval, scene planning, Flow prompt/lifecycle,
-asset management, VoiceStudio/manual audio, FFmpeg rendering, subtitles, and technical QA are
-implemented. Flow generation/download remain manual because no public Google Flow API contract is
-available to this CLI.  
-**Current active task:** PyCaps and Remotion are installed locally and integrated as optional
-caption/composition adapters. One-command Flow clip generation remains a provider limitation; see
-pending work.
-**Next recommended task:** Wire approved project scene/audio inputs into the Remotion composition and
-perform human audiovisual review. Keep FFmpeg rendering as fallback. If one-command Flow clip
-generation is required, provide an official Flow API contract or authorize a separate supported
-provider; do not treat Gemini API calls as Google Flow integration.
+asset management, VoiceStudio/manual audio, FFmpeg rendering, subtitles, technical QA, PyCaps
+captions, and Remotion rendering are implemented. Flow generation/download remain manual because no
+public Google Flow API contract is available to this CLI.
+**Current active task:** Human audiovisual review of the first project-specific Remotion render when
+real project assets are available. One-command Flow clip generation remains a provider limitation.
+**Next recommended task:** Review captions, semantic scene sync, transitions, black frames, and
+audio quality on the real output. Keep FFmpeg rendering as fallback.
 
 ## Current project status
 
@@ -65,6 +62,14 @@ the command; it is not an independent source of truth.
   caption video.
 - Installed aligned Remotion `4.0.542` packages and added a 1080x1920/24 FPS `StudioVertical`
   composition under `remotion/`, plus `studio remotion status|preview|render|validate`.
+- Connected `studio remotion render <project>` to the validated project timeline: approved clips are
+  selected in scene-plan order, verified narration is authoritative for composition duration,
+  source clip audio is muted, source aspect ratio is preserved, and cut/fade transitions avoid
+  timeline gaps. PyCaps JSON is checksum-bound to the narration and provenance is retained.
+  Caption styling supports position, colors, word highlighting, grouping, and line wrapping through
+  `remotion/caption-style.json`.
+- Added a synthetic end-to-end Remotion regression using local WAV/MP4 assets and a real render;
+  it validates 1080x1920/24 H.264/AAC output and narration-duration matching.
 
 ## Pending work by priority
 
@@ -84,6 +89,8 @@ the command; it is not an independent source of truth.
   code.
 - Define whether narration timing should be semantically aligned before scenes or continue using
   verified audio duration scaling plus manual subtitle alignment.
+- Perform human audiovisual review of the Remotion output for caption visibility, semantic scene
+  sync, transitions, black frames, and audio quality. Technical validation does not establish these.
 
 ### Medium
 
@@ -135,7 +142,8 @@ authoritative artifacts; and preserve originals while removing successful tempor
 - **Manual integration:** No new full FFmpeg render or audiovisual review was run. Unit tests mock
   FFmpeg/FFprobe and provider behavior where appropriate.
 - **External APIs:** No paid or provider API calls were made.
-- **Manual audiovisual review:** Not performed for newly rendered media in this session.
+- **Manual audiovisual review:** Not performed; caption visibility, semantic sync, transitions,
+  black frames, and audio quality remain manual review items.
 - **Provider follow-up suite:** `python -m unittest discover -s tests -v` ran 81 tests; all passed.
 - **Provider follow-up compilation:** `python -m compileall -q src tests` passed.
 - **CLI help:** `& .\\.venv\\Scripts\\studio.exe audio generate --help` passed and shows the implemented options.
@@ -144,30 +152,29 @@ authoritative artifacts; and preserve originals while removing successful tempor
 - **Flow integration:** No Flow request/download was made; direct automation remains unavailable.
 - **PyCaps:** import and CLI passed; a local narration smoke test using the `tiny` faster-whisper
   backend produced 119 word timestamps in a temporary JSON file.
-- **Remotion:** `remotion versions` reported all packages on `4.0.542`; Studio served at
-  `http://localhost:3017`; an actual render produced a 2.0-second, 48-frame, 1080x1920, 24 FPS,
-  H.264 MP4. `studio remotion validate` and FFprobe passed.
+- **Remotion:** `remotion versions` reported all packages on `4.0.542`; TypeScript compilation
+  passed. `python -m unittest tests.test_remotion -v` performed a real synthetic two-clip render
+  with verified WAV narration and PyCaps-bound word timings; FFprobe validation passed for a
+  2.0-second, 48-frame, 1080x1920, 24 FPS, H.264/AAC MP4. No populated user project was present
+  under `workspaces/projects`, so no real project render or audiovisual review was claimed.
 - **Existing regression suite:** `python -m unittest discover -s tests -v` ran 81 tests; all passed.
   Compilation and `git diff --check` passed.
 - **Whitespace:** `git diff --check` passed; Git emitted configured LF-to-CRLF notices only.
 
 ## Last session handoff
 
-- **Date/time:** 2026-11-10 12:30 Asia/Kolkata.
-- **Changed:** Added VoiceStudio local TTS adapter and `studio audio generate`, generation job log,
-  checksum-based idempotency/force behavior, configurable voice settings, TTS asset source,
-  provider-test exit status, provider documentation, and ADR-009. Preserved manual Google Flow
-  lifecycle and clarified the separate Gemini API boundary.
-- **Verified:** Full suite (81 tests), compilation, audio-generation CLI help, and `git diff --check`
-  passed.
-- **Failed/limited:** A final formatting pass briefly introduced an indentation error; it was fixed
-  before the final checks. The VoiceStudio health request timed out because its desktop app was not
-  running. No live TTS API request, Google Flow request, or new audiovisual render was performed.
+- **Date/time:** 2026-11-10 13:00 Asia/Kolkata.
+- **Changed:** Connected Remotion to manifest-bound approved clips, verified narration, and
+  checksum-bound PyCaps word timings. Added configurable captions, source-audio muting, fade/cut
+  transitions, public-directory media serving, and stream/duration validation. Preserved the
+  FFmpeg fallback and manual Google Flow lifecycle.
+- **Verified:** Full suite (82 tests), TypeScript compilation, Python compilation, synthetic
+  two-clip full Remotion render, FFprobe validation, and `git diff --check` passed.
+- **Limited:** No populated project exists under `workspaces/projects` in this checkout, so the
+  synthetic render is the only full render performed. Human audiovisual review remains pending.
 - **Incomplete:** One-command Google Flow clip generation; manual Flow UI generation/download remain
   required. No credentials are configured in the repository.
-- **Incomplete:** The baseline Remotion composition is verified, but project-specific scene
-  arrangement and audio/caption input binding still need a production project and human review. No
-  workspace project or deleted media was recreated.
-- **Next steps:** Start VoiceStudio and run `studio audio provider test <project>`, then perform a
-  sample TTS job. For automated clips, supply an official Flow API contract or select a distinct
-  supported provider and implement/test it separately.
+- **Incomplete:** Human review of caption visibility, semantic scene sync, transitions, black frames,
+  and audio quality. One-command Google Flow clip generation remains unavailable.
+- **Next steps:** Run `studio captions generate` and `studio remotion render <project>` for the first
+  populated project, then review the output before calling it production-ready.

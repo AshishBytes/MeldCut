@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- Connected Remotion to approved project scene clips, verified narration, and checksum-bound PyCaps
+  word timings. Added configurable caption styling, line wrapping, active-word highlighting,
+  source-audio muting, scene transitions, FFprobe stream/duration validation, and a synthetic
+  end-to-end render regression. FFmpeg remains the fallback renderer.
+
 ## 2026-11-10
 
 - **Added:** Repository audit and minimal implementation plan in `docs/AUDIT.md`.
