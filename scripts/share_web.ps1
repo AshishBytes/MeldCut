@@ -18,6 +18,17 @@ catch {
 
 $ngrok = Get-Command ngrok -ErrorAction SilentlyContinue
 $cloudflared = Get-Command cloudflared -ErrorAction SilentlyContinue
+if (-not $ngrok) {
+    $localNgrok = Join-Path $env:LOCALAPPDATA "ngrok\ngrok.exe"
+    if (Test-Path -LiteralPath $localNgrok) { $ngrok = Get-Item -LiteralPath $localNgrok }
+}
+if (-not $cloudflared) {
+    $localCloudflared = Join-Path $env:LOCALAPPDATA "cloudflared\cloudflared.exe"
+    if (Test-Path -LiteralPath $localCloudflared) { $cloudflared = Get-Item -LiteralPath $localCloudflared }
+}
+
+$ngrokPath = if ($ngrok) { if ($ngrok.PSObject.Properties.Name -contains "Source") { $ngrok.Source } else { $ngrok.FullName } }
+$cloudflaredPath = if ($cloudflared) { if ($cloudflared.PSObject.Properties.Name -contains "Source") { $cloudflared.Source } else { $cloudflared.FullName } }
 
 if ($ngrok) {
     Write-Host "Starting an ngrok tunnel to $localUrl" -ForegroundColor Cyan
@@ -33,7 +44,7 @@ if ($ngrok) {
         Write-Host "No tunnel authentication is configured; share the URL only with your tester." -ForegroundColor Yellow
         Write-Host "Optional: set AI_VIDEO_STUDIO_TUNNEL_USER and AI_VIDEO_STUDIO_TUNNEL_PASSWORD before running share.bat." -ForegroundColor Gray
     }
-    & $ngrok.Source @ngrokArgs
+    & $ngrokPath @ngrokArgs
     exit $LASTEXITCODE
 }
 
@@ -53,7 +64,7 @@ if ($cloudflared) {
         Write-Host "Optional: set AI_VIDEO_STUDIO_TUNNEL_ALLOWED_MAIL before running share.bat." -ForegroundColor Gray
     }
     Write-Host "Cloudflare Quick Tunnels do not carry Server-Sent Events; render/job progress may need refresh." -ForegroundColor Yellow
-    & $cloudflared.Source @cloudflaredArgs
+    & $cloudflaredPath @cloudflaredArgs
     exit $LASTEXITCODE
 }
 
