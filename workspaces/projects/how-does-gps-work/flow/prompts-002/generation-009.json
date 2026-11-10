@@ -1,0 +1,33 @@
+{
+  "mode": "fast",
+  "resolution": "1080p",
+  "aspect_ratio": "9:16",
+  "duration_seconds": 8,
+  "visual_style": {
+    "look": "Calm premium near-Earth finale that echoes the opening blue-dot mystery.",
+    "colors": "Blue Earth, cool dawn rim light, barely warm sunrise edge, cyan timing ticks and one electric cyan-blue pin.",
+    "lighting": "Dawn-like cool blue rim with a restrained warm horizon edge and crisp pin glow.",
+    "materials": "Recognizable blue Earth, quiet atmospheric haze, compact distant satellites, translucent cyan signal arcs."
+  },
+  "subject": {
+    "description": "One resolved cyan-blue location pin on a recognizable blue Earth, with four consistent GPS satellites distant above and timing ticks moving along their signals.",
+    "action": "Crane upward and outward from the pin to the Earth horizon; tiny synchronized timing ticks travel along satellite-to-Earth arcs and resolve into the single pin before a short hold.",
+    "continuity": "Keep one final pin only, four distant satellites, and satellite-to-Earth signal direction. Echo the opening palette without adding a phone UI."
+  },
+  "environment": {
+    "background": "Quiet near-Earth atmosphere with muted land and dark ocean, no borders, city labels, signs, or logos."
+  },
+  "camera": {
+    "composition": "Begin close on the pin, then reveal the Earth horizon while keeping the pin readable until the final beat.",
+    "lens": "Wide aerial-orbital perspective with a stable, cinematic scale change.",
+    "movement": "Slow confident crane upward and outward with a subtle orbital arc; dissolve to black after the hold."
+  },
+  "timeline": [
+    {"time": "0.0-2.0", "beat": "Start close on the single blue pin on Earth."},
+    {"time": "2.0-4.0", "beat": "Crane upward to reveal the horizon and four distant satellites."},
+    {"time": "4.0-6.0", "beat": "Tiny cyan timing ticks travel along satellite-to-Earth arcs and resolve into the pin."},
+    {"time": "6.0-8.0", "beat": "Hold the stable Earth-and-pin composition, then begin a final dissolve to black."}
+  ],
+  "audio": {"voice": null, "dialogue": false, "music": false, "sound_effects": false},
+  "avoid": ["text", "captions", "subtitles", "logos", "watermarks", "UI overlays", "multiple pins", "political borders", "city labels", "laser beams", "lightning", "phone-to-satellite arrows", "extra satellites", "exaggerated Earth scale", "shaky camera", "rapid spin"]
+}

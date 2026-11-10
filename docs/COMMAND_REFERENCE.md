@@ -120,6 +120,13 @@ by the documented endpoint. Google Flow clip generation is a manual web workflow
 studio subtitles status <project> [--root <path>]
 studio subtitles transcript <project> <audio-id> [--root <path>]
 studio subtitles align <project> <audio-id> <script-version> [--root <path>]
+studio subtitles aligner status
+studio subtitles aligner prepare <project> <audio-id> <script-version> [--root <path>]
+studio subtitles aligner run <project> <audio-id> <script-version>
+    --dictionary <local-dictionary> --acoustic-model <local-acoustic-model>
+    [--workers <count>] [--root <path>]
+studio subtitles aligner convert <project> <audio-id> <textgrid>
+    [--script-version <version>] [--destination <project-relative-path>] [--root <path>]
 studio subtitles import-alignment <project> <audio-id> <file> [--root <path>]
 studio subtitles validate <project> [--root <path>]
 studio subtitles generate <project> [--alignment-id <id>] [--root <path>]
@@ -129,8 +136,16 @@ studio subtitles export-ass <project> [--subtitle-id <id>]
     [--destination <project-relative-path>] [--root <path>]
 ```
 
-Automatic transcript/alignment are unavailable. Alignment must use the exact current script/audio
-checksums. Export creates a checksum-verified copy inside the project and refuses overwrites.
+`aligner status` detects an independently installed MFA executable. `prepare` creates a unique
+project-local corpus containing a copy of the verified WAV and the exact approved transcript.
+`run` invokes a locally installed MFA legacy-model command with caller-supplied dictionary and
+acoustic-model files; it never installs MFA or downloads models. `convert` parses MFA long or short
+Praat TextGrid word tiers and writes a new checksum-bound JSON input. Import it separately with
+`import-alignment`; the import refuses stale checksums, mismatches, invalid intervals, overlaps,
+unexpected words, and incomplete sentence coverage. The converted artifact remains
+`manually_aligned` until a human reviews it, with word/sentence provenance `engine_verified`.
+Automatic transcript/alignment remains unavailable when MFA is absent. Export creates a
+checksum-verified copy inside the project and refuses overwrites.
 
 ## Rendering and QA
 

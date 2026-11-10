@@ -5,8 +5,25 @@
   "properties": {
     "audio_id": {"type": "string"}, "audio_sha256": {"type": "string", "pattern": "^[0-9a-fA-F]{64}$"},
     "script_version": {"type": "string"}, "script_sha256": {"type": "string", "pattern": "^[0-9a-fA-F]{64}$"},
-    "status": {"enum": ["manually_aligned", "verified"]}, "words": {"type": "array", "minItems": 1},
-    "sentences": {"type": "array"}
+    "status": {"enum": ["manually_aligned", "verified"]},
+    "provider": {"type": "string"}, "provider_version": {"type": ["string", "null"]},
+    "words": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/word"}},
+    "sentences": {"type": "array", "items": {"$ref": "#/$defs/sentence"}},
+    "notes": {"type": "array", "items": {"type": "string"}}
+  },
+  "$defs": {
+    "word": {"type": "object", "required": ["word_id", "text", "start_seconds", "end_seconds", "timestamp_provenance"], "properties": {
+      "word_id": {"type": "string", "minLength": 1}, "text": {"type": "string", "minLength": 1},
+      "start_seconds": {"type": "number", "minimum": 0}, "end_seconds": {"type": "number", "exclusiveMinimum": 0},
+      "timestamp_provenance": {"enum": ["manual_verified", "engine_verified"]},
+      "confidence": {"type": ["number", "null"], "minimum": 0, "maximum": 1}
+    }},
+    "sentence": {"type": "object", "required": ["sentence_id", "text", "start_seconds", "end_seconds", "word_ids", "timestamp_provenance"], "properties": {
+      "sentence_id": {"type": "string", "minLength": 1}, "text": {"type": "string", "minLength": 1},
+      "start_seconds": {"type": "number", "minimum": 0}, "end_seconds": {"type": "number", "exclusiveMinimum": 0},
+      "word_ids": {"type": "array", "minItems": 1, "items": {"type": "string"}},
+      "timestamp_provenance": {"enum": ["manual_verified", "engine_verified"]}
+    }}
   },
   "additionalProperties": true
 }

@@ -157,8 +157,10 @@ class Phase2Tests(unittest.TestCase):
             service.review(self.project, "shot-001", "approved", "Too early", self.root)
         service.transition(self.project, "shot-001", "generated", "Manual generation result confirmed.", root=self.root)
         service.transition(self.project, "shot-001", "downloaded", "Downloaded file confirmed.", "file-check", "shot-001.mp4", self.root)
-        service.review(self.project, "shot-001", "reviewing", "Ready for human review.", self.root)
-        service.review(self.project, "shot-001", "approved", "Human review passed.", self.root)
+        reviewing_event = service.review(self.project, "shot-001", "reviewing", "Ready for human review.", self.root)
+        approved_event = service.review(self.project, "shot-001", "approved", "Human review passed.", self.root)
+        self.assertTrue(reviewing_event["review_id"])
+        self.assertTrue(approved_event["review_id"])
         with self.assertRaisesRegex(Phase2Error, "already exists"):
             service.record(self.project, "shot-001", model="manual-flow", root=self.root)
         log = json.loads((self.project / "flow" / "generation-log.json").read_text(encoding="utf-8"))
@@ -184,6 +186,8 @@ class Phase2Tests(unittest.TestCase):
         service.transition(self.project, "shot-001", "downloaded", "Downloaded result confirmed.", "file-check", "first.mp4", self.root)
         service.review(self.project, "shot-001", "reviewing", "Review started.", self.root)
         service.review(self.project, "shot-001", "rejected", "Continuity mismatch.", self.root)
+        asset_manifest = AssetService().read_manifest(self.project, self.root)
+        self.assertEqual(AssetService.effective_review_status(asset_manifest, asset_manifest.assets[0]), "rejected")
         with self.assertRaisesRegex(Phase2Error, "retry event"):
             service.record(self.project, "shot-001", root=self.root)
         service.transition(self.project, "shot-001", "retry_pending", "Retry explicitly requested.", root=self.root)

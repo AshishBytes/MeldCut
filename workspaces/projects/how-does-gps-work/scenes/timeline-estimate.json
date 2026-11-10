@@ -1,0 +1,33 @@
+{
+  "project_id": "76da6efa-91f0-4ebc-9ce6-22a59ec2c221",
+  "scene_plan_id": "7b4f0b5c-6db7-4b7f-bf0b-0e3b5e21d5b8",
+  "scene_plan_version": "001",
+  "timing_basis": "estimated_script",
+  "reference_audio_duration_seconds": 69.643875,
+  "estimated_total_duration": 69.643875,
+  "timing_confidence": "medium",
+  "notes": [
+    "The verified narration duration of 69.643875 seconds is used as the continuous production pacing reference.",
+    "Shot boundaries are narrative estimates, not word-level synchronization; semantic alignment remains a later review task.",
+    "The scene plan retains estimated_script timing_basis so the Phase 2 contract remains compatible with the existing workflow."
+  ],
+  "sections": [
+    {"scene_id": "scene-001", "start_seconds": 0.0, "end_seconds": 6.5, "duration_seconds": 6.5, "boundary_reason": "Opening question and blue-dot hook."},
+    {"scene_id": "scene-002", "start_seconds": 6.5, "end_seconds": 22.1, "duration_seconds": 15.6, "boundary_reason": "Satellite broadcast source followed by receive-only clarification."},
+    {"scene_id": "scene-003", "start_seconds": 22.1, "end_seconds": 38.3, "duration_seconds": 16.2, "boundary_reason": "Travel-time measurement expands into pseudorange and error terms."},
+    {"scene_id": "scene-004", "start_seconds": 38.3, "end_seconds": 54.6, "duration_seconds": 16.3, "boundary_reason": "Trilateration progression from one sphere to two candidate points."},
+    {"scene_id": "scene-005", "start_seconds": 54.6, "end_seconds": 62.6, "duration_seconds": 8.0, "boundary_reason": "Fourth measurement corrects receiver clock and resolves position."},
+    {"scene_id": "scene-006", "start_seconds": 62.6, "end_seconds": 69.643875, "duration_seconds": 7.043875, "boundary_reason": "Closing synthesis returns to the resolved blue location pin."}
+  ],
+  "shots": [
+    {"shot_id": "shot-001", "scene_id": "scene-001", "start_seconds": 0.0, "end_seconds": 6.5, "duration_seconds": 6.5, "confidence": "medium"},
+    {"shot_id": "shot-002", "scene_id": "scene-002", "start_seconds": 6.5, "end_seconds": 14.1, "duration_seconds": 7.6, "confidence": "medium"},
+    {"shot_id": "shot-003", "scene_id": "scene-002", "start_seconds": 14.1, "end_seconds": 22.1, "duration_seconds": 8.0, "confidence": "medium"},
+    {"shot_id": "shot-004", "scene_id": "scene-003", "start_seconds": 22.1, "end_seconds": 30.1, "duration_seconds": 8.0, "confidence": "medium"},
+    {"shot_id": "shot-005", "scene_id": "scene-003", "start_seconds": 30.1, "end_seconds": 38.3, "duration_seconds": 8.2, "confidence": "medium"},
+    {"shot_id": "shot-006", "scene_id": "scene-004", "start_seconds": 38.3, "end_seconds": 46.1, "duration_seconds": 7.8, "confidence": "medium"},
+    {"shot_id": "shot-007", "scene_id": "scene-004", "start_seconds": 46.1, "end_seconds": 54.6, "duration_seconds": 8.5, "confidence": "medium"},
+    {"shot_id": "shot-008", "scene_id": "scene-005", "start_seconds": 54.6, "end_seconds": 62.6, "duration_seconds": 8.0, "confidence": "medium"},
+    {"shot_id": "shot-009", "scene_id": "scene-006", "start_seconds": 62.6, "end_seconds": 69.643875, "duration_seconds": 7.043875, "confidence": "medium"}
+  ]
+}

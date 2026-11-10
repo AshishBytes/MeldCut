@@ -6,6 +6,9 @@
   word timings. Added configurable caption styling, line wrapping, active-word highlighting,
   source-audio muting, scene transitions, FFprobe stream/duration validation, and a synthetic
   end-to-end render regression. FFmpeg remains the fallback renderer.
+- Added optional Montreal Forced Aligner integration for detection, corpus preparation, local model
+  execution, and strict TextGrid-to-Phase5B conversion. MFA remains an external dependency; no
+  installation or model download is performed by Studio.
 
 ## 2026-11-10
 

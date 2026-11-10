@@ -70,6 +70,10 @@ the command; it is not an independent source of truth.
   `remotion/caption-style.json`.
 - Added a synthetic end-to-end Remotion regression using local WAV/MP4 assets and a real render;
   it validates 1080x1920/24 H.264/AAC output and narration-duration matching.
+- Added an optional, dependency-free MFA integration boundary under `phase5b`: MFA detection,
+  project-local WAV/TXT corpus preparation, conservative local-model execution, long/short Praat
+  TextGrid conversion, exact approved-token mapping, checksum binding, sentence coverage, and
+  explicit human-review notes. MFA was not installed and no production alignment was run.
 
 ## Pending work by priority
 
@@ -81,6 +85,10 @@ the command; it is not an independent source of truth.
   adapter.
 
 ### High
+
+- Run the first real MFA alignment for `how-does-gps-work` after separately installing MFA and
+  compatible local English dictionary/acoustic models; inspect technical terms and approve the
+  resulting alignment before subtitle generation.
 
 - Add a complete FFmpeg integration test using synthetic local clips/audio, covering mixed inputs,
   duration behavior, stream validation, output checksum, and interruption/resume.

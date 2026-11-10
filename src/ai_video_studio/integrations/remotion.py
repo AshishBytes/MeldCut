@@ -124,7 +124,11 @@ def render(project: Path, destination: Path, title: str = "AI Video Studio", roo
         raw = json.loads(caption_path.read_text(encoding="utf-8"))
         if raw.get("provider") != "pycaps" or raw.get("audio_sha256") != audio_artifact.sha256:
             raise ProjectError("Caption data must be PyCaps output bound to the current narration checksum")
-        words = raw.get("words", [])
+        raw_words = raw.get("words", [])
+        words = [{"text": word.get("text", ""),
+                  "startSeconds": float(word.get("startSeconds", word.get("start_seconds", -1))),
+                  "endSeconds": float(word.get("endSeconds", word.get("end_seconds", -1)))}
+                 for word in raw_words if isinstance(word, dict) and word.get("text")]
         caption_provenance = {"provider": raw.get("provider"), "provider_version": raw.get("provider_version"),
                               "source": str(caption_path), "audio_sha256": raw.get("audio_sha256"),
                               "timestamp_provenance": raw.get("timestamp_provenance", "engine_verified")}

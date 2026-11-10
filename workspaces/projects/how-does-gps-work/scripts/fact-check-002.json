@@ -1,0 +1,82 @@
+{
+  "report_id": "a8f06b2d-72af-4ae3-9a08-3d85e9e92e38",
+  "project_id": "76da6efa-91f0-4ebc-9ce6-22a59ec2c221",
+  "script_id": "1424e192-821c-478c-95a8-9b7dedfb6f05",
+  "version": "002",
+  "script_sha256": "d0b7d93ea4d1f742277700f048d3e59518e13856de8644b895052f1ca3ec812d",
+  "checked_at": "2026-11-10T08:45:26.4222330Z",
+  "claims": [
+    {
+      "claim_id": "gps-002-001",
+      "statement": "A phone can pinpoint its location almost anywhere on Earth using GPS positioning.",
+      "status": "verified",
+      "evidence_source_ids": ["gps.gov-overview-002", "nist-location-002"],
+      "notes": "GPS.gov describes GPS as a worldwide positioning service, and NIST states that a receiver can determine location anywhere on Earth by integrating time and location information from at least four satellites. Sources: https://www.gps.gov/gps ; https://www.nist.gov/atomic-clocks/a-technology-powerhouse/knowing-where-we-are"
+    },
+    {
+      "claim_id": "gps-002-002",
+      "statement": "GPS satellites orbit Earth and broadcast radio signals with their exact positions and precise timestamps from onboard atomic clocks.",
+      "status": "verified",
+      "evidence_source_ids": ["gps.gov-overview-002", "gps.gov-timing-002", "gps.gov-poster-002"],
+      "notes": "GPS.gov describes satellites transmitting one-way signals containing satellite position and time; its timing material identifies atomic clocks on each satellite, and the official poster describes position and precise time from onboard atomic clocks. 'Exact' is understood here as the position data supplied for the receiver's navigation solution, not an assertion of zero orbital uncertainty. Sources: https://www.gps.gov/gps ; https://www.gps.gov/gps-and-telling-time ; https://www.gps.gov/multimedia/poster/poster-web.pdf"
+    },
+    {
+      "claim_id": "gps-002-003",
+      "statement": "The phone only receives GPS signals and never sends anything back to GPS satellites for this positioning measurement.",
+      "status": "verified",
+      "evidence_source_ids": ["gps.gov-overview-002", "nist-one-way-002"],
+      "notes": "GPS.gov identifies the space-segment signals as one-way and the user segment as receivers that use those signals; NIST describes GPS time transfer as a one-way technique. Sources: https://www.gps.gov/gps ; https://tf.nist.gov/time/oneway.htm"
+    },
+    {
+      "claim_id": "gps-002-004",
+      "statement": "Measuring signal travel time at the speed of light gives an apparent distance called a pseudorange, not a perfect geometric distance.",
+      "status": "verified",
+      "evidence_source_ids": ["esa-pseudorange-002", "esa-navipedia-observables-002", "nist-pseudorange-002"],
+      "notes": "ESA defines pseudorange as a time-based calculation rather than a direct through-space measurement. ESA Navipedia and NIST describe the measurement as c times a transmission/reception-time difference and distinguish it from geometric range. The speed-of-light phrasing is the standard c factor in the pseudorange equation; propagation effects are separately included in the measurement model. Sources: https://www.esa.int/Applications/Satellite_navigation/How_existing_satellite_navigation_systems_work ; https://gssc.esa.int/navipedia/index.php/GNSS_Basic_Observables ; https://tf.nist.gov/general/pdf/1950.pdf"
+    },
+    {
+      "claim_id": "gps-002-005",
+      "statement": "The pseudorange reading includes the phone's clock error and small atmospheric delays.",
+      "status": "verified",
+      "evidence_source_ids": ["esa-navipedia-observables-002", "esa-limitations-002", "nist-pseudorange-002"],
+      "notes": "ESA Navipedia explicitly lists receiver/satellite clock synchronism errors and ionospheric and tropospheric propagation terms in pseudorange; ESA and NIST also describe atmospheric delays as sources of timing or ranging error. Sources: https://gssc.esa.int/navipedia/index.php/GNSS_Basic_Observables ; https://www.esa.int/Applications/Satellite_navigation/Limitations_of_existing_systems ; https://tf.nist.gov/general/pdf/1950.pdf"
+    },
+    {
+      "claim_id": "gps-002-006",
+      "statement": "GPS solves the pseudorange measurements, including the clock-related error, together with the receiver's position.",
+      "status": "verified",
+      "evidence_source_ids": ["esa-navipedia-positioning-002", "nist-pseudorange-002", "gps.gov-specification-002"],
+      "notes": "ESA Navipedia states that code-based positioning solves for the receiver's three coordinates and clock offset from pseudorange measurements from at least four satellites. NIST and the GPS signal specification describe clock and propagation corrections in the position solution. Sources: https://gssc.esa.int/navipedia/index.php?title=Code_Based_Positioning_%28SPS%29 ; https://tf.nist.gov/general/pdf/1950.pdf ; https://www.gps.gov/sites/default/files/2025-07/1993-SPS-signal-specification.pdf"
+    },
+    {
+      "claim_id": "gps-002-007",
+      "statement": "In the trilateration explanation, one satellite gives a sphere, two narrow the possibilities to a circle, and three narrow them to two possible points.",
+      "status": "partially_verified",
+      "evidence_source_ids": ["gps.gov-trilateration-002", "esa-geometry-002"],
+      "notes": "The sphere/circle/two-point geometry is correct for idealized ranges, and GPS.gov and ESA present this teaching model. In an operational receiver the inputs are pseudoranges with clock, atmospheric, and other error terms, so the narration is an intentionally simplified geometric explanation rather than a literal description of perfect sphere intersections. Sources: https://www.gps.gov/trilateration ; https://www.esa.int/Applications/Satellite_navigation/About_satellite_navigation2"
+      ,"recommended_correction": "No correction is required for a short-form explanation if the idealized nature is understood; if greater precision is desired, say 'idealized trilateration' or 'in the geometric model.'"
+    },
+    {
+      "claim_id": "gps-002-008",
+      "statement": "The phone's clock is not as precise as the satellites' atomic clocks.",
+      "status": "verified",
+      "evidence_source_ids": ["esa-fourth-satellite-002", "nist-device-clocks-002"],
+      "notes": "ESA explains that a receiver would need an extremely accurate atomic clock and uses a fourth satellite instead; NIST describes device clocks as less precise than the atomic clocks on GPS satellites. Sources: https://www.esa.int/Applications/Satellite_navigation/About_satellite_navigation2 ; https://www.nist.gov/atomic-clocks/a-technology-powerhouse/keeping-us-time"
+    },
+    {
+      "claim_id": "gps-002-009",
+      "statement": "A fourth satellite provides the extra measurement needed to determine three-dimensional position and correct the receiver clock error.",
+      "status": "verified",
+      "evidence_source_ids": ["esa-fourth-satellite-002", "esa-four-dimensional-002", "esa-navipedia-positioning-002"],
+      "notes": "ESA describes three spatial coordinates plus receiver time offset as four unknowns and states that a fourth satellite supplies the clock/time solution; ESA Navipedia likewise specifies at least four satellites for the position and clock-offset solution. The fourth measurement also helps resolve the idealized two-point ambiguity. Sources: https://www.esa.int/Applications/Satellite_navigation/About_satellite_navigation2 ; https://www.esa.int/Applications/Satellite_navigation/How_satellite_navigation_works ; https://gssc.esa.int/navipedia/index.php?title=Code_Based_Positioning_%28SPS%29"
+    },
+    {
+      "claim_id": "gps-002-010",
+      "statement": "Tiny timing differences are transformed into the receiver's position on Earth.",
+      "status": "verified",
+      "evidence_source_ids": ["gps.gov-trilateration-002", "gps.gov-poster-002", "esa-navipedia-positioning-002"],
+      "notes": "This is an accurate summary of the documented process: timing differences produce pseudorange measurements, which are combined with satellite positions and clock terms to solve for receiver position. Sources: https://www.gps.gov/trilateration ; https://www.gps.gov/multimedia/poster/poster-web.pdf ; https://gssc.esa.int/navipedia/index.php?title=Code_Based_Positioning_%28SPS%29"
+    }
+  ],
+  "overall_status": "fact_check_complete"
+}

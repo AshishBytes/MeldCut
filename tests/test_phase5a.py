@@ -72,6 +72,35 @@ class Phase5ATests(unittest.TestCase):
             with self.assertRaisesRegex(ProjectError, "requires exactly one approved video asset"):
                 service.timeline(project, root)
 
+    def test_render_preflight_rejects_duplicate_approved_video_assets(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory) / "projects"
+            project = ProjectService().initialize("render-demo", root)
+            manifest = json.loads((project / "project.json").read_text(encoding="utf-8"))
+            (project / "scenes" / "scene-plan-001.json").write_text("{}", encoding="utf-8")
+            service = RenderService()
+            shot = SimpleNamespace(shot_id="shot-001", asset_source="flow_generated", order=1,
+                                   estimated_start_time=0.0, estimated_end_time=4.0,
+                                   estimated_duration=4.0)
+            plan = SimpleNamespace(project_id=manifest["project_id"], version="001",
+                                   shots=[shot], estimated_total_duration=4.0)
+            asset_a = SimpleNamespace(shot_id="shot-001", asset_type="flow_video",
+                                      asset_id="asset-a", relative_path="assets/a.mp4",
+                                      sha256="a" * 64, review_status="unreviewed")
+            asset_b = SimpleNamespace(shot_id="shot-001", asset_type="flow_video",
+                                      asset_id="asset-b", relative_path="assets/b.mp4",
+                                      sha256="b" * 64, review_status="unreviewed")
+            asset_manifest = SimpleNamespace(
+                assets=[asset_a, asset_b],
+                events=[{"event": "reviewed", "asset_id": "asset-a", "review_status": "approved"},
+                        {"event": "reviewed", "asset_id": "asset-b", "review_status": "approved"}],
+            )
+            service.scenes.validate = lambda *_args: plan
+            service._resolve_audio = lambda *_args, **_kwargs: None
+            service.assets.read_manifest = lambda *_args, **_kwargs: asset_manifest
+            with self.assertRaisesRegex(ProjectError, "requires exactly one approved video asset"):
+                service.timeline(project, root)
+
     def test_execute_records_failure_and_does_not_leave_a_false_output(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory) / "projects"

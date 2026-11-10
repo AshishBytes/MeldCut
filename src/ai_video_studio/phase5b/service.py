@@ -86,12 +86,16 @@ class SubtitleService:
             data, audio_duration=audio.technical_metadata.duration_seconds, audio_id=audio_id,
             audio_sha256=audio.sha256, script_version=script.version, script_sha256=hashlib.sha256(approved_bytes).hexdigest(),
             script_text=script.narration_text)
+        provider = str(data.get("provider") or "manual")
+        if provider not in {"manual", "mfa"}:
+            raise ProjectError(f"Unsupported alignment provider: {provider}")
+        provider_version = data.get("provider_version")
         alignment = AlignmentArtifact(
             alignment_id=str(uuid4()), project_id=audio.project_id, audio_id=audio_id, audio_sha256=audio.sha256,
             script_version=script.version, script_sha256=hashlib.sha256(approved_bytes).hexdigest(),
-            status="manually_aligned", provider="manual", provider_version=None, words=words, sentences=sentences,
+            status="manually_aligned", provider=provider, provider_version=provider_version, words=words, sentences=sentences,
             created_at=datetime.now(timezone.utc).isoformat(), source_filename=source.name,
-            raw_input_sha256=sha256_file(source), notes=["Explicitly supplied manual timestamps; no automatic alignment was performed."])
+            raw_input_sha256=sha256_file(source), notes=list(data.get("notes") or []) or ["Explicitly supplied timestamps; human review remains required."])
         target = path / "subtitles" / "alignments" / f"alignment-{alignment.alignment_id}.json"
         self.storage.write_text_new(project, str(target.relative_to(path)).replace("\\", "/"), json.dumps(alignment.to_dict(), indent=2) + "\n", root)
         return alignment

@@ -121,7 +121,20 @@ studio audio import gps-explainer .\path\to\voiceover.wav
 ```
 
 Analysis and word alignment remain pending without a verified local engine. VoiceStudio generation
-does not create pronunciation guides or claim semantic speech alignment. See the official
+does not create pronunciation guides or claim semantic speech alignment. An optional MFA boundary
+is available when MFA and its models are installed separately; it does not install dependencies or
+download models:
+
+```powershell
+studio subtitles aligner status
+studio subtitles aligner prepare gps-explainer <audio-id> approved
+studio subtitles aligner run gps-explainer <audio-id> approved --dictionary C:\models\english.dict --acoustic-model C:\models\english.zip
+studio subtitles aligner convert gps-explainer <audio-id> C:\path\to\narration.TextGrid --destination tmp/mfa/alignment-input.json
+studio subtitles import-alignment gps-explainer <audio-id> .\workspaces\projects\gps-explainer\tmp\mfa\alignment-input.json
+```
+
+The converted input preserves the approved script tokens and checksums, but remains subject to
+human review, especially for technical terms and suspicious intervals. See the official
 [VoiceStudio local API quickstart](https://voicestudio.sh/docs/quickstart) and
 [audio API reference](https://dev.voicestudio.sh/docs/api-reference/audio) for the supported
 request fields and local app requirements.

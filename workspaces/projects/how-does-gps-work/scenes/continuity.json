@@ -1,0 +1,91 @@
+{
+  "entries": [
+    {
+      "continuity_id": "earth-reference",
+      "entity_type": "location",
+      "description": "A clean, scientifically recognizable blue Earth used as the stable spatial reference from orbit to final location.",
+      "attributes": {
+        "appearance": "blue atmospheric rim, dark ocean and muted land masses, no political borders",
+        "lighting": "cool blue rim light with restrained sunlight",
+        "style": "premium educational scientific visualization",
+        "avoid": "flat map distortion, exaggerated Earth scale, visible city labels"
+      }
+    },
+    {
+      "continuity_id": "gps-satellite-set",
+      "entity_type": "object",
+      "description": "The recurring GPS satellite constellation shown as compact metallic satellites with rectangular solar panels.",
+      "attributes": {
+        "count": "four satellites when the explanation reaches the fourth measurement",
+        "appearance": "compact silver bus, two dark rectangular solar panels, small antenna face",
+        "lighting": "hard sunlight on panels with crisp edge highlights",
+        "motion": "slow controlled orbital drift, never darting or hovering over the phone",
+        "avoid": "fictional giant dishes, low orbit close-ups, visible laser beams"
+      }
+    },
+    {
+      "continuity_id": "phone-receiver",
+      "entity_type": "object",
+      "description": "The same modern smartphone and abstract receiver icon representing the user's receiving device.",
+      "attributes": {
+        "appearance": "slim dark phone with minimal bezel and clean map screen",
+        "screen_language": "dark map surface, luminous blue location pin, no brand or readable app logo",
+        "role": "receives cyan signal arcs and never transmits back to satellites",
+        "framing": "lower third or centered anchor in phone-focused shots"
+      }
+    },
+    {
+      "continuity_id": "blue-location-pin",
+      "entity_type": "graphic",
+      "description": "The single luminous blue location pin that begins on the phone and resolves on Earth.",
+      "attributes": {
+        "color": "electric cyan-blue",
+        "shape": "simple rounded map pin with small circular center",
+        "behavior": "appears as the question in the hook, remains uncertain during geometry, resolves after the fourth measurement",
+        "avoid": "multiple final pins, red navigation arrows, branded map UI"
+      }
+    },
+    {
+      "continuity_id": "signal-visual-language",
+      "entity_type": "graphic",
+      "description": "Abstract cyan radio-signal arcs and pulses used consistently to depict transmitted timing information.",
+      "attributes": {
+        "appearance": "thin cyan arcs or compact pulses with even spacing",
+        "meaning": "radio-data abstraction, not visible light",
+        "direction": "satellites toward phone or Earth only",
+        "avoid": "laser beams, lightning, phone-to-satellite return arrows"
+      }
+    },
+    {
+      "continuity_id": "timing-ruler",
+      "entity_type": "graphic",
+      "description": "A minimal timing bracket and clock-tick motif connecting signal travel time to pseudorange.",
+      "attributes": {
+        "appearance": "white timing ticks, thin bracket, small neutral labels if generated legibly",
+        "palette": "white and cyan with amber only for receiver-clock error",
+        "behavior": "appears in measurement and pseudorange shots, then morphs into the solver"
+      }
+    },
+    {
+      "continuity_id": "trilateration-geometry",
+      "entity_type": "graphic",
+      "description": "The same transparent-shell 3D geometry used to show one sphere, a circle intersection, and two candidate points.",
+      "attributes": {
+        "appearance": "semi-transparent cyan/blue spherical shells, subtle grid axes, bright intersection lines",
+        "progression": "one shell to two-shell circle to three-shell two-point intersection",
+        "camera": "slow three-quarter orbit with all relevant intersections visible",
+        "avoid": "flat concentric circles presented as exact GPS geometry, cluttered equations"
+      }
+    },
+    {
+      "continuity_id": "clock-offset-dial",
+      "entity_type": "graphic",
+      "description": "A small receiver-clock offset dial that explains why the fourth measurement is needed.",
+      "attributes": {
+        "appearance": "amber offset marker resolving to a neutral centered tick",
+        "role": "shows receiver clock error as an additional unknown, not a satellite malfunction",
+        "behavior": "introduced in the pseudorange shot and corrected in the fourth-satellite shot"
+      }
+    }
+  ]
+}

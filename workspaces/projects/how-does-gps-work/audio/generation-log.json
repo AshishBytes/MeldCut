@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "jobs": [
+    {
+      "job_id": "2ee6bd67-6d8f-426b-8e46-5877849a0637",
+      "status": "complete",
+      "started_at": "2026-11-10T09:05:18.793039+00:00",
+      "completed_at": "2026-11-10T09:05:55.682663+00:00",
+      "provider": "voicestudio_local_api",
+      "script_version": "002",
+      "script_sha256": "9531477bba237cd7dc47ae9d1d460720825223d4a720a0ee60b8425045e4b1cf",
+      "synthesis_sha256": "b0dc339f815a7a513b7b81830132473b1109207668ab99bd47e5f56637059512",
+      "settings": {
+        "provider": "voicestudio_local_api",
+        "model": "omnivoice",
+        "voice": "voice",
+        "speed": 1.0,
+        "guidance_scale": 2.0,
+        "language": "en",
+        "response_format": "wav"
+      },
+      "output_path": "assets/audio/asset_44ff99d0_v1.wav",
+      "error": null,
+      "audio_id": "afbb1f73-8353-4cb7-aa1a-57bde602c02f",
+      "inspection_status": "valid"
+    }
+  ]
+}

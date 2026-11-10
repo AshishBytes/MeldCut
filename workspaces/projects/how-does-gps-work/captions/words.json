@@ -1,0 +1,806 @@
+{
+  "provider": "pycaps",
+  "words": [
+    {
+      "text": "Your",
+      "start_seconds": 0.0,
+      "end_seconds": 0.44
+    },
+    {
+      "text": "phone",
+      "start_seconds": 0.44,
+      "end_seconds": 0.7
+    },
+    {
+      "text": "can",
+      "start_seconds": 0.7,
+      "end_seconds": 0.96
+    },
+    {
+      "text": "pinpoint",
+      "start_seconds": 0.96,
+      "end_seconds": 1.36
+    },
+    {
+      "text": "your",
+      "start_seconds": 1.36,
+      "end_seconds": 1.72
+    },
+    {
+      "text": "location",
+      "start_seconds": 1.72,
+      "end_seconds": 2.26
+    },
+    {
+      "text": "almost",
+      "start_seconds": 2.26,
+      "end_seconds": 3.0
+    },
+    {
+      "text": "anywhere",
+      "start_seconds": 3.0,
+      "end_seconds": 3.58
+    },
+    {
+      "text": "on",
+      "start_seconds": 3.58,
+      "end_seconds": 3.92
+    },
+    {
+      "text": "Earth.",
+      "start_seconds": 3.92,
+      "end_seconds": 4.28
+    },
+    {
+      "text": "But",
+      "start_seconds": 4.86,
+      "end_seconds": 5.0
+    },
+    {
+      "text": "how",
+      "start_seconds": 5.0,
+      "end_seconds": 5.16
+    },
+    {
+      "text": "does",
+      "start_seconds": 5.16,
+      "end_seconds": 5.36
+    },
+    {
+      "text": "that",
+      "start_seconds": 5.36,
+      "end_seconds": 5.68
+    },
+    {
+      "text": "blue",
+      "start_seconds": 5.68,
+      "end_seconds": 5.9
+    },
+    {
+      "text": "dot",
+      "start_seconds": 5.9,
+      "end_seconds": 6.22
+    },
+    {
+      "text": "find",
+      "start_seconds": 6.22,
+      "end_seconds": 6.54
+    },
+    {
+      "text": "you?",
+      "start_seconds": 6.54,
+      "end_seconds": 6.9
+    },
+    {
+      "text": "GPS",
+      "start_seconds": 7.42,
+      "end_seconds": 7.58
+    },
+    {
+      "text": "satellites",
+      "start_seconds": 7.58,
+      "end_seconds": 8.28
+    },
+    {
+      "text": "orbiting",
+      "start_seconds": 8.28,
+      "end_seconds": 8.8
+    },
+    {
+      "text": "Earth,",
+      "start_seconds": 8.8,
+      "end_seconds": 9.42
+    },
+    {
+      "text": "broadcast",
+      "start_seconds": 10.1,
+      "end_seconds": 10.12
+    },
+    {
+      "text": "radio",
+      "start_seconds": 10.12,
+      "end_seconds": 10.68
+    },
+    {
+      "text": "signals",
+      "start_seconds": 10.68,
+      "end_seconds": 11.1
+    },
+    {
+      "text": "with",
+      "start_seconds": 11.1,
+      "end_seconds": 11.44
+    },
+    {
+      "text": "their",
+      "start_seconds": 11.44,
+      "end_seconds": 11.68
+    },
+    {
+      "text": "exact",
+      "start_seconds": 11.68,
+      "end_seconds": 12.04
+    },
+    {
+      "text": "positions",
+      "start_seconds": 12.04,
+      "end_seconds": 12.48
+    },
+    {
+      "text": "and",
+      "start_seconds": 12.48,
+      "end_seconds": 12.86
+    },
+    {
+      "text": "precise",
+      "start_seconds": 12.86,
+      "end_seconds": 13.24
+    },
+    {
+      "text": "timestamps",
+      "start_seconds": 13.24,
+      "end_seconds": 14.2
+    },
+    {
+      "text": "from",
+      "start_seconds": 14.2,
+      "end_seconds": 14.74
+    },
+    {
+      "text": "onboard",
+      "start_seconds": 14.74,
+      "end_seconds": 15.1
+    },
+    {
+      "text": "atomic",
+      "start_seconds": 15.1,
+      "end_seconds": 15.62
+    },
+    {
+      "text": "clocks?",
+      "start_seconds": 15.62,
+      "end_seconds": 16.2
+    },
+    {
+      "text": "Your",
+      "start_seconds": 16.88,
+      "end_seconds": 17.1
+    },
+    {
+      "text": "phone",
+      "start_seconds": 17.1,
+      "end_seconds": 17.48
+    },
+    {
+      "text": "only",
+      "start_seconds": 17.48,
+      "end_seconds": 17.92
+    },
+    {
+      "text": "receives",
+      "start_seconds": 17.92,
+      "end_seconds": 18.3
+    },
+    {
+      "text": "these",
+      "start_seconds": 18.3,
+      "end_seconds": 18.66
+    },
+    {
+      "text": "signals.",
+      "start_seconds": 18.66,
+      "end_seconds": 19.12
+    },
+    {
+      "text": "It",
+      "start_seconds": 19.7,
+      "end_seconds": 19.71
+    },
+    {
+      "text": "never",
+      "start_seconds": 19.7,
+      "end_seconds": 20.02
+    },
+    {
+      "text": "sends",
+      "start_seconds": 20.02,
+      "end_seconds": 20.34
+    },
+    {
+      "text": "anything",
+      "start_seconds": 20.34,
+      "end_seconds": 20.76
+    },
+    {
+      "text": "back",
+      "start_seconds": 20.76,
+      "end_seconds": 21.16
+    },
+    {
+      "text": "to",
+      "start_seconds": 21.16,
+      "end_seconds": 21.36
+    },
+    {
+      "text": "GPS",
+      "start_seconds": 21.36,
+      "end_seconds": 21.88
+    },
+    {
+      "text": "satellites.",
+      "start_seconds": 21.88,
+      "end_seconds": 22.64
+    },
+    {
+      "text": "Your",
+      "start_seconds": 23.04,
+      "end_seconds": 23.32
+    },
+    {
+      "text": "phone",
+      "start_seconds": 23.32,
+      "end_seconds": 23.62
+    },
+    {
+      "text": "measures",
+      "start_seconds": 23.62,
+      "end_seconds": 24.0
+    },
+    {
+      "text": "each",
+      "start_seconds": 24.0,
+      "end_seconds": 24.44
+    },
+    {
+      "text": "signal's",
+      "start_seconds": 24.44,
+      "end_seconds": 25.12
+    },
+    {
+      "text": "travel",
+      "start_seconds": 25.12,
+      "end_seconds": 25.36
+    },
+    {
+      "text": "time.",
+      "start_seconds": 25.36,
+      "end_seconds": 25.84
+    },
+    {
+      "text": "At",
+      "start_seconds": 26.5,
+      "end_seconds": 26.7
+    },
+    {
+      "text": "the",
+      "start_seconds": 26.7,
+      "end_seconds": 26.9
+    },
+    {
+      "text": "speed",
+      "start_seconds": 26.9,
+      "end_seconds": 27.08
+    },
+    {
+      "text": "of",
+      "start_seconds": 27.08,
+      "end_seconds": 27.3
+    },
+    {
+      "text": "light,",
+      "start_seconds": 27.3,
+      "end_seconds": 27.6
+    },
+    {
+      "text": "that",
+      "start_seconds": 27.92,
+      "end_seconds": 28.14
+    },
+    {
+      "text": "gives",
+      "start_seconds": 28.14,
+      "end_seconds": 28.4
+    },
+    {
+      "text": "an",
+      "start_seconds": 28.4,
+      "end_seconds": 28.62
+    },
+    {
+      "text": "apparent",
+      "start_seconds": 28.62,
+      "end_seconds": 29.0
+    },
+    {
+      "text": "distance",
+      "start_seconds": 29.0,
+      "end_seconds": 29.4
+    },
+    {
+      "text": "called",
+      "start_seconds": 29.4,
+      "end_seconds": 29.8
+    },
+    {
+      "text": "a",
+      "start_seconds": 29.8,
+      "end_seconds": 30.14
+    },
+    {
+      "text": "pseudo",
+      "start_seconds": 30.14,
+      "end_seconds": 30.36
+    },
+    {
+      "text": "-range,",
+      "start_seconds": 30.36,
+      "end_seconds": 31.0
+    },
+    {
+      "text": "not",
+      "start_seconds": 31.46,
+      "end_seconds": 31.58
+    },
+    {
+      "text": "a",
+      "start_seconds": 31.58,
+      "end_seconds": 31.86
+    },
+    {
+      "text": "perfect",
+      "start_seconds": 31.86,
+      "end_seconds": 32.28
+    },
+    {
+      "text": "geometric",
+      "start_seconds": 32.28,
+      "end_seconds": 32.78
+    },
+    {
+      "text": "distance.",
+      "start_seconds": 32.78,
+      "end_seconds": 33.52
+    },
+    {
+      "text": "It",
+      "start_seconds": 33.84,
+      "end_seconds": 33.98
+    },
+    {
+      "text": "also",
+      "start_seconds": 33.98,
+      "end_seconds": 34.18
+    },
+    {
+      "text": "includes",
+      "start_seconds": 34.18,
+      "end_seconds": 34.52
+    },
+    {
+      "text": "your",
+      "start_seconds": 34.52,
+      "end_seconds": 34.82
+    },
+    {
+      "text": "phone's",
+      "start_seconds": 34.82,
+      "end_seconds": 35.5
+    },
+    {
+      "text": "clock",
+      "start_seconds": 35.5,
+      "end_seconds": 35.7
+    },
+    {
+      "text": "error",
+      "start_seconds": 35.7,
+      "end_seconds": 36.1
+    },
+    {
+      "text": "and",
+      "start_seconds": 36.1,
+      "end_seconds": 36.7
+    },
+    {
+      "text": "small",
+      "start_seconds": 36.7,
+      "end_seconds": 37.06
+    },
+    {
+      "text": "atmospheric",
+      "start_seconds": 37.06,
+      "end_seconds": 37.68
+    },
+    {
+      "text": "delays.",
+      "start_seconds": 37.68,
+      "end_seconds": 38.42
+    },
+    {
+      "text": "GPS",
+      "start_seconds": 39.4,
+      "end_seconds": 39.66
+    },
+    {
+      "text": "solves",
+      "start_seconds": 39.66,
+      "end_seconds": 40.12
+    },
+    {
+      "text": "for",
+      "start_seconds": 40.12,
+      "end_seconds": 40.4
+    },
+    {
+      "text": "that",
+      "start_seconds": 40.4,
+      "end_seconds": 40.64
+    },
+    {
+      "text": "along",
+      "start_seconds": 40.64,
+      "end_seconds": 41.0
+    },
+    {
+      "text": "with",
+      "start_seconds": 41.0,
+      "end_seconds": 41.2
+    },
+    {
+      "text": "your",
+      "start_seconds": 41.2,
+      "end_seconds": 41.34
+    },
+    {
+      "text": "position.",
+      "start_seconds": 41.34,
+      "end_seconds": 41.88
+    },
+    {
+      "text": "This",
+      "start_seconds": 42.58,
+      "end_seconds": 42.66
+    },
+    {
+      "text": "is",
+      "start_seconds": 42.66,
+      "end_seconds": 42.98
+    },
+    {
+      "text": "trilateration.",
+      "start_seconds": 42.98,
+      "end_seconds": 43.84
+    },
+    {
+      "text": "One",
+      "start_seconds": 44.48,
+      "end_seconds": 44.7
+    },
+    {
+      "text": "satellite",
+      "start_seconds": 44.7,
+      "end_seconds": 45.0
+    },
+    {
+      "text": "places",
+      "start_seconds": 45.0,
+      "end_seconds": 45.46
+    },
+    {
+      "text": "you",
+      "start_seconds": 45.46,
+      "end_seconds": 45.76
+    },
+    {
+      "text": "somewhere",
+      "start_seconds": 45.76,
+      "end_seconds": 46.0
+    },
+    {
+      "text": "on",
+      "start_seconds": 46.0,
+      "end_seconds": 46.26
+    },
+    {
+      "text": "a",
+      "start_seconds": 46.26,
+      "end_seconds": 46.42
+    },
+    {
+      "text": "sphere,",
+      "start_seconds": 46.42,
+      "end_seconds": 46.76
+    },
+    {
+      "text": "two",
+      "start_seconds": 47.22,
+      "end_seconds": 47.34
+    },
+    {
+      "text": "narrow",
+      "start_seconds": 47.34,
+      "end_seconds": 47.64
+    },
+    {
+      "text": "it",
+      "start_seconds": 47.64,
+      "end_seconds": 47.8
+    },
+    {
+      "text": "to",
+      "start_seconds": 47.8,
+      "end_seconds": 48.0
+    },
+    {
+      "text": "a",
+      "start_seconds": 48.0,
+      "end_seconds": 48.14
+    },
+    {
+      "text": "circle,",
+      "start_seconds": 48.14,
+      "end_seconds": 48.5
+    },
+    {
+      "text": "and",
+      "start_seconds": 49.1,
+      "end_seconds": 49.28
+    },
+    {
+      "text": "three",
+      "start_seconds": 49.28,
+      "end_seconds": 49.66
+    },
+    {
+      "text": "narrow",
+      "start_seconds": 49.66,
+      "end_seconds": 50.0
+    },
+    {
+      "text": "it",
+      "start_seconds": 50.0,
+      "end_seconds": 50.22
+    },
+    {
+      "text": "to",
+      "start_seconds": 50.22,
+      "end_seconds": 50.44
+    },
+    {
+      "text": "two",
+      "start_seconds": 50.44,
+      "end_seconds": 50.76
+    },
+    {
+      "text": "possible",
+      "start_seconds": 50.76,
+      "end_seconds": 51.14
+    },
+    {
+      "text": "points.",
+      "start_seconds": 51.14,
+      "end_seconds": 51.68
+    },
+    {
+      "text": "But",
+      "start_seconds": 52.26,
+      "end_seconds": 52.44
+    },
+    {
+      "text": "your",
+      "start_seconds": 52.44,
+      "end_seconds": 52.6
+    },
+    {
+      "text": "phone's",
+      "start_seconds": 52.6,
+      "end_seconds": 53.06
+    },
+    {
+      "text": "clock",
+      "start_seconds": 53.06,
+      "end_seconds": 53.32
+    },
+    {
+      "text": "isn't",
+      "start_seconds": 53.32,
+      "end_seconds": 53.66
+    },
+    {
+      "text": "as",
+      "start_seconds": 53.66,
+      "end_seconds": 53.92
+    },
+    {
+      "text": "precise",
+      "start_seconds": 53.92,
+      "end_seconds": 54.44
+    },
+    {
+      "text": "as",
+      "start_seconds": 54.44,
+      "end_seconds": 54.94
+    },
+    {
+      "text": "the",
+      "start_seconds": 54.94,
+      "end_seconds": 55.12
+    },
+    {
+      "text": "satellite's",
+      "start_seconds": 55.12,
+      "end_seconds": 55.78
+    },
+    {
+      "text": "atomic",
+      "start_seconds": 55.78,
+      "end_seconds": 56.08
+    },
+    {
+      "text": "clocks.",
+      "start_seconds": 56.08,
+      "end_seconds": 56.64
+    },
+    {
+      "text": "A",
+      "start_seconds": 57.02,
+      "end_seconds": 57.2
+    },
+    {
+      "text": "fourth",
+      "start_seconds": 57.2,
+      "end_seconds": 57.56
+    },
+    {
+      "text": "satellite",
+      "start_seconds": 57.56,
+      "end_seconds": 58.14
+    },
+    {
+      "text": "supplies",
+      "start_seconds": 58.14,
+      "end_seconds": 58.74
+    },
+    {
+      "text": "the",
+      "start_seconds": 58.74,
+      "end_seconds": 59.02
+    },
+    {
+      "text": "extra",
+      "start_seconds": 59.02,
+      "end_seconds": 59.3
+    },
+    {
+      "text": "measurement",
+      "start_seconds": 59.3,
+      "end_seconds": 59.8
+    },
+    {
+      "text": "needed",
+      "start_seconds": 59.8,
+      "end_seconds": 60.68
+    },
+    {
+      "text": "to",
+      "start_seconds": 60.68,
+      "end_seconds": 61.3
+    },
+    {
+      "text": "find",
+      "start_seconds": 61.3,
+      "end_seconds": 61.62
+    },
+    {
+      "text": "your",
+      "start_seconds": 61.62,
+      "end_seconds": 61.88
+    },
+    {
+      "text": "three",
+      "start_seconds": 61.88,
+      "end_seconds": 62.2
+    },
+    {
+      "text": "-dimensional",
+      "start_seconds": 62.2,
+      "end_seconds": 62.66
+    },
+    {
+      "text": "position",
+      "start_seconds": 62.66,
+      "end_seconds": 63.34
+    },
+    {
+      "text": "and",
+      "start_seconds": 63.34,
+      "end_seconds": 64.16
+    },
+    {
+      "text": "correct",
+      "start_seconds": 64.16,
+      "end_seconds": 64.54
+    },
+    {
+      "text": "that",
+      "start_seconds": 64.54,
+      "end_seconds": 64.9
+    },
+    {
+      "text": "clock",
+      "start_seconds": 64.9,
+      "end_seconds": 65.2
+    },
+    {
+      "text": "error.",
+      "start_seconds": 65.2,
+      "end_seconds": 65.92
+    },
+    {
+      "text": "Tiny",
+      "start_seconds": 66.76,
+      "end_seconds": 66.9
+    },
+    {
+      "text": "timing",
+      "start_seconds": 66.9,
+      "end_seconds": 67.32
+    },
+    {
+      "text": "differences",
+      "start_seconds": 67.32,
+      "end_seconds": 68.0
+    },
+    {
+      "text": "become",
+      "start_seconds": 68.0,
+      "end_seconds": 68.5
+    },
+    {
+      "text": "your",
+      "start_seconds": 68.5,
+      "end_seconds": 68.72
+    },
+    {
+      "text": "position",
+      "start_seconds": 68.72,
+      "end_seconds": 69.06
+    },
+    {
+      "text": "on",
+      "start_seconds": 69.06,
+      "end_seconds": 69.36
+    },
+    {
+      "text": "Earth.",
+      "start_seconds": 69.36,
+      "end_seconds": 69.62
+    }
+  ],
+  "word_count": 159,
+  "audio": "C:\\Users\\ashis\\coding\\github\\ai-video-studio\\workspaces\\projects\\how-does-gps-work\\assets\\audio\\asset_44ff99d0_v1.wav",
+  "audio_sha256": "43a6bdc9c1f5ec6b8ad9314e203c5af5f5968e6a182102d1e7ce0cb15fbbdda2",
+  "model": "tiny",
+  "provider_version": "pycaps",
+  "timestamp_provenance": "engine_verified"
+}

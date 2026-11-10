@@ -21,6 +21,7 @@ from ai_video_studio.budget.service import BudgetService
 from ai_video_studio.phase4.service import AudioService
 from ai_video_studio.phase5a.service import RenderService
 from ai_video_studio.phase5b.service import SubtitleService
+from ai_video_studio.phase5b.mfa import MFAService
 from ai_video_studio.phase5c.service import QualityAssuranceService
 from ai_video_studio.integrations.remotion import (
     generate_captions, pycaps_status, remotion_status, render as remotion_render,
@@ -162,6 +163,12 @@ def build_parser() -> argparse.ArgumentParser:
     p = subtitles_sub.add_parser("status"); p.add_argument("project", type=Path); p.add_argument("--root", type=Path, default=Path("workspaces/projects"))
     p = subtitles_sub.add_parser("transcript"); p.add_argument("project", type=Path); p.add_argument("audio_id"); p.add_argument("--root", type=Path, default=Path("workspaces/projects"))
     p = subtitles_sub.add_parser("align"); p.add_argument("project", type=Path); p.add_argument("audio_id"); p.add_argument("script_version"); p.add_argument("--root", type=Path, default=Path("workspaces/projects"))
+    aligner = subtitles_sub.add_parser("aligner", help="use optional Montreal Forced Aligner integration")
+    aligner_sub = aligner.add_subparsers(dest="aligner_command", required=True)
+    p = aligner_sub.add_parser("status", help="detect MFA without installing or downloading anything"); p.add_argument("--root", type=Path, default=Path("workspaces/projects"))
+    p = aligner_sub.add_parser("prepare", help="prepare a project-local WAV/transcript corpus"); p.add_argument("project", type=Path); p.add_argument("audio_id"); p.add_argument("script_version"); p.add_argument("--root", type=Path, default=Path("workspaces/projects"))
+    p = aligner_sub.add_parser("run", help="run MFA with existing local models"); p.add_argument("project", type=Path); p.add_argument("audio_id"); p.add_argument("script_version"); p.add_argument("--dictionary", type=Path, required=True); p.add_argument("--acoustic-model", type=Path, required=True); p.add_argument("--workers", type=int); p.add_argument("--root", type=Path, default=Path("workspaces/projects"))
+    p = aligner_sub.add_parser("convert", help="convert an MFA TextGrid into an importable alignment input"); p.add_argument("project", type=Path); p.add_argument("audio_id"); p.add_argument("textgrid", type=Path); p.add_argument("--script-version", default="approved"); p.add_argument("--destination", type=Path); p.add_argument("--root", type=Path, default=Path("workspaces/projects"))
     p = subtitles_sub.add_parser("import-alignment"); p.add_argument("project", type=Path); p.add_argument("audio_id"); p.add_argument("file", type=Path); p.add_argument("--root", type=Path, default=Path("workspaces/projects"))
     p = subtitles_sub.add_parser("validate"); p.add_argument("project", type=Path); p.add_argument("--root", type=Path, default=Path("workspaces/projects"))
     p = subtitles_sub.add_parser("generate"); p.add_argument("project", type=Path); p.add_argument("--alignment-id"); p.add_argument("--root", type=Path, default=Path("workspaces/projects"))
@@ -288,7 +295,8 @@ def main(argv: list[str] | None = None) -> int:
                 print(f"Recorded manual Flow submission: {record.record_id}")
             elif args.flow_command == "review":
                 event = flow_service.review(args.project, args.shot_id, args.status, args.notes, args.root)
-                print(f"Recorded Flow review: {event['review_id']}")
+                event_id = event.get("review_id") or event.get("transition_id") or event.get("event_id")
+                print(f"Recorded Flow review: {event_id or 'identifier unavailable'}")
             else:
                 event = flow_service.transition(args.project, args.shot_id, args.status, args.notes,
                                                 args.action_source, args.downloaded_filename, args.root)
@@ -369,9 +377,15 @@ def main(argv: list[str] | None = None) -> int:
             return 0
         if args.command == "subtitles":
             subtitle_service = SubtitleService()
+            mfa_service = MFAService()
             if args.subtitles_command == "status": print(json.dumps(subtitle_service.status(args.project, args.root), indent=2))
             elif args.subtitles_command == "transcript": print(json.dumps(subtitle_service.transcript_status(args.project, args.audio_id, args.root), indent=2))
             elif args.subtitles_command == "align": print(json.dumps(subtitle_service.align_status(args.project, args.audio_id, args.script_version, args.root), indent=2))
+            elif args.subtitles_command == "aligner":
+                if args.aligner_command == "status": print(json.dumps(mfa_service.detect().__dict__, indent=2))
+                elif args.aligner_command == "prepare": print(json.dumps(mfa_service.prepare(args.project, args.audio_id, args.script_version, args.root), indent=2))
+                elif args.aligner_command == "run": print(json.dumps(mfa_service.run(args.project, args.audio_id, args.script_version, dictionary=args.dictionary, acoustic_model=args.acoustic_model, workers=args.workers, root=args.root), indent=2))
+                else: print(json.dumps(mfa_service.convert_to_file(args.project, args.audio_id, args.textgrid, args.script_version, args.destination, args.root), indent=2))
             elif args.subtitles_command == "import-alignment": print(json.dumps(subtitle_service.import_alignment(args.project, args.audio_id, args.file, args.root).to_dict(), indent=2))
             elif args.subtitles_command == "validate": print(json.dumps(subtitle_service.validate(args.project, args.root), indent=2))
             elif args.subtitles_command == "generate": print(json.dumps(subtitle_service.generate(args.project, args.root, args.alignment_id).to_dict(), indent=2))

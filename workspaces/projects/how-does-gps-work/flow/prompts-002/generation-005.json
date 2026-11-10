@@ -1,0 +1,33 @@
+{
+  "mode": "fast",
+  "resolution": "1080p",
+  "aspect_ratio": "9:16",
+  "duration_seconds": 10,
+  "visual_style": {
+    "look": "Polished educational scientific infographic with restrained, accurate abstraction.",
+    "colors": "Dark blue background, cyan apparent-range arc, amber receiver-clock offset, pale violet atmosphere, subtle white accents.",
+    "lighting": "Soft graphic glow on the arc and clock dial; no dramatic effects.",
+    "materials": "Transparent Earth-centered diagram, translucent atmospheric haze, clean phone and satellite markers."
+  },
+  "subject": {
+    "description": "A satellite-to-phone apparent range around a blue Earth, with a receiver-clock offset dial, a thin atmospheric layer, and an uncertainty halo feeding a compact GPS solver.",
+    "action": "Shift the cyan range arc slightly as the amber clock offset, pale-violet atmospheric haze, and uncertainty halo appear; then move the phone position and clock offset into the solver.",
+    "continuity": "Communicate pseudorange as an apparent measurement, not a perfect geometric distance. A minimal single technical label 'pseudorange' is allowed only if generated legibly; no paragraphs or dashboard UI."
+  },
+  "environment": {
+    "background": "Centered vertical infographic with one satellite above, phone below, blue Earth curvature behind, and safe margins."
+  },
+  "camera": {
+    "composition": "Satellite at top, receiver lower center, range arc between them, overlays kept visually separate.",
+    "lens": "Centered infographic perspective with mild depth and clear diagram hierarchy.",
+    "movement": "Slow parallax from range arc to error overlays, then controlled zoom into the solver."
+  },
+  "timeline": [
+    {"time": "0.0-2.5", "beat": "Establish the satellite, blue Earth curvature, receiver, and cyan apparent-range arc."},
+    {"time": "2.5-5.0", "beat": "Show the amber receiver-clock offset and pale-violet atmospheric layer shifting the apparent measurement."},
+    {"time": "5.0-7.5", "beat": "Add a subtle uncertainty halo; keep the arc visibly non-perfect."},
+    {"time": "7.5-10.0", "beat": "Move the position and clock-offset symbols into a compact solver and hold."}
+  ],
+  "audio": {"voice": null, "dialogue": false, "music": false, "sound_effects": false},
+  "avoid": ["paragraphs", "captions", "subtitles", "logos", "watermarks", "branded UI", "fake equations", "perfect geometric-distance claim", "laser beams", "lightning", "political borders", "city labels", "chaotic dashboard", "extra pins"]
+}

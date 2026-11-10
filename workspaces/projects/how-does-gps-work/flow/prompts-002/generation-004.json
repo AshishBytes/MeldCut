@@ -1,0 +1,33 @@
+{
+  "mode": "fast",
+  "resolution": "1080p",
+  "aspect_ratio": "9:16",
+  "duration_seconds": 8,
+  "visual_style": {
+    "look": "Minimal high-contrast scientific motion graphic.",
+    "colors": "Dark navy background, luminous cyan pulse, crisp white timing marks, restrained blue accents.",
+    "lighting": "Graphic luminous pulse against a dark field with clean white ticks.",
+    "materials": "Abstract radio-data pulse and transparent timing bracket; no photorealistic hardware required."
+  },
+  "subject": {
+    "description": "One cyan radio-data pulse traveling from an abstract satellite marker to the same phone receiver.",
+    "action": "Track the pulse diagonally, then resolve a transparent timing bracket with departure and arrival ticks beside its path.",
+    "continuity": "The pulse is an abstract radio signal, never a laser or visible light ray; the phone remains the receiving endpoint."
+  },
+  "environment": {
+    "background": "Clean dark navy motion-graphic space with generous negative space and no text-heavy interface."
+  },
+  "camera": {
+    "composition": "Pulse path runs diagonally from upper left satellite marker to lower right receiver.",
+    "lens": "Flat graphic presentation with crisp edges.",
+    "movement": "Smooth tracking move following the pulse, then settle on the timing bracket."
+  },
+  "timeline": [
+    {"time": "0.0-2.0", "beat": "Reveal the satellite marker, receiver, and empty diagonal path."},
+    {"time": "2.0-4.0", "beat": "Send one cyan pulse along the path."},
+    {"time": "4.0-6.0", "beat": "Pulse reaches the receiver as the camera settles."},
+    {"time": "6.0-8.0", "beat": "White departure and arrival ticks resolve into a timing bracket."}
+  ],
+  "audio": {"voice": null, "dialogue": false, "music": false, "sound_effects": false},
+  "avoid": ["text", "captions", "subtitles", "logos", "watermarks", "UI panels", "laser beams", "lightning", "multiple pulses", "return signal", "cluttered equations", "rapid motion"]
+}

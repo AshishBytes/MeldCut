@@ -63,6 +63,9 @@ class RemotionSyntheticRenderTests(unittest.TestCase):
             output = project / "outputs" / "remotion.mp4"
             result = render(project, output, root=root)
             self.assertEqual(result["scene_count"], 2); self.assertEqual(result["word_count"], 2)
+            props = json.loads((project / "remotion" / "inputs" / "render-props.json").read_text(encoding="utf-8"))
+            self.assertEqual(props["words"][0]["startSeconds"], 0.0)
+            self.assertEqual(props["words"][1]["endSeconds"], 1.9)
             validation = validate_output(output)
             self.assertTrue(validation["valid"], validation)
             self.assertAlmostEqual(validation["duration_seconds"], 2.0, delta=0.15)

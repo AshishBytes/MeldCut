@@ -1,0 +1,33 @@
+{
+  "mode": "fast",
+  "resolution": "1080p",
+  "aspect_ratio": "9:16",
+  "duration_seconds": 8,
+  "visual_style": {
+    "look": "Clean dark scientific visualization with realistic satellite silhouettes and simple graphic signal paths.",
+    "colors": "Space blue, cyan incoming signals, neutral phone glow, a small restrained red blocked-path indicator.",
+    "lighting": "Cool blue highlights on satellites and Earth limb with a neutral screen glow.",
+    "materials": "Same slim dark smartphone, compact silver satellites, translucent cyan signal arcs."
+  },
+  "subject": {
+    "description": "The same smartphone receiver at the bottom of frame with three compact GPS satellites arranged above it.",
+    "action": "Cyan arcs arrive from all three satellites and terminate at the receiver; a faint red outgoing path starts at the phone, stops immediately, and dissolves.",
+    "continuity": "The phone only receives. Use the same satellite design and make the direction of every cyan signal satellite-to-phone."
+  },
+  "environment": {
+    "background": "Stylized dark blue Earth limb with clear negative space around the signal paths and no interface panels."
+  },
+  "camera": {
+    "composition": "Phone centered low, three satellites in a balanced triangle above.",
+    "lens": "Medium graphic perspective with legible signal direction.",
+    "movement": "Slow tilt down from satellites to the receiver icon, then hold."
+  },
+  "timeline": [
+    {"time": "0.0-2.0", "beat": "Show the three satellites and the receiver below."},
+    {"time": "2.0-4.0", "beat": "Incoming cyan arcs begin traveling toward the phone."},
+    {"time": "4.0-6.0", "beat": "All three arcs terminate at the receiver."},
+    {"time": "6.0-8.0", "beat": "A red return path stops at the phone and dissolves; hold on receive-only behavior."}
+  ],
+  "audio": {"voice": null, "dialogue": false, "music": false, "sound_effects": false},
+  "avoid": ["text", "captions", "subtitles", "logos", "watermarks", "UI overlays", "phone transmitting", "complete return arrow", "laser beams", "lightning", "extra satellites", "branded phone", "cluttered interface"]
+}

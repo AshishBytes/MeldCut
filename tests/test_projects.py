@@ -2,6 +2,7 @@ import json
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 from ai_video_studio.cli.main import main
 from ai_video_studio.core.config import ConfigError, load_json_config
@@ -26,6 +27,18 @@ class ProjectServiceTests(unittest.TestCase):
 
     def write_manifest(self, project_path: Path, manifest: object) -> None:
         (project_path / "project.json").write_text(json.dumps(manifest), encoding="utf-8")
+
+    def test_flow_review_cli_handles_transition_event_without_review_id(self) -> None:
+        class StubFlowService:
+            def review(self, *args, **kwargs):
+                return {"transition_id": "transition-only-id"}
+
+        with patch("ai_video_studio.cli.main.FlowPromptService", return_value=StubFlowService()), \
+             patch("builtins.print") as output:
+            result = main(["flow", "review", "demo", "shot-001", "--status", "reviewing",
+                           "--notes", "Review started.", "--root", str(self.root)])
+        self.assertEqual(result, 0)
+        output.assert_called_once_with("Recorded Flow review: transition-only-id")
 
     def test_initialize_and_validate_project(self) -> None:
         project_path = self.create_project()

@@ -1,0 +1,67 @@
+{
+  "report_id": "7d8f55c5-ef8b-45ab-a2d4-a5ec2db64b12",
+  "project_id": "76da6efa-91f0-4ebc-9ce6-22a59ec2c221",
+  "script_id": "49682e6b-afbd-40d2-beca-a11a7eb41745",
+  "version": "001",
+  "script_sha256": "d6f75400c7063312c2420205ccb0fafabf6906342f7d0425d582265b6db1544f",
+  "checked_at": "2026-11-10T08:40:38.1048071Z",
+  "claims": [
+    {
+      "claim_id": "gps-001",
+      "statement": "A phone can pinpoint its location almost anywhere on Earth using GPS positioning.",
+      "status": "verified",
+      "evidence_source_ids": ["gps.gov-overview", "nist-knowing-where-we-are"],
+      "notes": "GPS.gov describes GPS as a worldwide positioning service, and NIST states that integrating time and location information from at least four satellites allows a GPS receiver to determine its location anywhere on Earth. Source: https://www.gps.gov/gps ; https://www.nist.gov/atomic-clocks/a-technology-powerhouse/knowing-where-we-are"
+    },
+    {
+      "claim_id": "gps-002",
+      "statement": "GPS satellites orbit Earth and broadcast radio signals containing their positions and precise time information derived from onboard atomic clocks.",
+      "status": "verified",
+      "evidence_source_ids": ["gps.gov-overview", "gps.gov-timing", "gps.gov-poster"],
+      "notes": "GPS.gov describes the space segment as satellites transmitting one-way signals with satellite position and time; its timing page identifies multiple atomic clocks on each satellite, and its poster describes the transmitted position and precise time as coming from onboard atomic clocks. Sources: https://www.gps.gov/gps ; https://www.gps.gov/gps-and-telling-time ; https://www.gps.gov/multimedia/poster/poster-web.pdf"
+    },
+    {
+      "claim_id": "gps-003",
+      "statement": "For GPS positioning, the phone receives the satellite signals and does not send anything back to GPS satellites.",
+      "status": "verified",
+      "evidence_source_ids": ["gps.gov-overview"],
+      "notes": "GPS.gov explicitly describes the space-segment signals as one-way and the user segment as receiving those signals to calculate position. Source: https://www.gps.gov/gps"
+    },
+    {
+      "claim_id": "gps-004",
+      "statement": "The receiver uses signal travel time and the speed of light to calculate its distance from each satellite.",
+      "status": "partially_verified",
+      "evidence_source_ids": ["gps.gov-trilateration", "gps.gov-poster", "esa-satellite-navigation"],
+      "notes": "The basic explanation is supported: GPS.gov gives distance = rate × time and identifies the radio-signal rate as the speed of light; ESA describes the resulting quantity as a pseudorange. The narration is a deliberate simplification because operational receivers also account for receiver-clock bias and propagation effects, so 'distance' is more precisely an inferred range/pseudorange. Sources: https://www.gps.gov/trilateration ; https://www.gps.gov/multimedia/poster/poster-web.pdf ; https://www.esa.int/Applications/Satellite_navigation/How_existing_satellite_navigation_systems_work"
+    },
+    {
+      "claim_id": "gps-005",
+      "statement": "GPS positioning uses trilateration: one satellite places the receiver on a sphere, two narrow the possibilities to a circle, and three narrow them to two possible points.",
+      "status": "verified",
+      "evidence_source_ids": ["gps.gov-trilateration", "esa-satellite-navigation"],
+      "notes": "GPS.gov describes true three-dimensional signals as spheres; ESA explains that two spheres intersect in a circle and a third sphere reduces the result to two points. Sources: https://www.gps.gov/trilateration ; https://www.esa.int/Applications/Satellite_navigation/About_satellite_navigation2"
+    },
+    {
+      "claim_id": "gps-006",
+      "statement": "The phone's clock is not as precise as the satellites' atomic clocks.",
+      "status": "verified",
+      "evidence_source_ids": ["esa-satellite-navigation", "nist-keeping-us-on-time"],
+      "notes": "ESA states that a receiver would need an extremely accurate atomic clock and that a fourth satellite is used instead; NIST describes ordinary device clocks as less precise and satellite clocks as atomic clocks steered by better ground clocks. Sources: https://www.esa.int/Applications/Satellite_navigation/About_satellite_navigation2 ; https://www.nist.gov/atomic-clocks/a-technology-powerhouse/keeping-us-time"
+    },
+    {
+      "claim_id": "gps-007",
+      "statement": "A fourth satellite provides the extra measurement needed to determine the receiver's three-dimensional position and correct its clock error.",
+      "status": "verified",
+      "evidence_source_ids": ["esa-satellite-navigation", "esa-how-satellite-navigation-works", "nist-gps"],
+      "notes": "ESA explicitly says a fourth satellite is needed to synchronize the receiver clock and describes the four-dimensional position-plus-time solution; NIST likewise describes determining location by integrating time and location from at least four satellites. Source: https://www.esa.int/Applications/Satellite_navigation/About_satellite_navigation2 ; https://www.esa.int/articles/about-us/directorates/resilience-navigation-and-connectivity/navigation/galileo/first-galileo-launch/how-satellite-navigation-works ; https://www.nist.gov/atomic-clocks/a-technology-powerhouse/knowing-where-we-are"
+    },
+    {
+      "claim_id": "gps-008",
+      "statement": "Tiny timing differences are transformed into the receiver's position on Earth.",
+      "status": "verified",
+      "evidence_source_ids": ["gps.gov-trilateration", "gps.gov-poster", "nist-gps"],
+      "notes": "This is a concise summary of the documented process: satellite time and signal-arrival timing produce range information, which is solved with satellite positions and receiver-clock bias to obtain position. Sources: https://www.gps.gov/trilateration ; https://www.gps.gov/multimedia/poster/poster-web.pdf ; https://www.nist.gov/atomic-clocks/a-technology-powerhouse/knowing-where-we-are"
+    }
+  ],
+  "overall_status": "fact_check_complete"
+}

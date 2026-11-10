@@ -1,0 +1,105 @@
+{
+  "schema_version": 1,
+  "artifacts": [
+    {
+      "audio_id": "afbb1f73-8353-4cb7-aa1a-57bde602c02f",
+      "project_id": "76da6efa-91f0-4ebc-9ce6-22a59ec2c221",
+      "provider": {
+        "provider": "voicestudio_local_api",
+        "provider_status": "generated",
+        "request_id": null,
+        "response_metadata": {
+          "model": "omnivoice",
+          "voice": "voice",
+          "speed": 1.0,
+          "guidance_scale": 2.0,
+          "language": "en",
+          "response_format": "wav",
+          "chunk_count": 1,
+          "retry_count": 0,
+          "input_characters": 992,
+          "synthesis_sha256": "b0dc339f815a7a513b7b81830132473b1109207668ab99bd47e5f56637059512",
+          "job_id": "2ee6bd67-6d8f-426b-8e46-5877849a0637"
+        },
+        "notes": "VoiceStudio local speech API; narration bytes are bound to the approved script checksum."
+      },
+      "original_filename": "asset_44ff99d0_v1.wav",
+      "stored_filename": "asset_44ff99d0_v1.wav",
+      "relative_path": "assets/audio/asset_44ff99d0_v1.wav",
+      "sha256": "43a6bdc9c1f5ec6b8ad9314e203c5af5f5968e6a182102d1e7ce0cb15fbbdda2",
+      "file_size": 3342950,
+      "source_provenance": {
+        "approved_script_version": "002",
+        "approved_script_sha256": "9531477bba237cd7dc47ae9d1d460720825223d4a720a0ee60b8425045e4b1cf",
+        "provider_job_id": "2ee6bd67-6d8f-426b-8e46-5877849a0637"
+      },
+      "script_version": "002",
+      "script_sha256": "9531477bba237cd7dc47ae9d1d460720825223d4a720a0ee60b8425045e4b1cf",
+      "created_at": "2026-11-10T09:05:55.680209+00:00",
+      "technical_metadata": {
+        "inspection_status": "valid",
+        "file_size": 3342950,
+        "container": "wav",
+        "codec": "pcm_s16le",
+        "duration_seconds": 69.643875,
+        "sample_rate_hz": 24000,
+        "channels": 1,
+        "bitrate": 384005,
+        "stream_metadata": [
+          {
+            "index": 0,
+            "codec_name": "pcm_s16le",
+            "codec_long_name": "PCM signed 16-bit little-endian",
+            "codec_type": "audio",
+            "codec_tag_string": "[1][0][0][0]",
+            "codec_tag": "0x0001",
+            "sample_fmt": "s16",
+            "sample_rate": "24000",
+            "channels": 1,
+            "bits_per_sample": 16,
+            "initial_padding": 0,
+            "r_frame_rate": "0/0",
+            "avg_frame_rate": "0/0",
+            "time_base": "1/24000",
+            "duration_ts": 1671453,
+            "duration": "69.643875",
+            "bit_rate": "384000",
+            "disposition": {
+              "default": 0,
+              "dub": 0,
+              "original": 0,
+              "comment": 0,
+              "lyrics": 0,
+              "karaoke": 0,
+              "forced": 0,
+              "hearing_impaired": 0,
+              "visual_impaired": 0,
+              "clean_effects": 0,
+              "attached_pic": 0,
+              "timed_thumbnails": 0,
+              "non_diegetic": 0,
+              "captions": 0,
+              "descriptions": 0,
+              "metadata": 0,
+              "dependent": 0,
+              "still_image": 0,
+              "multilayer": 0
+            }
+          }
+        ],
+        "warnings": []
+      },
+      "analysis": {
+        "status": "pending",
+        "engine": null,
+        "speech_segments": [],
+        "sentence_alignments": [],
+        "word_alignments": [],
+        "uncertain_regions": [],
+        "notes": [
+          "No verified local speech-analysis or alignment engine is installed or documented."
+        ]
+      }
+    }
+  ]
+}
