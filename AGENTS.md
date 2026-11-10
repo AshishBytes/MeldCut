@@ -29,6 +29,7 @@ does not call Codex or an LLM, and it does not automate Google Flow or a browser
 - `phase5a/`: FFmpeg/FFprobe discovery, clip preparation, narration render, output validation.
 - `phase5b/`: manual checksum-bound alignment and ASS generation/approval/export.
 - `phase5c/`: technical final QA, frame extraction, and reports that retain manual review items.
+- `integrations/`: optional PyCaps caption export and Remotion orchestration adapters; the Python CLI remains the main orchestrator.
 - `cli/`: `argparse` entry point; `schemas/` and `config/` define data contracts and settings.
 
 Projects live under `workspaces/projects/<slug>/`. The root `project.json` is the project manifest;
@@ -52,6 +53,8 @@ Read `docs/WORKFLOW.md` for inputs, success criteria, and recovery at each stage
 7. Render with `studio render execute <project>`; optionally add approved subtitles with
    `--subtitles`. Validate with `studio render validate` and `studio qa validate`.
 8. Inspect next actions with `studio status <project>`.
+
+Optional local integrations: activate `.pycaps-venv` only for PyCaps work (`.\.pycaps-venv\Scripts\Activate.ps1`); keep the existing `.venv` for Studio. PyCaps is pinned in `requirements-pycaps.txt` and handles transcription/word timestamps. Remotion lives in `remotion/`, uses exact aligned npm versions from `package.json`, and handles composition rendering. Use `studio captions status|generate` and `studio remotion status|preview|render|validate`. FFmpeg/FFprobe remain the inspection and fallback path. Google Flow remains manual.
 
 Run `studio --help` or read `docs/COMMAND_REFERENCE.md` for exact syntax. VoiceStudio TTS is
 available through its documented local API. Google Flow prompt submission, generation, and download

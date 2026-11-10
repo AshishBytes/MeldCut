@@ -162,3 +162,22 @@ currently mixed.
 python -m unittest discover -s tests -v
 python -m compileall -q src tests
 ```
+# Optional PyCaps and Remotion commands
+
+Use the Studio `.venv` for the CLI. Activate the dedicated PyCaps environment only when using PyCaps directly:
+
+```powershell
+.\.pycaps-venv\Scripts\Activate.ps1
+pycaps --help
+```
+
+```powershell
+studio captions status
+studio captions generate .\path\to\narration.wav .\workspaces\projects\<slug>\captions\words.json --model tiny --language en
+studio remotion status
+studio remotion preview
+studio remotion render <project> --captions captions/words.json --destination outputs/remotion.mp4
+studio remotion validate .\workspaces\projects\<slug>\outputs\remotion.mp4
+```
+
+`captions generate` writes PyCaps-derived word-level timestamps. Remotion consumes composition inputs and owns the final caption presentation. Existing `studio render execute` remains the FFmpeg fallback and is backward compatible.

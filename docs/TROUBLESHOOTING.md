@@ -172,3 +172,8 @@ Run `studio status <project>` to identify the first incomplete stage. Existing v
 audio, renders, and reports stay in place. Re-run the relevant deterministic validation. Resume
 manual provider tasks at the last manually confirmed state; do not mark an interrupted job complete
 without checking its output file.
+# PyCaps and Remotion
+
+On Windows PowerShell, use `py -3.12 -m venv .pycaps-venv`, then `\.pycaps-venv\Scripts\Activate.ps1` and `pip install -r requirements-pycaps.txt`. If PowerShell blocks activation, invoke `\.pycaps-venv\Scripts\python.exe` and `\.pycaps-venv\Scripts\pycaps.exe` directly. Run `playwright install chromium` if PyCaps CSS rendering reports a missing browser. PyCaps may download a Whisper model on first transcription.
+
+For Remotion, run `npm install --save-exact` from the repository root. `studio remotion status` checks the local CLI, `studio remotion preview` starts the Studio at `http://localhost:3000`, and `studio remotion validate <file>` uses FFprobe. If rendering fails, check Node/npm, `node_modules`, and FFmpeg/FFprobe PATH entries. Existing FFmpeg rendering remains available through `studio render execute`.

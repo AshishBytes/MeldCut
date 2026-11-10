@@ -79,3 +79,6 @@ video API is a different product and is not enabled by these settings; see
 
 After changing configuration, run the relevant CLI validation or tests. Never include a secret in a
 committed `.env.example`; it contains only non-secret executable-path keys.
+# Optional local integrations
+
+PyCaps is not added to the main Studio dependencies because it supports Python 3.10–3.12 while the existing Studio environment may use another supported Python. Install it in the repository-local `.pycaps-venv` from `requirements-pycaps.txt`. Remotion versions are pinned and aligned in the root `package.json`; do not add `^` ranges or mix `remotion`/`@remotion/*` versions. Node/npm, FFmpeg and FFprobe must be available on PATH.

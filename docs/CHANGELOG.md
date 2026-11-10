@@ -29,3 +29,8 @@
 - **Verification:** `python -m unittest discover -s tests -v` — 81 tests passed;
   `python -m compileall -q src tests` — passed; `studio audio generate --help` — passed;
   `git diff --check` — passed (line-ending notices only).
+# 2026-11-10
+
+- Added a dedicated Python 3.12 PyCaps environment and pinned official repository commit reference.
+- Added brownfield Remotion source under `remotion/` with an exact-version local npm setup and vertical baseline composition.
+- Added `studio captions` and `studio remotion` integration commands while preserving the existing FFmpeg renderer.

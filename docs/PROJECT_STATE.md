@@ -8,11 +8,13 @@ provider documentation.
 asset management, VoiceStudio/manual audio, FFmpeg rendering, subtitles, and technical QA are
 implemented. Flow generation/download remain manual because no public Google Flow API contract is
 available to this CLI.  
-**Current active task:** No code task is active. One-command Flow clip generation remains a provider
-limitation; see pending work.  
-**Next recommended task:** If one-command clip generation is required, provide an official Flow API
-contract or authorize a separate supported provider such as Google's Gemini video API. Do not treat
-Gemini API calls as Google Flow integration.
+**Current active task:** PyCaps and Remotion are installed locally and integrated as optional
+caption/composition adapters. One-command Flow clip generation remains a provider limitation; see
+pending work.
+**Next recommended task:** Wire approved project scene/audio inputs into the Remotion composition and
+perform human audiovisual review. Keep FFmpeg rendering as fallback. If one-command Flow clip
+generation is required, provide an official Flow API contract or authorize a separate supported
+provider; do not treat Gemini API calls as Google Flow integration.
 
 ## Current project status
 
@@ -57,6 +59,12 @@ the command; it is not an independent source of truth.
   decision records, changelog, and audit follow-up for VoiceStudio and Google Flow support.
 - Added mocked TTS coverage for request shape, retries, long-script chunk combination, failures,
   checksum-bound reuse, force regeneration, and uninspectable output preservation.
+- Installed official PyCaps `0.3.0` from commit `e2d36edfa08e3307d65b15bb20f17399dc2c9b40` in
+  repository-local `.pycaps-venv` (Python 3.12), including Playwright Chromium. Added
+  `studio captions status|generate`, exporting PyCaps word-level timing JSON without a duplicate
+  caption video.
+- Installed aligned Remotion `4.0.542` packages and added a 1080x1920/24 FPS `StudioVertical`
+  composition under `remotion/`, plus `studio remotion status|preview|render|validate`.
 
 ## Pending work by priority
 
@@ -134,6 +142,13 @@ authoritative artifacts; and preserve originals while removing successful tempor
 - **VoiceStudio live check:** A read-only loopback health request timed out because no local VoiceStudio
   service was listening. No TTS job or paid API call was made.
 - **Flow integration:** No Flow request/download was made; direct automation remains unavailable.
+- **PyCaps:** import and CLI passed; a local narration smoke test using the `tiny` faster-whisper
+  backend produced 119 word timestamps in a temporary JSON file.
+- **Remotion:** `remotion versions` reported all packages on `4.0.542`; Studio served at
+  `http://localhost:3017`; an actual render produced a 2.0-second, 48-frame, 1080x1920, 24 FPS,
+  H.264 MP4. `studio remotion validate` and FFprobe passed.
+- **Existing regression suite:** `python -m unittest discover -s tests -v` ran 81 tests; all passed.
+  Compilation and `git diff --check` passed.
 - **Whitespace:** `git diff --check` passed; Git emitted configured LF-to-CRLF notices only.
 
 ## Last session handoff
@@ -150,6 +165,9 @@ authoritative artifacts; and preserve originals while removing successful tempor
   running. No live TTS API request, Google Flow request, or new audiovisual render was performed.
 - **Incomplete:** One-command Google Flow clip generation; manual Flow UI generation/download remain
   required. No credentials are configured in the repository.
+- **Incomplete:** The baseline Remotion composition is verified, but project-specific scene
+  arrangement and audio/caption input binding still need a production project and human review. No
+  workspace project or deleted media was recreated.
 - **Next steps:** Start VoiceStudio and run `studio audio provider test <project>`, then perform a
   sample TTS job. For automated clips, supply an official Flow API contract or select a distinct
   supported provider and implement/test it separately.

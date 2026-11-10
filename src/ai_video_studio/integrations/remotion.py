@@ -1,0 +1,139 @@
+"""Adapters for the separately installed PyCaps and Remotion toolchains."""
+
+from __future__ import annotations
+
+import json
+import os
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+from typing import Any
+
+from ai_video_studio.projects.service import ProjectError
+
+
+def _repo_root() -> Path:
+    return Path(__file__).resolve().parents[3]
+
+
+def _project_path(project: Path, root: Path) -> Path:
+    root = Path(root).resolve()
+    path = Path(project)
+    path = path if path.is_absolute() else root / path
+    path = path.resolve()
+    try:
+        path.relative_to(root)
+    except ValueError as exc:
+        raise ProjectError(f"Project must be inside the workspace root: {root}") from exc
+    if not (path / "project.json").is_file():
+        raise ProjectError(f"Missing project manifest: {path / 'project.json'}")
+    return path
+
+
+def _pycaps_python() -> Path | None:
+    candidate = _repo_root() / ".pycaps-venv" / "Scripts" / "python.exe"
+    return candidate if candidate.is_file() else None
+
+
+def pycaps_status() -> dict[str, Any]:
+    python = _pycaps_python()
+    result: dict[str, Any] = {"environment": str(python.parent.parent) if python else None, "available": False}
+    if not python:
+        result["error"] = "Dedicated .pycaps-venv is missing"
+        return result
+    probe = subprocess.run([str(python), "-c", "import pycaps; print(getattr(pycaps, '__version__', 'unknown'))"], capture_output=True, text=True)
+    cli = python.parent / "pycaps.exe"
+    result.update({"available": probe.returncode == 0 and cli.is_file(), "python": probe.stdout.strip(), "cli": str(cli), "cli_exists": cli.is_file()})
+    if probe.returncode:
+        result["error"] = probe.stderr.strip()
+    return result
+
+
+def remotion_status() -> dict[str, Any]:
+    package = _repo_root() / "package.json"
+    node = shutil.which("node")
+    npm = shutil.which("npm") or shutil.which("npm.cmd")
+    node_modules = _repo_root() / "node_modules" / "remotion"
+    result: dict[str, Any] = {"package_json": str(package), "node": node, "npm": npm, "installed": node_modules.is_dir()}
+    if npm and package.is_file():
+        probe = subprocess.run([npm, "exec", "--", "remotion", "versions"], cwd=_repo_root(), capture_output=True, text=True)
+        result["version"] = probe.stdout.strip() or probe.stderr.strip()
+        result["available"] = probe.returncode == 0
+    else:
+        result["available"] = False
+    return result
+
+
+def generate_captions(audio: Path, destination: Path, model: str = "tiny", language: str | None = None) -> dict[str, Any]:
+    python = _pycaps_python()
+    if not python:
+        raise ProjectError("PyCaps is not installed; create .pycaps-venv first")
+    audio = Path(audio).resolve()
+    destination = Path(destination).resolve()
+    if not audio.is_file():
+        raise ProjectError(f"Audio file does not exist: {audio}")
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    script = (
+        "import json, sys; "
+        "from pycaps.transcriber import FasterWhisperAudioTranscriber; "
+        "doc=FasterWhisperAudioTranscriber(model_size=sys.argv[2], language=(sys.argv[3] or None), device='cpu', compute_type='int8').transcribe(sys.argv[1]); "
+        "words=[{'text':w.text.strip(),'start_seconds':w.time.start,'end_seconds':w.time.end} for s in doc.segments for w in s.get_words() if w.text.strip()]; "
+        "json.dump({'provider':'pycaps','words':words,'word_count':len(words)}, open(sys.argv[4],'w',encoding='utf-8'), indent=2); print(json.dumps({'word_count':len(words)}))"
+    )
+    run = subprocess.run([str(python), "-c", script, str(audio), model, language or "", str(destination)], capture_output=True, text=True)
+    if run.returncode:
+        raise ProjectError(f"PyCaps transcription failed: {run.stderr.strip()}")
+    data = json.loads(destination.read_text(encoding="utf-8"))
+    data.update({"audio": str(audio), "model": model})
+    destination.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
+    return data
+
+
+def render(project: Path, destination: Path, title: str = "AI Video Studio", root: Path = Path("workspaces/projects"), caption_file: Path | None = None) -> dict[str, Any]:
+    project_path = _project_path(project, root)
+    npm = shutil.which("npm") or shutil.which("npm.cmd")
+    if not npm:
+        raise ProjectError("npm is not available on PATH")
+    destination = Path(destination)
+    if not destination.is_absolute():
+        destination = project_path / destination
+    destination = destination.resolve()
+    if destination.exists():
+        raise ProjectError(f"Refusing to overwrite Remotion output: {destination}")
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    if caption_file is None:
+        candidates = sorted((project_path / "captions").glob("*.json"))
+        caption_file = candidates[-1] if candidates else None
+    words: list[dict[str, Any]] = []
+    if caption_file is not None:
+        caption_path = Path(caption_file)
+        if not caption_path.is_absolute():
+            caption_path = project_path / caption_path
+        if not caption_path.is_file():
+            raise ProjectError(f"Caption data file does not exist: {caption_path}")
+        raw = json.loads(caption_path.read_text(encoding="utf-8"))
+        words = raw.get("words", [])
+    props_file = project_path / "remotion" / "inputs" / "render-props.json"
+    props_file.parent.mkdir(parents=True, exist_ok=True)
+    props_file.write_text(json.dumps({"title": title, "words": words}, indent=2) + "\n", encoding="utf-8")
+    run = subprocess.run([npm, "exec", "--", "remotion", "render", "remotion/index.ts", "StudioVertical", str(destination), "--props", str(props_file)], cwd=_repo_root(), capture_output=True, text=True)
+    if run.returncode:
+        raise ProjectError(f"Remotion render failed: {run.stderr.strip() or run.stdout.strip()}")
+    return {"output": str(destination), "caption_file": str(caption_file) if caption_file else None, "word_count": len(words), "stdout": run.stdout[-2000:]}
+
+
+def validate_output(path: Path) -> dict[str, Any]:
+    ffprobe = shutil.which("ffprobe")
+    if not ffprobe:
+        raise ProjectError("ffprobe is not available on PATH")
+    path = Path(path).resolve()
+    if not path.is_file():
+        raise ProjectError(f"Remotion output does not exist: {path}")
+    run = subprocess.run([ffprobe, "-v", "error", "-show_format", "-show_streams", "-of", "json", str(path)], capture_output=True, text=True)
+    if run.returncode:
+        raise ProjectError(f"ffprobe could not inspect Remotion output: {run.stderr.strip()}")
+    metadata = json.loads(run.stdout)
+    video = next((s for s in metadata.get("streams", []) if s.get("codec_type") == "video"), {})
+    result = {"valid": video.get("width") == 1080 and video.get("height") == 1920 and video.get("codec_name") == "h264", "path": str(path), "metadata": metadata}
+    return result

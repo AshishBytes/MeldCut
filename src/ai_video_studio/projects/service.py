@@ -19,7 +19,8 @@ REQUIRED_DIRECTORIES = (
 )
 OPTIONAL_DIRECTORIES = (
     "input", "input/research", "flow", "assets/generated", "assets/references", "assets/stock",
-    "assets/motion-graphics", "assets/audio", "assets/thumbnails", "budget",
+    "assets/motion-graphics", "assets/audio", "assets/thumbnails", "budget", "captions",
+    "remotion", "remotion/inputs",
 )
 SLUG_PATTERN = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_-]*$")
 REQUIRED_MANIFEST_FIELDS = {

@@ -206,6 +206,19 @@ manifest, fix prerequisites, and execute again. Earlier source assets and output
 
 Background music and sound effects are not currently mixed by the renderer.
 
+## 8a. Optional PyCaps captions and Remotion composition
+
+After verified narration exists, generate word timing data with `studio captions generate`. This calls the pinned official PyCaps installation in `.pycaps-venv`; it does not burn captions into an intermediate video. Remotion owns the composition, animations, graphics, narration and caption presentation:
+
+```powershell
+studio captions generate .\workspaces\projects\<slug>\assets\audio\<audio>.wav .\workspaces\projects\<slug>\captions\words.json --model tiny
+studio remotion preview
+studio remotion render <slug> --captions captions/words.json --destination outputs/remotion.mp4
+studio remotion validate .\workspaces\projects\<slug>\outputs\remotion.mp4
+```
+
+The current Remotion composition is a verified vertical baseline. Project-specific scene wiring is incremental; keep `studio render execute` as the production fallback until the Remotion path has been reviewed for the project’s actual assets. Do not duplicate media or automate Google Flow.
+
 ## 9. Subtitles and audio
 
 **Purpose:** Burn in subtitles only when exact timestamps are available.  

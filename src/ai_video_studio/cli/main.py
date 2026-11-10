@@ -5,6 +5,8 @@ from __future__ import annotations
 import argparse
 import json
 import logging
+import shutil
+import subprocess
 import sys
 from pathlib import Path
 
@@ -20,6 +22,10 @@ from ai_video_studio.phase4.service import AudioService
 from ai_video_studio.phase5a.service import RenderService
 from ai_video_studio.phase5b.service import SubtitleService
 from ai_video_studio.phase5c.service import QualityAssuranceService
+from ai_video_studio.integrations.remotion import (
+    generate_captions, pycaps_status, remotion_status, render as remotion_render,
+    validate_output as validate_remotion_output,
+)
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -162,6 +168,18 @@ def build_parser() -> argparse.ArgumentParser:
     p = subtitles_sub.add_parser("show"); p.add_argument("project", type=Path); p.add_argument("--root", type=Path, default=Path("workspaces/projects"))
     p = subtitles_sub.add_parser("approve"); p.add_argument("project", type=Path); p.add_argument("--subtitle-id"); p.add_argument("--root", type=Path, default=Path("workspaces/projects"))
     p = subtitles_sub.add_parser("export-ass"); p.add_argument("project", type=Path); p.add_argument("--subtitle-id"); p.add_argument("--destination", type=Path); p.add_argument("--root", type=Path, default=Path("workspaces/projects"))
+
+    captions_parser = subparsers.add_parser("captions", help="generate PyCaps word-level caption data")
+    captions_sub = captions_parser.add_subparsers(dest="captions_command", required=True)
+    p = captions_sub.add_parser("status", help="check the dedicated PyCaps installation");
+    p = captions_sub.add_parser("generate", help="transcribe audio with PyCaps"); p.add_argument("audio", type=Path); p.add_argument("destination", type=Path); p.add_argument("--model", default="tiny"); p.add_argument("--language");
+
+    remotion_parser = subparsers.add_parser("remotion", help="inspect, preview, render, and validate Remotion")
+    remotion_sub = remotion_parser.add_subparsers(dest="remotion_command", required=True)
+    remotion_sub.add_parser("status", help="check the local Remotion installation")
+    p = remotion_sub.add_parser("preview", help="start Remotion Studio"); p.add_argument("--port", type=int, default=3000)
+    p = remotion_sub.add_parser("render", help="render a Remotion composition"); p.add_argument("project", type=Path); p.add_argument("--destination", type=Path, default=Path("outputs/remotion.mp4")); p.add_argument("--title", default="AI Video Studio"); p.add_argument("--captions", type=Path); p.add_argument("--root", type=Path, default=Path("workspaces/projects"))
+    p = remotion_sub.add_parser("validate", help="validate a Remotion MP4 with FFprobe"); p.add_argument("file", type=Path)
 
     render_parser = subparsers.add_parser("render", help="prepare and render deterministic media outputs")
     render_sub = render_parser.add_subparsers(dest="render_command", required=True)
@@ -361,6 +379,29 @@ def main(argv: list[str] | None = None) -> int:
             elif args.subtitles_command == "export-ass": print(json.dumps(subtitle_service.export_ass(args.project, args.destination, args.root, args.subtitle_id), indent=2))
             else: print(json.dumps(subtitle_service.status(args.project, args.root), indent=2))
             return 0
+        if args.command == "captions":
+            if args.captions_command == "status":
+                print(json.dumps(pycaps_status(), indent=2))
+            else:
+                print(json.dumps(generate_captions(args.audio, args.destination, args.model, args.language), indent=2))
+            return 0
+        if args.command == "remotion":
+            if args.remotion_command == "status":
+                print(json.dumps(remotion_status(), indent=2))
+                return 0
+            if args.remotion_command == "preview":
+                npm = shutil.which("npm") or shutil.which("npm.cmd")
+                if not npm:
+                    raise ProjectError("npm is not available on PATH")
+                process = subprocess.Popen([npm, "exec", "--", "remotion", "studio", "remotion/index.ts", "--port", str(args.port)], cwd=Path.cwd())
+                print(json.dumps({"pid": process.pid, "url": f"http://localhost:{args.port}"}, indent=2))
+                return 0
+            if args.remotion_command == "render":
+                print(json.dumps(remotion_render(args.project, args.destination, args.title, args.root, args.captions), indent=2))
+                return 0
+            result = validate_remotion_output(args.file)
+            print(json.dumps(result, indent=2))
+            return 0 if result["valid"] else 1
         if args.command == "qa":
             qa_service = QualityAssuranceService()
             if args.qa_command == "status":

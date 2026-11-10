@@ -1,0 +1,2 @@
+# Official PyCaps repository, pinned to the inspected main commit.
+pycaps[all] @ git+https://github.com/francozanardi/pycaps.git@e2d36edfa08e3307d65b15bb20f17399dc2c9b40

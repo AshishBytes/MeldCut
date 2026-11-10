@@ -82,3 +82,6 @@ bulk-migrate those user files during routine work.
 - `tests/`: offline tests using local temporary projects and mocks.
 - `remotion/` and several package subfolders containing only `.gitkeep` are placeholders, not active
   implementations.
+# Optional integration paths
+
+The repository root `remotion/` contains the brownfield Remotion entry point and composition source. Each project may contain `captions/` for generated timing JSON and `remotion/inputs/` for small composition-input JSON; media remains in the existing project asset/audio folders and is not duplicated. `.pycaps-venv/` and `node_modules/` are local tool installations, not project artifacts.
