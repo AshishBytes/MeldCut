@@ -1,77 +1,138 @@
 # AI Video Studio
 
-**AI Video Studio** is a local-first Python + React/FastAPI workspace for **Live & VOD AI Clipping**, **Reference-Driven AI Video Editing**, **Scripted Vertical Production**, and **Multi-Channel / Multi-Platform Distribution** (**YouTube Shorts → Instagram Reels → X**).
+**Turn live streams, VODs, raw footage, and scripts into vertical short-form videos—clipped, edited, loudness-normalized, and distributed from your own machine.**
 
-## Key Capabilities
+![Python](https://img.shields.io/badge/Python-3.11%2B-3776AB?logo=python&logoColor=white)
+![React](https://img.shields.io/badge/Frontend-React%20%2B%20Vite-61DAFB?logo=react&logoColor=black)
+![FastAPI](https://img.shields.io/badge/Backend-FastAPI-009688?logo=fastapi&logoColor=white)
+![Remotion](https://img.shields.io/badge/Renderer-Remotion%204.0-0B84F3)
+![FFmpeg](https://img.shields.io/badge/Media-FFmpeg%20%2F%20FFprobe-007808?logo=ffmpeg&logoColor=white)
+![License](https://img.shields.io/badge/License-Add%20LICENSE-lightgrey)
 
-- **Live & VOD AI Clipper**: OBS WebSocket & 90s Replay Buffer integration, adaptive Shout / Chat-spike / Hotkey triggers, `yt-dlp` & local VOD ingest, pause-snapped cutting (`>= 0.25s`), configurable multimodal AI scoring/captions, `-14 LUFS` loudness normalization, and 9:16 split-screen FFmpeg rendering.
-- **Reference-Driven AI Editor**: Workspaces with `raw_footage/`, `references/NOTES.txt`, `b_rolls/`, and `STYLE_RULES.md`, enforcing Storyboard Approval → Critic Gate (`>= 9.7/10`, `0` blockers) → Human Approval.
-- **Multi-Channel & Multi-Platform Distribution**: Manage multiple channels (`config/channels.json`), choose AI providers per task (`config/ai-providers.json` across Gemini, Claude, OpenAI, Ollama), and syndicate to **YouTube Shorts (Private-first)**, **Instagram Reels**, and **X**.
-- **Scripted Studio Pipeline**: Deterministic CLI (`studio`) and browser workspace for research, versioned script approval, VoiceStudio TTS, manual Google Flow lifecycle, PyCaps word timings, and Remotion 1080×1920 rendering.
+AI Video Studio combines a deterministic Python CLI (`studio`) and a local React + FastAPI workspace (`127.0.0.1:8766`) so creators stay in control of their media, API keys, and upload gates—without locking into a single cloud SaaS or LLM.
 
-## Browser workspace
+---
 
-Double-click [`start.bat`](start.bat) to prepare dependencies, build the React frontend, start the FastAPI server on loopback, and open [http://127.0.0.1:8766](http://127.0.0.1:8766).
-Run `.\.venv\Scripts\studio.exe doctor` (or open **Channels & AI** in the UI) to verify Python, FFmpeg/FFprobe, NVIDIA GPU, PyCaps, Remotion, and `.env` API keys.
+## Key Features
 
-## Install
+- **Live & VOD AI Clipper (`src/ai_video_studio/clipper/`)**
+  - Connects to **OBS WebSocket** (90s Replay Buffer auto-restart) with adaptive **Shout** (`+13 dB` rolling baseline), **Chat Spike / Hype-Word**, and **Hotkey** triggers merged on a 40s cooldown.
+  - Ingests local recordings, browser-uploaded MP4/MKV/MOV files, or stream URLs (`yt-dlp`), snaps cuts to `>= 0.25s` inter-word pauses, masks profanity, and renders **1080×1920 split-screen or full-frame** clips at **-14 LUFS**.
+- **Reference-Driven AI Editor (`src/ai_video_studio/editor/`)**
+  - Organizes sessions around `raw_footage/`, timestamped `references/NOTES.txt`, `b_rolls/`, and per-channel `STYLE_RULES.md`.
+  - Enforces a two-step quality gate: **Storyboard Approval → Critic Review (`>= 9.7/10` with `0` blockers) → Human Approval**.
+- **Configurable AI Brain (`config/ai-providers.json`)**
+  - Route `understand_audio`, `score_virality`, `plan_edit`, and `critic_review` independently across **Gemini**, **Claude**, **OpenAI**, or local **Ollama**—with secrets kept strictly in `.env`.
+- **Multi-Channel & Multi-Platform Distribution (`src/ai_video_studio/publishing/`)**
+  - Manage per-channel handles, caption languages, facecam crops, and score thresholds (`config/channels.json`).
+  - Syndicate approved videos to **YouTube Shorts (Private-first with 7-day `invalid_grant` OAuth alerts)**, **Instagram Reels**, and **X**.
+- **Scripted Studio Pipeline & Diagnostics**
+  - Includes `studio doctor` environment checks (Python, FFmpeg/FFprobe, NVIDIA GPU, PyCaps/`faster-whisper`, Remotion, AI keys, disk space) plus versioned research, script approval, VoiceStudio TTS, PyCaps word timings, and Remotion rendering.
 
-Requires Python 3.11 or newer and FFmpeg/FFprobe for media inspection and rendering. Install
-FFmpeg separately using a trusted distribution, then install this project:
+---
+
+## Quick Start
+
+### Prerequisites
+
+- **Python 3.11+**
+- **Node.js & npm** (for the React workspace and Remotion)
+- **FFmpeg & FFprobe** on `PATH` (or configured via `AI_VIDEO_STUDIO_FFMPEG` / `AI_VIDEO_STUDIO_FFPROBE`)
+- *(Optional)* NVIDIA GPU (`nvidia-smi`) for faster `faster-whisper` transcription, `yt-dlp` for URL ingest, and OBS Studio 28+ for live replay clipping
+
+### Installation
 
 ```powershell
+git clone https://github.com/AshishBytes/ai-video-studio.git
+cd ai-video-studio
+
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
 python -m pip install --upgrade pip
-python -m pip install -e .
-studio --help
+python -m pip install -e ".[web]"
+
+copy .env.example .env
+copy config\channels.example.json config\channels.json
+npm install
 ```
 
-## Quick start
+### Basic Usage
 
+**1. Verify your environment:**
 ```powershell
-studio init gps-explainer
-studio status gps-explainer
+studio doctor
 ```
 
-Put the source material in `workspaces/projects/gps-explainer/input/`. Use the guides in `docs/` to
-prepare and approve narration, generate or import a voiceover, plan scenes, submit Flow prompts
-manually, register reviewed clips, render, and validate the final MP4.
-
+**2. Launch the all-in-one browser workspace (Windows):**
 ```powershell
-studio script list gps-explainer
-studio audio generate gps-explainer
-studio audio status gps-explainer
-studio scenes validate gps-explainer
-studio flow status gps-explainer
-studio render execute gps-explainer
-studio render validate gps-explainer
-studio status gps-explainer
+.\start.bat
 ```
+This builds the React UI (`web/dist/`) and opens [http://127.0.0.1:8766](http://127.0.0.1:8766) with **Home**, **AI Clipper**, **AI Editor**, **Distribute**, **Channels & AI**, and **Studio Projects**.
 
-`studio audio generate` produces the voiceover in one command when VoiceStudio is running and
-configured. `studio render execute` renders after approved clips and verified narration are
-available. Google Flow clip generation still requires the Flow web app and manual confirmation; see
-[known limits](docs/GETTING_STARTED.md#what-is-and-is-not-automated).
-
-## Read next
-
-- [Getting started](docs/GETTING_STARTED.md): beginner guide and worked science explainer.
-- [End-to-end workflow](docs/WORKFLOW.md): stage inputs, commands, outputs, recovery, and success
-  criteria.
-- [Command reference](docs/COMMAND_REFERENCE.md): every implemented command.
-- [Configuration](docs/CONFIGURATION.md): media tools and provider state.
-- [Optional research](docs/RESEARCH_WORKFLOW.md): supplied sources, Codex research, and skip path.
-- [Troubleshooting](docs/TROUBLESHOOTING.md): common failures and recovery.
-- [Project structure](docs/PROJECT_STRUCTURE.md): workspace paths and artifact lifecycle.
-- [Current project state](docs/PROJECT_STATE.md): progress and session handoff.
-- [Architecture decisions](docs/DECISIONS.md) and [changelog](docs/CHANGELOG.md).
-
-## Development checks
-
+**3. Or run workflows from the CLI:**
 ```powershell
-python -m unittest discover -s tests -v
-python -m compileall -q src tests
+# Ingest and render a 9:16 clip from a local VOD
+studio clipper ingest C:\streams\vod.mp4 --channel default --start 120 --end 172
+studio clipper list
+studio clipper render <clip_id>
+
+# Create a reference-driven AI edit workspace
+studio editor create "Episode 1 Breakdown" --channel default
+
+# Check platform upload readiness across configured channels
+studio publish readiness
 ```
 
-See [AGENTS.md](AGENTS.md) for session-start context recovery and permanent repository rules.
+---
+
+## Project Architecture
+
+```text
+ai-video-studio/
+├── config/                     # Provider routing, clipper triggers, channel & media profiles
+│   ├── ai-providers.json       # Per-task LLM routing (Gemini / Claude / OpenAI / Ollama)
+│   ├── channels.example.json   # Template for multi-channel handles & upload policies
+│   └── clipper.json            # Replay buffer, shout/chat thresholds, look presets
+├── src/ai_video_studio/
+│   ├── cli/                    # `studio` CLI entry point (doctor, clipper, editor, publish, ...)
+│   ├── core/                   # Environment diagnostics (`doctor.py`), config loader, logging
+│   ├── providers/              # Configurable AI provider registry & task router
+│   ├── channels/               # Multi-channel profile registry & atomic persistence
+│   ├── clipper/                # OBS WebSocket, triggers, pause-snapping, analyzer, 9:16 renderer
+│   ├── editor/                 # Reference notes parser, STYLE_RULES.md, 9.7+ critic gate
+│   ├── publishing/             # YouTube Shorts (Private-first), Instagram Reels, X adapters
+│   ├── integrations/           # Remotion & PyCaps orchestration
+│   ├── web/                    # FastAPI server, SQLite job queue, REST/SSE endpoints
+│   └── phase1..5c / assets / budget / projects
+│                               # Deterministic scripted video pipeline & FFmpeg toolchain
+├── web/                        # React + TypeScript + Vite UI (`ClipperPage`, `AIEditorPage`, ...)
+├── remotion/                   # Remotion 4.0.542 vertical video compositions
+├── schemas/                    # JSON contracts for artifacts and manifests
+├── docs/                       # Architecture, workflow, and command guides
+└── tests/                      # Unit & FastAPI integration test suite
+```
+
+---
+
+## Documentation
+
+- [Getting started](docs/GETTING_STARTED.md) · [End-to-end workflow](docs/WORKFLOW.md) · [Command reference](docs/COMMAND_REFERENCE.md)
+- [Configuration](docs/CONFIGURATION.md) · [Troubleshooting](docs/TROUBLESHOOTING.md) · [Project state](docs/PROJECT_STATE.md)
+- [Architecture decisions](docs/DECISIONS.md) · [Changelog](docs/CHANGELOG.md) · [Agent instructions](AGENTS.md)
+
+---
+
+## Contributing & License
+
+Contributions are welcome! Before opening a pull request:
+
+1. Create a feature branch from `master`.
+2. Run Python verification and the frontend build:
+   ```powershell
+   .\.venv\Scripts\python.exe -m unittest discover -s tests -v
+   .\.venv\Scripts\python.exe -m compileall -q src tests
+   npm run web:build
+   ```
+3. Never commit `.env`, OAuth tokens (`*_client.json`, `*_token.json`), personal `config/channels.json`, or `workspaces/` media.
+
+**License:** No `LICENSE` file is currently committed in the repository root. Add a `LICENSE` file (for example, MIT or Apache-2.0) before public release.
