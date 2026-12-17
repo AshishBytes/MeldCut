@@ -14,6 +14,7 @@ import {
   Badge, Button, EmptyState, FilePicker, Loading, Panel, SectionTitle, SelectInput, TextInput,
   formatDate, formatDuration, toneFor, useResource,
 } from "./ui";
+import { CountUp, GradientText, ShinyText, SpotlightCard, StarBorderButton } from "./components/MotionPrimitives";
 import type { Job, PageProps, Project, ScriptBuffer, Toast } from "./ui";
 
 export function PageRouter(props: PageProps) {
@@ -60,46 +61,48 @@ function DashboardPage({ projects, jobs, navigate, refreshKey }: PageProps) {
   const recent = [...jobs].slice(0, 4);
   const doctorRes = useResource<any>("/doctor", refreshKey);
   const clipsRes = useResource<any>("/clipper/clips", refreshKey);
+  const pubRes = useResource<any>("/publish/jobs", refreshKey);
   const doctorOverall = doctorRes.data?.overall || "checking";
   const clipCount = (clipsRes.data?.clips || []).length;
+  const pubCount = (pubRes.data?.jobs || []).length;
 
   return <div className="content-wrap dashboard-page">
     <SectionTitle
       eyebrow="AI Video Studio"
-      title="What do you want to do?"
-      description="Clip live streams or VODs, edit long-form & Reels with AI, or distribute across multiple channels and platforms."
-      actions={<Button variant="primary" icon={<Plus size={16} />} onClick={() => navigate("clipper")}>Open AI Clipper</Button>}
+      title={<>Clip, Edit &amp; <GradientText>Distribute Everywhere</GradientText></>}
+      description="Turn live OBS streams, VODs, raw footage, and scripts into vertical shorts—then syndicate across YouTube Shorts, Reels, and X."
+      actions={<StarBorderButton icon={<Sparkles size={14} />} onClick={() => navigate("clipper")}>Open AI Clipper</StarBorderButton>}
     />
     <div className="metric-grid">
-      <button className="metric-card" style={{ textAlign: "left", cursor: "pointer" }} onClick={() => navigate("clipper")}>
-        <div className="metric-label">1 · Live & VOD</div>
+      <SpotlightCard className="metric-card" spotlightColor="rgba(125, 144, 255, 0.22)" onClick={() => navigate("clipper")}>
+        <div className="metric-label">1 · Live &amp; VOD</div>
         <div className="metric-value">AI Clipper</div>
-        <div className="metric-note"><Sparkles size={14} /> {clipCount} clip(s) · OBS, URLs & uploads</div>
-      </button>
-      <button className="metric-card" style={{ textAlign: "left", cursor: "pointer" }} onClick={() => navigate("ai-editor")}>
-        <div className="metric-label">2 · References & Critic</div>
+        <div className="metric-note"><Sparkles size={14} /> <CountUp value={clipCount} /> clip(s) · OBS, URLs &amp; uploads</div>
+      </SpotlightCard>
+      <SpotlightCard className="metric-card" spotlightColor="rgba(56, 189, 248, 0.2)" onClick={() => navigate("ai-editor")}>
+        <div className="metric-label">2 · References &amp; Critic</div>
         <div className="metric-value">AI Editor</div>
-        <div className="metric-note"><Film size={14} /> Style rules, B-rolls & 9.7+ QA</div>
-      </button>
-      <button className="metric-card" style={{ textAlign: "left", cursor: "pointer" }} onClick={() => navigate("distribute")}>
+        <div className="metric-note"><Film size={14} /> Style rules, B-rolls &amp; 9.7+ QA</div>
+      </SpotlightCard>
+      <SpotlightCard className="metric-card" spotlightColor="rgba(208, 178, 255, 0.2)" onClick={() => navigate("distribute")}>
         <div className="metric-label">3 · Multi-Platform</div>
         <div className="metric-value">Distribute</div>
-        <div className="metric-note"><Download size={14} /> YouTube Shorts, Reels & X</div>
-      </button>
+        <div className="metric-note"><Download size={14} /> <CountUp value={pubCount} /> queued · YT Shorts, Reels &amp; X</div>
+      </SpotlightCard>
     </div>
     <div className="dashboard-columns">
       <Panel title="Channels, AI Brain & Doctor" subtitle="Manage your channels, pick Gemini/Claude/Ollama, and check GPU/FFmpeg" actions={<Button variant="quiet" onClick={() => navigate("channels-ai")}>Open Setup <ArrowRight size={14} /></Button>}>
         <div className="provider-row">
           <div className="provider-mini">
             <div className={`provider-light ${doctorOverall === "ok" ? "green" : doctorOverall === "warn" ? "amber" : "gray"}`} />
-            <div><b>System Doctor</b><span>FFmpeg, GPU, PyCaps, Remotion & AI keys</span></div>
+            <div><b>System Doctor</b><span>{doctorOverall === "checking" ? <ShinyText>Scanning local toolchain...</ShinyText> : "FFmpeg, GPU, PyCaps, Remotion & AI keys"}</span></div>
           </div>
           <Badge tone={doctorOverall === "ok" ? "green" : "amber"}>{doctorOverall.toUpperCase()}</Badge>
         </div>
         <div className="provider-row">
           <div className="provider-mini">
             <div className="provider-light green" />
-            <div><b>Studio Projects</b><span>{active.length} existing scripted explainer project(s)</span></div>
+            <div><b>Studio Projects</b><span><CountUp value={active.length} /> existing scripted explainer project(s)</span></div>
           </div>
           <Button onClick={() => navigate("projects")}>View Projects</Button>
         </div>

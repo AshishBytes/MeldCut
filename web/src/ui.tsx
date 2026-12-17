@@ -39,7 +39,7 @@ export function useResource<T>(url: string | null, refreshKey: number): Resource
   };
 }
 
-export function SectionTitle({ eyebrow, title, description, actions }: { eyebrow?: string; title: string; description?: string; actions?: ReactNode }) {
+export function SectionTitle({ eyebrow, title, description, actions }: { eyebrow?: string; title: ReactNode; description?: string; actions?: ReactNode }) {
   return <div className="section-title-row"><div>{eyebrow && <div className="eyebrow">{eyebrow}</div>}<h1>{title}</h1>{description && <p>{description}</p>}</div>{actions && <div className="section-title-actions">{actions}</div>}</div>;
 }
 

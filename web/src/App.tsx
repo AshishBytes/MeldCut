@@ -72,6 +72,8 @@ export function App() {
   const navigate = useCallback((destination: string) => {
     window.location.hash = `/${destination}`;
     setSidebarOpen(false);
+    window.scrollTo({ top: 0, behavior: "instant" as ScrollBehavior });
+    document.querySelector(".page-scroll")?.scrollTo(0, 0);
   }, []);
 
   const refresh = useCallback(() => setRefreshKey((value) => value + 1), []);
@@ -250,6 +252,24 @@ export function App() {
           <span><span className="status-dot green" />All project files stay in your workspace</span>
           <span>Studio 0.2 <span className="footer-sep">·</span> Local mode</span>
         </footer>
+        <nav className="studio-dock" aria-label="Quick workflow dock">
+          {[
+            { id: "dashboard", label: "Home", icon: LayoutDashboard },
+            { id: "clipper", label: "Clipper", icon: Scissors },
+            { id: "ai-editor", label: "AI Editor", icon: WandSparkles },
+            { id: "distribute", label: "Distribute", icon: Globe },
+            { id: "channels-ai", label: "Channels & AI", icon: Settings2 },
+          ].map((item) => {
+            const Icon = item.icon;
+            const active = !activeSlug && section === item.id;
+            return (
+              <button key={item.id} type="button" className={`dock-item ${active ? "active" : ""}`} onClick={() => navigate(item.id)}>
+                <Icon size={14} />
+                <span>{item.label}</span>
+              </button>
+            );
+          })}
+        </nav>
       </main>
       {toast && <div className={`toast ${toast.kind}`} role="status"><span className="toast-icon">{toast.kind === "success" ? "✓" : toast.kind === "error" ? "!" : "↻"}</span><span>{toast.text}</span><button onClick={() => setToast(null)} aria-label="Dismiss"><X size={15} /></button></div>}
     </div>

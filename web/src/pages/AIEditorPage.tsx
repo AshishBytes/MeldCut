@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Film, Sparkles } from "lucide-react";
 import { api } from "../api";
+import { GradientText, StarBorderButton } from "../components/MotionPrimitives";
 import { Badge, Button, EmptyState, Panel, SectionTitle, SelectInput, TextInput, useResource } from "../ui";
 import type { PageProps } from "../ui";
 
@@ -29,7 +30,7 @@ export function AIEditorPage({ refreshKey, run, refresh }: PageProps) {
     <div className="content-wrap">
       <SectionTitle
         eyebrow="Long-form & Reels"
-        title="Reference-Driven AI Editor"
+        title={<>Reference-Driven <GradientText>AI Editor</GradientText></>}
         description="Create workspaces with raw_footage/, references/NOTES.txt, B-rolls/, and STYLE_RULES.md; enforce the >= 9.7/10 critic gate before human sign-off."
       />
       <div className="two-col">
@@ -42,7 +43,7 @@ export function AIEditorPage({ refreshKey, run, refresh }: PageProps) {
             options={(channels.length ? channels : [{ channel_id: "default", name: "Default Channel" }]).map((ch: any) => [ch.channel_id, ch.name])}
           />
           <TextInput label="Style rules (optional)" value={rules} onChange={setRules} placeholder="Colors, fonts, pacing, never cover face..." />
-          <Button variant="primary" onClick={() => void createSession()} icon={<Sparkles size={15} />}>Create edit session</Button>
+          <StarBorderButton onClick={() => void createSession()} icon={<Sparkles size={15} />}>Create Edit Session</StarBorderButton>
         </Panel>
         <Panel title="Critic Review Defaults" subtitle="Applied when clicking Run Critic on a session below (requires >= 9.7/10 and 0 blockers)">
           <TextInput label="Critic score (0-10)" value={criticScore} onChange={setCriticScore} />

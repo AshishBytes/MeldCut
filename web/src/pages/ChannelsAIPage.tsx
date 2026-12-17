@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Check, Plus, RefreshCw, ShieldCheck } from "lucide-react";
 import { api } from "../api";
+import { GradientText } from "../components/MotionPrimitives";
 import { Badge, Button, Panel, SectionTitle, SelectInput, TextInput, useResource } from "../ui";
 import type { PageProps } from "../ui";
 
@@ -82,7 +83,7 @@ export function ChannelsAIPage({ refreshKey, run, refresh }: PageProps) {
     <div className="content-wrap">
       <SectionTitle
         eyebrow="Setup & Health"
-        title="Channels, AI & Doctor"
+        title={<>Channels, <GradientText>AI Brain &amp; Doctor</GradientText></>}
         description="Add multiple channels, choose which AI model runs each step, and verify your PC/GPU/FFmpeg setup in one place."
         actions={<Button onClick={refresh} icon={<RefreshCw size={14} />}>Run Doctor</Button>}
       />

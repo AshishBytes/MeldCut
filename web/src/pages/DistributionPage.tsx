@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Check, Download, Sparkles } from "lucide-react";
 import { api } from "../api";
+import { GradientText, StarBorderButton } from "../components/MotionPrimitives";
 import { Badge, Button, EmptyState, Panel, SectionTitle, SelectInput, TextInput, useResource } from "../ui";
 import type { PageProps } from "../ui";
 
@@ -65,7 +66,7 @@ export function DistributionPage({ refreshKey, run, refresh }: PageProps) {
     <div className="content-wrap">
       <SectionTitle
         eyebrow="Multi-Channel · Multi-Platform"
-        title="Distribute Everywhere"
+        title={<>Distribute <GradientText>Everywhere</GradientText></>}
         description="Pick any rendered clip or Studio video, select your channels and platforms (YouTube Shorts Private-first → Instagram Reels → X), and queue uploads."
       />
       <div className="two-col">
@@ -109,7 +110,7 @@ export function DistributionPage({ refreshKey, run, refresh }: PageProps) {
               })}
             </div>
           </div>
-          <Button variant="primary" onClick={() => void syndicate()} icon={<Sparkles size={15} />}>Queue Distribution</Button>
+          <StarBorderButton onClick={() => void syndicate()} icon={<Sparkles size={15} />}>Queue Distribution</StarBorderButton>
         </Panel>
 
         <Panel title="Account & Token Status" subtitle="Per-channel upload readiness (configure credentials in workspaces/credentials or .env)">

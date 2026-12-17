@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { ArrowRight, Check, Clapperboard, RefreshCw, Sparkles } from "lucide-react";
 import { api } from "../api";
+import { GradientText, ShinyText, SpotlightCard, StarBorderButton, TrimWaveformBar } from "../components/MotionPrimitives";
 import { Badge, Button, EmptyState, FilePicker, Panel, SectionTitle, SelectInput, TextInput, useResource } from "../ui";
 import type { PageProps } from "../ui";
 
@@ -86,8 +87,8 @@ export function ClipperPage({ refreshKey, run, refresh, navigate }: PageProps) {
     <div className="content-wrap">
       <SectionTitle
         eyebrow="Live & VOD"
-        title="AI Clipper"
-        description="Upload a video, paste a stream/VOD link, or connect OBS — then trim, switch looks, render 9:16, and send straight to Distribution."
+        title={<>AI <GradientText>Clipper</GradientText></>}
+        description="Upload a video, paste a stream/VOD link, or connect OBS — then trim on pauses, switch looks, render 9:16, and send straight to Distribution."
       />
       <div className="two-col">
         <Panel title="1. Add Footage" subtitle="Pick a video file from your PC, paste a URL, or use OBS Replay Buffer">
@@ -127,7 +128,7 @@ export function ClipperPage({ refreshKey, run, refresh, navigate }: PageProps) {
         <Panel title="Live OBS & Hype Meter" subtitle={status.current_activity || "Ready for live stream or VOD"}>
           <div className="provider-row">
             <div className="provider-mini"><div className={`provider-light ${status.obs_connected ? "green" : "gray"}`} /><div><b>OBS WebSocket</b><span>Port 4455 · Replay Buffer {status.replay_buffer_active ? "ON" : "OFF"}</span></div></div>
-            <Badge tone={status.obs_connected ? "green" : "neutral"}>{status.obs_connected ? "Connected" : "Standby"}</Badge>
+            <Badge tone={status.obs_connected ? "green" : "neutral"}>{status.obs_connected ? <ShinyText>Connected</ShinyText> : "Standby"}</Badge>
           </div>
           <div className="provider-row">
             <div className="provider-mini"><div className={`provider-light ${status.mic_connected ? "green" : "gray"}`} /><div><b>Mic & Chat Hype</b><span>{status.current_mic_db ?? -60} dB (shout &gt; {status.shout_threshold_db ?? -13} dB)</span></div></div>
@@ -147,21 +148,27 @@ export function ClipperPage({ refreshKey, run, refresh, navigate }: PageProps) {
           <div className="two-col">
             <div className="job-list">
               {clips.map((clip) => (
-                <article key={clip.clip_id} className="job-card" style={{ cursor: "pointer", borderColor: selected?.clip_id === clip.clip_id ? "var(--accent)" : undefined }} onClick={() => setSelectedId(clip.clip_id)}>
+                <SpotlightCard
+                  key={clip.clip_id}
+                  className="job-card"
+                  style={{ borderColor: selected?.clip_id === clip.clip_id ? "var(--accent-strong)" : undefined }}
+                  onClick={() => setSelectedId(clip.clip_id)}
+                >
                   <div className="job-main">
                     <div className="job-title-line">
                       <b>{clip.analysis?.title || clip.clip_id}</b>
                       <Badge tone={clip.status === "approved" ? "green" : clip.status === "rejected" ? "red" : "amber"}>{clip.status}</Badge>
                     </div>
-                    <span>{clip.channel_id} · {clip.duration_seconds}s · {clip.look_id}</span>
+                    <span>{clip.channel_id} · <span className="tabular-nums">{clip.duration_seconds}s</span> · {clip.look_id}</span>
                     <small>{clip.rendered_path ? "9:16 Rendered" : "Raw clip"} · Score: {clip.analysis?.score ?? "unscored"}/10</small>
                   </div>
-                </article>
+                </SpotlightCard>
               ))}
             </div>
             {selected && (
               <div className="stack">
                 <video key={selected.rendered_path || selected.raw_path} controls style={{ width: "100%", maxHeight: 360, borderRadius: 10, background: "#000" }} src={`/api/clipper/clips/${selected.clip_id}/video`} />
+                <TrimWaveformBar startSec={Number(trimStart) || 0} endSec={Number(trimEnd) || 52} />
                 <div className="two-col">
                   <TextInput label="Trim Start (s)" value={trimStart} onChange={setTrimStart} />
                   <TextInput label="Trim End (s)" value={trimEnd} onChange={setTrimEnd} />
@@ -174,7 +181,7 @@ export function ClipperPage({ refreshKey, run, refresh, navigate }: PageProps) {
                 />
                 <div className="button-row">
                   <Button onClick={() => void updateClip(selected.clip_id, { trim_start_seconds: Number(trimStart), trim_end_seconds: Number(trimEnd) }, "Trim saved")}>Save Trim</Button>
-                  <Button variant="primary" onClick={() => void renderClip(selected.clip_id)} icon={<Clapperboard size={14} />}>Render 9:16</Button>
+                  <StarBorderButton onClick={() => void renderClip(selected.clip_id)} icon={<Clapperboard size={14} />}>Render 9:16</StarBorderButton>
                   <Button onClick={() => void updateClip(selected.clip_id, { status: "approved" }, "Clip approved")} icon={<Check size={14} />}>Approve</Button>
                   <Button variant="primary" onClick={() => sendToDistribute(selected)} icon={<ArrowRight size={14} />}>Distribute</Button>
                   <Button variant="danger" onClick={() => void updateClip(selected.clip_id, { status: "rejected" }, "Clip rejected")}>Reject</Button>
