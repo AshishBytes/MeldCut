@@ -38,10 +38,7 @@ client_secret*.json
 config/channels.json
 
 # Local workspaces, clipper, editor, publishing & web state
-workspaces/*
-!workspaces/projects/
-workspaces/projects/*
-!workspaces/projects/.gitkeep
+workspaces/
 
 # Databases, models, archives & generated media
 *.db
