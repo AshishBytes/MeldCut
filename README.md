@@ -6,6 +6,8 @@ Local-first AI video creation, intelligent clipping, reference-driven editing, a
 
 ## Meld by AshishBytes
 
+[Explore the product family and roadmap](https://github.com/AshishBytes/Meld)
+
 MeldCut is the video editor in the Meld family. Its companion [MeldHop](https://github.com/AshishBytes/MeldHop) transfers files between Android and Windows over a local network.
 
 To edit a phone recording, send it to your PC with MeldHop, open the saved folder from the Windows inbox, then select the video in MeldCut. You can also start with any local recording. Neither application requires the other.
