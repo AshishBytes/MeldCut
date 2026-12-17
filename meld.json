@@ -1,0 +1,15 @@
+{
+  "name": "MeldCut",
+  "category": "Video production",
+  "platform": "Windows · Python",
+  "accent": "#713ac5",
+  "old": "AI Video Studio",
+  "summary": "Turn recordings into short videos. Trim clips, revise captions and render from a local editor or the command line.",
+  "action": "Set up locally",
+  "path": "#windows-quick-start",
+  "steps": [
+    "Install Python 3.11+, Node.js and FFmpeg. Follow the Windows setup instructions in the repository.",
+    "Run meldcut doctor in the project environment. Open start.bat and select a recording.",
+    "Review captions and cuts before rendering. Check provider settings before using online AI or publishing."
+  ]
+}

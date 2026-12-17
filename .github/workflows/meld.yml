@@ -1,0 +1,39 @@
+name: Meld product checks
+on:
+  push:
+  pull_request:
+  release:
+    types: [published, edited]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  metadata:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: |
+          node <<'NODE'
+          const p=require('./meld.json')
+          const assert=require('node:assert/strict')
+          assert.equal(p.name,'MeldCut')
+          assert.ok(p.steps.length && p.summary && p.platform && p.category)
+          assert.match(p.path,/^[/#][a-z-]+$/)
+          NODE
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m pip install -e ".[web,web-test]"
+      - run: python -m unittest discover -s tests -p test_phase1_foundation.py
+      - run: npm ci
+      - run: npm run web:build
