@@ -38,21 +38,10 @@ client_secret*.json
 config/channels.json
 
 # Local workspaces, clipper, editor, publishing & web state
-workspaces/.studio-web/
-workspaces/clipper/
-workspaces/editor/
-workspaces/publishing/
-workspaces/credentials/
+workspaces/*
+!workspaces/projects/
 workspaces/projects/*
 !workspaces/projects/.gitkeep
-!workspaces/projects/how-does-gps-work/
-workspaces/projects/*/assets/
-workspaces/projects/*/outputs/
-workspaces/projects/*/renders/
-workspaces/projects/*/tmp/
-workspaces/projects/*/logs/
-workspaces/projects/*/web/
-workspaces/projects/how-does-gps-work/flow/prompts-00[7-9]*
 
 # Databases, models, archives & generated media
 *.db

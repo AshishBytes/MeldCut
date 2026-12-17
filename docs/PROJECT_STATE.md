@@ -149,8 +149,9 @@ The tunnel is temporary and the current app has no built-in authentication.
 - Add a schema for `reports/workflow-state.json` if external tools begin consuming the snapshot.
 - Review style/lint consistency in dense existing CLI/render/budget modules without changing
   behavior.
-- Decide whether root-level `script/`, `fact-check/`, placeholder package folders, and the sample
-  workspace's legacy paths should be migrated; do not remove them without checking their contents.
+- Legacy root `script/`, `fact-check/`, empty `.gitkeep` placeholder packages, and sample workspace files
+  in `workspaces/projects/how-does-gps-work/` were cleaned from repository tracking (`workspaces/` remains
+  local-only via `.gitignore`).
 
 ### Low
 

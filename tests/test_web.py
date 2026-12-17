@@ -313,6 +313,10 @@ class WebProjectApiTests(unittest.TestCase):
         self.assertEqual(len(self.client.get("/api/projects/scene-api/flow").json()["package"]["prompts"]), 2)
 
 
+@unittest.skipUnless(
+    (DEFAULT_PROJECTS_ROOT / "how-does-gps-work" / "project.json").is_file(),
+    "Local how-does-gps-work workspace not present",
+)
 class WebGpsProjectTests(unittest.TestCase):
     def test_existing_gps_project_loads_without_rewriting_authoritative_artifacts(self) -> None:
         project = DEFAULT_PROJECTS_ROOT / "how-does-gps-work"
