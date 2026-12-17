@@ -1,4 +1,4 @@
-# AI Video Studio — agent instructions
+# MeldCut — agent instructions
 
 ## Session start (required)
 
@@ -66,8 +66,8 @@ describe manual Flow work as automatic generation.
 ## Configuration and media requirements
 
 Runtime dependencies are empty in `pyproject.toml`. Install Python 3.11+ and FFmpeg/FFprobe
-separately. Media executable resolution is PATH first, then `AI_VIDEO_STUDIO_FFMPEG` /
-`AI_VIDEO_STUDIO_FFPROBE`, then `config/media-tools.json`. `config/reels-profile.json` currently
+separately. Media executable resolution is PATH first, then `MELDCUT_FFMPEG` /
+`MELDCUT_FFPROBE` (with `AI_VIDEO_STUDIO_*` fallback), then `config/media-tools.json`. `config/reels-profile.json` currently
 describes the fixed 1080x1920, 24 FPS, MP4/H.264/AAC profile. VoiceStudio defaults live in
 `config/audio-providers.json`; environment variables override them. Local VoiceStudio uses loopback;
 remote endpoints require HTTPS and an environment API key. Never put API keys in source, project

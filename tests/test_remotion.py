@@ -10,11 +10,11 @@ import wave
 from pathlib import Path
 from uuid import uuid4
 
-from ai_video_studio.assets.service import AssetService
-from ai_video_studio.integrations.remotion import render, validate_output
-from ai_video_studio.phase1.models import ScriptVersion
-from ai_video_studio.phase4.service import AudioService
-from ai_video_studio.projects.service import ProjectService
+from meldcut.assets.service import AssetService
+from meldcut.integrations.remotion import render, validate_output
+from meldcut.phase1.models import ScriptVersion
+from meldcut.phase4.service import AudioService
+from meldcut.projects.service import ProjectService
 
 
 @unittest.skipUnless(shutil.which("npm") and shutil.which("ffmpeg"), "Remotion/FFmpeg are not installed")

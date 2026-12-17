@@ -2,11 +2,11 @@ from __future__ import annotations
 
 import unittest
 
-from ai_video_studio.phase5b.alignment import validate_alignment_input
-from ai_video_studio.phase5b.ass import ass_time, escape_ass, generate_ass, validate_ass
-from ai_video_studio.phase5b.models import AlignedSentence, AlignedWord, SubtitleConfig
-from ai_video_studio.phase5a.models import RenderManifest
-from ai_video_studio.projects.service import ProjectError
+from meldcut.phase5b.alignment import validate_alignment_input
+from meldcut.phase5b.ass import ass_time, escape_ass, generate_ass, validate_ass
+from meldcut.phase5b.models import AlignedSentence, AlignedWord, SubtitleConfig
+from meldcut.phase5a.models import RenderManifest
+from meldcut.projects.service import ProjectError
 
 
 class TestPhase5BManualAlignment(unittest.TestCase):

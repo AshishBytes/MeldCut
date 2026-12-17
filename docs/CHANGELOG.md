@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- **Changed (2026-12-17):** Rebranded **AI Video Studio** to **MeldCut** (`meldcut` Python package &
+  CLI with `studio` / `ai_video_studio` compatibility shims, `MELDCUT_*` env vars with legacy
+  fallback, `meldcut-remotion` npm package keeping `StudioVertical`, `meldcut-theme` fallback,
+  geometric SVG/PNG/ICO brand assets under `web/public/branding/`, updated Vite proxy `8766`,
+  and `docs/BRANDING.md` + `docs/MIGRATION_TO_MELDCUT.md`).
 - **Added (2026-12-17):** Transformed `ai-video-studio` in-place with configurable AI providers
   (`config/ai-providers.json`), multi-channel registry (`config/channels.json`), `-14 LUFS` loudness
   normalization, `studio doctor` / `/api/doctor`, Live & VOD AI Clipper (`src/ai_video_studio/clipper/`,

@@ -1,9 +1,26 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "AI Video Studio Sources",
+  "title": "MeldCut Sources",
   "type": "object",
-  "required": ["sources"],
+  "required": [
+    "sources"
+  ],
   "properties": {
-    "sources": {"type": "array", "items": {"type": "object", "required": ["source_id", "title", "publisher", "url", "access_date", "source_type", "relevant_findings", "supported_claim_ids"]}}
+    "sources": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "source_id",
+          "title",
+          "publisher",
+          "url",
+          "access_date",
+          "source_type",
+          "relevant_findings",
+          "supported_claim_ids"
+        ]
+      }
+    }
   }
 }

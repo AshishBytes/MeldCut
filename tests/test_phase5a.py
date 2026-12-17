@@ -5,15 +5,15 @@ from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import patch
 
-from ai_video_studio.phase5a.executables import MediaToolchain
-from ai_video_studio.phase5a.inspection import inspect_video
-from ai_video_studio.phase5a.service import RenderService
-from ai_video_studio.projects.service import ProjectError, ProjectService
+from meldcut.phase5a.executables import MediaToolchain
+from meldcut.phase5a.inspection import inspect_video
+from meldcut.phase5a.service import RenderService
+from meldcut.projects.service import ProjectError, ProjectService
 
 
 class Phase5ATests(unittest.TestCase):
     def test_missing_toolchain_is_readable(self):
-        with patch("ai_video_studio.phase5a.executables.shutil.which", return_value=None):
+        with patch("meldcut.phase5a.executables.shutil.which", return_value=None):
             with self.assertRaisesRegex(ProjectError, "ffmpeg executable was not found"):
                 MediaToolchain.discover(Path("does-not-exist.json"))
 
@@ -21,7 +21,7 @@ class Phase5ATests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             config = Path(directory) / "tools.json"
             config.write_text(json.dumps({"ffmpeg_path": str(Path(directory) / "missing ffmpeg.exe"), "ffprobe_path": str(Path(directory) / "missing ffprobe.exe")}))
-            with patch("ai_video_studio.phase5a.executables.shutil.which", return_value=None):
+            with patch("meldcut.phase5a.executables.shutil.which", return_value=None):
                 with self.assertRaisesRegex(ProjectError, "Configured ffmpeg executable does not exist"):
                     MediaToolchain.discover(config)
 
@@ -31,7 +31,7 @@ class Phase5ATests(unittest.TestCase):
             config.write_text(json.dumps({"ffmpeg_path": "missing-ffmpeg", "ffprobe_path": "missing-ffprobe"}))
             path_ffmpeg = Path(directory) / "path-ffmpeg"
             path_ffprobe = Path(directory) / "path-ffprobe"
-            with patch("ai_video_studio.phase5a.executables.shutil.which",
+            with patch("meldcut.phase5a.executables.shutil.which",
                        side_effect=lambda name: str(path_ffmpeg if name == "ffmpeg" else path_ffprobe)), \
                  patch.object(MediaToolchain, "_version", return_value="fixture"):
                 tools = MediaToolchain.discover(config)
@@ -43,7 +43,7 @@ class Phase5ATests(unittest.TestCase):
             video = Path(directory) / "clip.mp4"; video.write_bytes(b"video")
             tools = object.__new__(MediaToolchain)
             object.__setattr__(tools, "ffprobe", video)
-            with patch("ai_video_studio.phase5a.executables.MediaToolchain.run_ffprobe", return_value=type("Result", (), {"stdout": "not-json"})()):
+            with patch("meldcut.phase5a.executables.MediaToolchain.run_ffprobe", return_value=type("Result", (), {"stdout": "not-json"})()):
                 with self.assertRaisesRegex(ProjectError, "invalid JSON"):
                     inspect_video(video, tools)
 
@@ -52,7 +52,7 @@ class Phase5ATests(unittest.TestCase):
         self.assertTrue({"render_id", "scene_plan_sha256", "audio_sha256", "output_profile"}.issubset(schema["required"]))
 
     def test_frame_rate_validator_accepts_fractional_ffprobe_values(self):
-        from ai_video_studio.phase5a.service import _fps_matches
+        from meldcut.phase5a.service import _fps_matches
         self.assertTrue(_fps_matches("24/1", 24))
         self.assertFalse(_fps_matches("25/1", 24))
 
@@ -128,12 +128,12 @@ class Phase5ATests(unittest.TestCase):
             "width": 1080, "height": 1920, "frame_rate": "24/1", "video_codec": "h264",
             "audio_stream_present": True, "audio_codec": "aac", "file_size": 1024,
         }
-        with patch("ai_video_studio.phase5a.service.inspect_video", return_value=metadata):
+        with patch("meldcut.phase5a.service.inspect_video", return_value=metadata):
             result = service.validate_output(Path("render.mp4"))
         self.assertTrue(result["valid"])
 
         metadata["audio_stream_present"] = False
-        with patch("ai_video_studio.phase5a.service.inspect_video", return_value=metadata):
+        with patch("meldcut.phase5a.service.inspect_video", return_value=metadata):
             result = service.validate_output(Path("render.mp4"))
         self.assertFalse(result["valid"])
         self.assertFalse(result["checks"]["audio_present"])

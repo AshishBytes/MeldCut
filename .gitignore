@@ -41,6 +41,8 @@ config/channels.json
 workspaces/
 
 # Databases, models, archives & generated media
+outputs/
+tmp/
 *.db
 *.sqlite
 *.sqlite3
@@ -63,6 +65,7 @@ workspaces/
 *.ogg
 *.flac
 *.png
+!web/public/branding/*.png
 *.jpg
 *.jpeg
 *.gif

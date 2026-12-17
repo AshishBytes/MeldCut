@@ -5,11 +5,11 @@ import unittest
 from pathlib import Path
 from uuid import uuid4
 
-from ai_video_studio.assets.service import AssetService
-from ai_video_studio.phase1.models import ScriptVersion
-from ai_video_studio.phase2.models import ArtifactValidationError, FlowPromptPackage, ScenePlan
-from ai_video_studio.phase2.services import FlowPromptService, Phase2Error, Phase2Storage, ScenePlanService
-from ai_video_studio.projects.service import ProjectService
+from meldcut.assets.service import AssetService
+from meldcut.phase1.models import ScriptVersion
+from meldcut.phase2.models import ArtifactValidationError, FlowPromptPackage, ScenePlan
+from meldcut.phase2.services import FlowPromptService, Phase2Error, Phase2Storage, ScenePlanService
+from meldcut.projects.service import ProjectService
 
 
 class Phase2Tests(unittest.TestCase):

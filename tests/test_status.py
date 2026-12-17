@@ -5,8 +5,8 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from ai_video_studio.projects.service import ProjectService
-from ai_video_studio.projects.status import ProjectStatusService
+from meldcut.projects.service import ProjectService
+from meldcut.projects.status import ProjectStatusService
 
 
 class ProjectStatusTests(unittest.TestCase):

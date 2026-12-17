@@ -1,5 +1,5 @@
 {
-  "name": "ai-video-studio-remotion",
+  "name": "meldcut-remotion",
   "private": true,
   "scripts": {
     "web:dev": "vite --config web/vite.config.ts",

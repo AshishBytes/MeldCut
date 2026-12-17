@@ -1,7 +1,7 @@
 {
   "ffmpeg_path": null,
   "ffprobe_path": null,
-  "ffmpeg_env": "AI_VIDEO_STUDIO_FFMPEG",
-  "ffprobe_env": "AI_VIDEO_STUDIO_FFPROBE",
+  "ffmpeg_env": "MELDCUT_FFMPEG",
+  "ffprobe_env": "MELDCUT_FFPROBE",
   "timeout_seconds": 300
 }

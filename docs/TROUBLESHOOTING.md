@@ -19,12 +19,12 @@ python -m pip install -e .
 studio --help
 ```
 
-Or run `python -m ai_video_studio.cli.main --help` with the project installed in that Python.
+Or run `python -m meldcut.cli.main --help` with the project installed in that Python.
 
 ## FFmpeg or FFprobe is not found
 
 Install both tools and make them available on `PATH`, or set
-`AI_VIDEO_STUDIO_FFMPEG`/`AI_VIDEO_STUDIO_FFPROBE`. See [Configuration](CONFIGURATION.md). An
+`MELDCUT_FFMPEG`/`MELDCUT_FFPROBE` (or legacy `AI_VIDEO_STUDIO_*`). See [Configuration](CONFIGURATION.md). An
 explicit path must point to an existing executable. If FFprobe is absent, media metadata remains
 unverified and render/asset validation may stop; do not enter guessed duration or codec values.
 

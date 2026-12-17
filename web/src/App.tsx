@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   AudioLines, AudioWaveform, BadgeCheck, Boxes, Captions,
-  Clapperboard, Command, Download, FileAudio, Film, FolderKanban, Gauge, Globe, Image,
+  Clapperboard, Command, Download, FileAudio, FolderKanban, Gauge, Globe, Image,
   LayoutDashboard, Library, ListTodo, Menu, MonitorCog, NotebookPen, Palette,
   PanelsTopLeft, Scissors, Search, Settings2, Sparkles, WandSparkles, X,
 } from "lucide-react";
 import { api, readableError } from "./api";
+import { BrandSymbol } from "./components/Brand";
 import { PageRouter } from "./pages";
 
 type Project = {
@@ -56,7 +57,10 @@ export function App() {
   const [toast, setToast] = useState<Toast | null>(null);
   const [refreshKey, setRefreshKey] = useState(0);
   const [sidebarOpen, setSidebarOpen] = useState(false);
-  const [theme, setTheme] = useState<"dark" | "light">(() => localStorage.getItem("studio-theme") === "light" ? "light" : "dark");
+  const [theme, setTheme] = useState<"dark" | "light">(() => {
+    const saved = localStorage.getItem("meldcut-theme") ?? localStorage.getItem("studio-theme");
+    return saved === "light" ? "light" : "dark";
+  });
 
   useEffect(() => {
     const onHash = () => setRoute(parseRoute());
@@ -67,7 +71,7 @@ export function App() {
   const activeSlug = route.length > 1 && !["dashboard", "projects", "clipper", "ai-editor", "distribute", "channels-ai", "jobs", "settings"].includes(route[0]) ? route[0] : "";
   const section = activeSlug ? route[1] || "overview" : route[0];
   const currentProject = projects.find((item) => item.slug === activeSlug);
-  const title = pageTitles[section] || "AI Video Studio";
+  const title = pageTitles[section] || "MeldCut";
 
   const navigate = useCallback((destination: string) => {
     window.location.hash = `/${destination}`;
@@ -117,7 +121,8 @@ export function App() {
     const timer = window.setTimeout(() => setToast(null), toast.kind === "error" ? 7000 : 3600);
     return () => window.clearTimeout(timer);
   }, [toast]);
-  useEffect(() => { localStorage.setItem("studio-theme", theme); }, [theme]);
+  useEffect(() => { document.title = `${title} · MeldCut`; }, [title]);
+  useEffect(() => { localStorage.setItem("meldcut-theme", theme); }, [theme]);
 
   const run = useCallback(async <T,>(operation: () => Promise<T>, success?: string): Promise<T | undefined> => {
     setBusy(true);
@@ -162,8 +167,8 @@ export function App() {
       {sidebarOpen && <button className="mobile-scrim" aria-label="Close menu" onClick={() => setSidebarOpen(false)} />}
       <aside className={`sidebar ${sidebarOpen ? "open" : ""}`}>
         <div className="brand-row">
-          <div className="brand-mark"><Film size={19} strokeWidth={2.2} /></div>
-          <div className="brand-name">AI Video<span>Studio</span></div>
+          <div className="brand-mark"><BrandSymbol size={18} /></div>
+          <div className="brand-name">Meld<span>Cut</span></div>
           <button className="icon-button collapse-button" title="Close navigation" onClick={() => setSidebarOpen(false)}><X size={17} /></button>
         </div>
         <button className={`nav-item primary-nav ${section === "dashboard" ? "active" : ""}`} onClick={() => navigate("dashboard")}>
@@ -213,7 +218,7 @@ export function App() {
         )}
         <div className="sidebar-footer">
           <div className="local-status"><span className="status-dot green" />Local workspace <span className="local-only">LOCAL</span></div>
-          <div className="user-row"><div className="user-avatar">AS</div><div><b>Studio workspace</b><small>Private on this device</small></div><button className="icon-button" title="Settings" onClick={() => navigate(activeSlug ? `${activeSlug}/settings` : "settings")}><MonitorCog size={16} /></button></div>
+          <div className="user-row"><div className="user-avatar">MC</div><div><b>MeldCut workspace</b><small>Private on this device</small></div><button className="icon-button" title="Settings" onClick={() => navigate(activeSlug ? `${activeSlug}/settings` : "settings")}><MonitorCog size={16} /></button></div>
         </div>
       </aside>
 
@@ -221,7 +226,7 @@ export function App() {
         <header className="topbar">
           <div className="topbar-left">
             <button className="icon-button menu-button" title="Open navigation" onClick={() => setSidebarOpen(true)}><Menu size={19} /></button>
-            <div className="breadcrumbs"><span>Studio</span><span className="crumb-sep">/</span>{activeSlug && <><button onClick={() => navigate("projects")}>Projects</button><span className="crumb-sep">/</span><button onClick={() => navigate(`${activeSlug}/overview`)}>{currentProject?.name || activeSlug}</button><span className="crumb-sep">/</span></>}<b>{title}</b></div>
+            <div className="breadcrumbs"><span>MeldCut</span><span className="crumb-sep">/</span>{activeSlug && <><button onClick={() => navigate("projects")}>Projects</button><span className="crumb-sep">/</span><button onClick={() => navigate(`${activeSlug}/overview`)}>{currentProject?.name || activeSlug}</button><span className="crumb-sep">/</span></>}<b>{title}</b></div>
           </div>
           <div className="topbar-actions">
             <button className="search-button" onClick={() => navigate("projects")}><Search size={15} /><span>Search projects</span><kbd>⌘ K</kbd></button>
@@ -250,7 +255,7 @@ export function App() {
         </div>
         <footer className="app-footer">
           <span><span className="status-dot green" />All project files stay in your workspace</span>
-          <span>Studio 0.2 <span className="footer-sep">·</span> Local mode</span>
+          <span>MeldCut 0.2 <span className="footer-sep">·</span> Local mode</span>
         </footer>
         <nav className="studio-dock" aria-label="Quick workflow dock">
           {[

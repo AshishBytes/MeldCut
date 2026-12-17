@@ -10,7 +10,7 @@ export const RemotionRoot: React.FC = () => (
     fps={24}
     width={1080}
     height={1920}
-    defaultProps={{ title: "AI Video Studio", words: [], audioSrc: "", scenes: [], audioTracks: [], durationInFrames: 48 }}
+    defaultProps={{ title: "MeldCut", words: [], audioSrc: "", scenes: [], audioTracks: [], durationInFrames: 48 }}
     calculateMetadata={({ props }) => ({ durationInFrames: props.durationInFrames ?? 48 })}
   />
 );

@@ -11,7 +11,7 @@ from unittest.mock import MagicMock, patch
 
 from fastapi.testclient import TestClient
 
-from ai_video_studio.channels.registry import (
+from meldcut.channels.registry import (
     ChannelProfile,
     ChannelRegistry,
     FacecamCrop,
@@ -19,11 +19,11 @@ from ai_video_studio.channels.registry import (
     load_channels,
     save_channels,
 )
-from ai_video_studio.core.config import ConfigError
-from ai_video_studio.core.doctor import DoctorCheck, format_doctor_report, run_doctor
-from ai_video_studio.phase5a.loudness import normalize_loudness
-from ai_video_studio.providers.config import load_ai_providers
-from ai_video_studio.web.app import create_app
+from meldcut.core.config import ConfigError
+from meldcut.core.doctor import DoctorCheck, format_doctor_report, run_doctor
+from meldcut.phase5a.loudness import normalize_loudness
+from meldcut.providers.config import load_ai_providers
+from meldcut.web.app import create_app
 
 
 class ProviderAndChannelConfigTests(unittest.TestCase):
@@ -93,15 +93,15 @@ class LoudnessAndDoctorTests(unittest.TestCase):
 
     def test_doctor_and_web_endpoints(self) -> None:
         with (
-            patch("ai_video_studio.core.doctor._check_media_tools", return_value=DoctorCheck("ffmpeg", "ok", "ffmpeg mock")),
-            patch("ai_video_studio.core.doctor._check_pycaps", return_value=DoctorCheck("pycaps", "ok", "pycaps mock")),
-            patch("ai_video_studio.core.doctor._check_remotion", return_value=DoctorCheck("remotion", "ok", "remotion mock")),
-            patch("ai_video_studio.core.doctor._check_gpu", return_value=DoctorCheck("gpu", "warn", "cpu mode")),
+            patch("meldcut.core.doctor._check_media_tools", return_value=DoctorCheck("ffmpeg", "ok", "ffmpeg mock")),
+            patch("meldcut.core.doctor._check_pycaps", return_value=DoctorCheck("pycaps", "ok", "pycaps mock")),
+            patch("meldcut.core.doctor._check_remotion", return_value=DoctorCheck("remotion", "ok", "remotion mock")),
+            patch("meldcut.core.doctor._check_gpu", return_value=DoctorCheck("gpu", "warn", "cpu mode")),
         ):
             report = run_doctor()
             self.assertEqual(report.overall, "warn")
             rendered = format_doctor_report(report)
-            self.assertIn("Studio Doctor: WARN", rendered)
+            self.assertIn("MeldCut Doctor: WARN", rendered)
             self.assertIn("[OK]   ffmpeg: ffmpeg mock", rendered)
 
             with tempfile.TemporaryDirectory() as tmp:

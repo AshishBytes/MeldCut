@@ -1,8 +1,8 @@
 # Project state and session handoff
 
 **Last updated:** 2026-12-17 (Asia/Kolkata)
-**Development phase:** Unified AI Clipper, Reference-Driven AI Editor, and Multi-Channel/Multi-Platform Distribution integrated in-place alongside the existing CLI and web workspace.
-**Last completed milestone:** Configurable AI provider routing, multi-channel registry, `-14 LUFS` loudness normalization, `studio doctor`, Live/VOD AI Clipper + 9:16 split-screen renderer, Reference-Driven AI Editor (`>= 9.7` critic gate), Multi-Platform Distribution (YouTube Shorts Private-first, Instagram Reels, X), and modular React UI pages (`web/src/pages/`).
+**Development phase:** Rebranded to **MeldCut** (`meldcut` CLI/package, `MeldCut` web UI/FastAPI, `MELDCUT_*` env vars with legacy compatibility); AI Clipper, Reference-Driven AI Editor, Multi-Platform Distribution, and Scripted Pipeline unified in-place.
+**Last completed milestone:** Full MeldCut rebranding across Python (`src/meldcut` + `ai_video_studio` shim), CLI (`meldcut` + `studio` alias), FastAPI (`MeldCut` / `0.2.0`), React UI + geometric brand assets (`web/public/branding/`), `meldcut-remotion`, launchers, docs, and regression tests.
 **Current implementation status:** Research, script approval, scene planning, Flow prompt/lifecycle,
 asset management, VoiceStudio/manual audio, versioned Remotion music/SFX mixes, PyCaps caption timing
 correction and styling, FFmpeg rendering, subtitles, technical QA, and Remotion rendering are implemented. Flow

@@ -3,9 +3,9 @@ from __future__ import annotations
 import unittest
 from pathlib import Path
 
-from ai_video_studio.phase5b.alignment import convert_mfa_textgrid, parse_textgrid, validate_alignment_input
-from ai_video_studio.phase5b.mfa import MFAService
-from ai_video_studio.projects.service import ProjectError
+from meldcut.phase5b.alignment import convert_mfa_textgrid, parse_textgrid, validate_alignment_input
+from meldcut.phase5b.mfa import MFAService
+from meldcut.projects.service import ProjectError
 
 
 TEXTGRID = '''File type = "ooTextFile"

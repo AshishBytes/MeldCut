@@ -1,7 +1,22 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "AI Video Studio Continuity Registry",
+  "title": "MeldCut Continuity Registry",
   "type": "object",
-  "required": ["entries"],
-  "properties": {"entries": {"type": "array", "items": {"type": "object", "required": ["continuity_id", "entity_type", "description", "attributes"]}}}
+  "required": [
+    "entries"
+  ],
+  "properties": {
+    "entries": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "continuity_id",
+          "entity_type",
+          "description",
+          "attributes"
+        ]
+      }
+    }
+  }
 }

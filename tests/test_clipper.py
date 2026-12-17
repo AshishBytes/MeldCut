@@ -10,14 +10,14 @@ from unittest.mock import patch
 
 from fastapi.testclient import TestClient
 
-from ai_video_studio.channels.registry import FacecamCrop
-from ai_video_studio.clipper.analyzer import analyze_clip, star_swear_words
-from ai_video_studio.clipper.cutting import snap_to_pauses
-from ai_video_studio.clipper.models import WordTiming
-from ai_video_studio.clipper.renderer import build_render_filter, write_clip_ass
-from ai_video_studio.clipper.service import ClipperService
-from ai_video_studio.clipper.triggers import ChatSpikeDetector, MomentMerger, ShoutDetector
-from ai_video_studio.web.app import create_app
+from meldcut.channels.registry import FacecamCrop
+from meldcut.clipper.analyzer import analyze_clip, star_swear_words
+from meldcut.clipper.cutting import snap_to_pauses
+from meldcut.clipper.models import WordTiming
+from meldcut.clipper.renderer import build_render_filter, write_clip_ass
+from meldcut.clipper.service import ClipperService
+from meldcut.clipper.triggers import ChatSpikeDetector, MomentMerger, ShoutDetector
+from meldcut.web.app import create_app
 
 
 class TriggerAndCuttingTests(unittest.TestCase):
@@ -61,9 +61,9 @@ class TriggerAndCuttingTests(unittest.TestCase):
         merger = MomentMerger(pre_seconds=38.0, post_seconds=14.0, cooldown_seconds=40.0)
         e1 = ShoutDetector().feed(100.0, -5.0)
         m1 = merger.add_trigger(
-            e1 or __import__("ai_video_studio.clipper.models", fromlist=["TriggerEvent"]).TriggerEvent("shout", 100.0, 100.0)
+            e1 or __import__("meldcut.clipper.models", fromlist=["TriggerEvent"]).TriggerEvent("shout", 100.0, 100.0)
         )
-        from ai_video_studio.clipper.models import TriggerEvent
+        from meldcut.clipper.models import TriggerEvent
 
         m2 = merger.add_trigger(TriggerEvent("chat_spike", 125.0, 125.0))
         self.assertEqual(m1.moment_id, m2.moment_id)
@@ -99,7 +99,7 @@ class AnalyzerRendererAndApiTests(unittest.TestCase):
         }
         with (
             patch.dict("os.environ", {"GEMINI_API_KEY": "fake-key"}),
-            patch("ai_video_studio.clipper.analyzer._call_gemini_audio", return_value=fake_response),
+            patch("meldcut.clipper.analyzer._call_gemini_audio", return_value=fake_response),
         ):
             res = analyze_clip(
                 audio_path=None,
@@ -138,7 +138,7 @@ class AnalyzerRendererAndApiTests(unittest.TestCase):
             app = create_app(projects_root=tmp_path / "projects")
             client = TestClient(app)
 
-            with patch("ai_video_studio.web.app.ClipperService", return_value=ClipperService(root=tmp_path / "clipper")):
+            with patch("meldcut.web.app.ClipperService", return_value=ClipperService(root=tmp_path / "clipper")):
                 # Note: clipper_service is instantiated inside create_app, so test directly against ClipperService too.
                 pass
 

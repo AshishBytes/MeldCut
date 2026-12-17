@@ -1,7 +1,21 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "AI Video Studio Manual Flow Generation Log",
+  "title": "MeldCut Manual Flow Generation Log",
   "type": "object",
-  "required": ["records", "reviews", "transitions"],
-  "properties": {"records": {"type": "array"}, "reviews": {"type": "array"}, "transitions": {"type": "array"}}
+  "required": [
+    "records",
+    "reviews",
+    "transitions"
+  ],
+  "properties": {
+    "records": {
+      "type": "array"
+    },
+    "reviews": {
+      "type": "array"
+    },
+    "transitions": {
+      "type": "array"
+    }
+  }
 }

@@ -15,10 +15,10 @@ from uuid import uuid4
 
 from fastapi.testclient import TestClient
 
-from ai_video_studio.phase1.models import ScriptVersion
-from ai_video_studio.assets.models import AssetManifest, AssetRecord
-from ai_video_studio.web.app import DEFAULT_PROJECTS_ROOT, create_app
-from ai_video_studio.web.jobs import JobManager
+from meldcut.phase1.models import ScriptVersion
+from meldcut.assets.models import AssetManifest, AssetRecord
+from meldcut.web.app import DEFAULT_PROJECTS_ROOT, create_app
+from meldcut.web.jobs import JobManager
 
 
 class WebProjectApiTests(unittest.TestCase):

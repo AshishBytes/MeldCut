@@ -10,11 +10,11 @@ from unittest.mock import MagicMock, patch
 
 from fastapi.testclient import TestClient
 
-from ai_video_studio.editor.service import EditorService, parse_reference_notes
-from ai_video_studio.projects.service import ProjectError
-from ai_video_studio.publishing.adapters import PublishResult, YouTubeShortsAdapter
-from ai_video_studio.publishing.service import DistributionService
-from ai_video_studio.web.app import create_app
+from meldcut.editor.service import EditorService, parse_reference_notes
+from meldcut.projects.service import ProjectError
+from meldcut.publishing.adapters import PublishResult, YouTubeShortsAdapter
+from meldcut.publishing.service import DistributionService
+from meldcut.web.app import create_app
 
 
 class EditorTests(unittest.TestCase):
@@ -88,7 +88,7 @@ class PublishingTests(unittest.TestCase):
                 privacy="private",
                 status="uploaded_private",
             )
-            with patch("ai_video_studio.publishing.service.get_adapter", return_value=mock_adapter):
+            with patch("meldcut.publishing.service.get_adapter", return_value=mock_adapter):
                 done = svc.execute_job(jobs[0].job_id)
                 self.assertEqual(done.status, "uploaded_private")
                 self.assertEqual(done.remote_id, "yt_123")

@@ -5,12 +5,12 @@ import unittest
 from pathlib import Path
 from uuid import uuid4
 
-from ai_video_studio.phase1.duration import estimate_duration
-from ai_video_studio.phase1.models import (
+from meldcut.phase1.duration import estimate_duration
+from meldcut.phase1.models import (
     ArtifactValidationError, FactCheckReport, ResearchPackage, ScriptVersion, SourceReference,
 )
-from ai_video_studio.phase1.services import FactCheckService, Phase1Error, ResearchService, ScriptService
-from ai_video_studio.projects.service import ProjectError, ProjectService
+from meldcut.phase1.services import FactCheckService, Phase1Error, ResearchService, ScriptService
+from meldcut.projects.service import ProjectError, ProjectService
 
 
 class Phase1Tests(unittest.TestCase):

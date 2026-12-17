@@ -1,12 +1,58 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "AI Video Studio Flow Prompt Package",
+  "title": "MeldCut Flow Prompt Package",
   "type": "object",
-  "required": ["prompt_package_id", "project_id", "scene_plan_id", "scene_plan_version", "version", "created_at", "prompts"],
+  "required": [
+    "prompt_package_id",
+    "project_id",
+    "scene_plan_id",
+    "scene_plan_version",
+    "version",
+    "created_at",
+    "prompts"
+  ],
   "properties": {
-    "prompt_package_id": {"type": "string", "format": "uuid"}, "project_id": {"type": "string", "format": "uuid"},
-    "scene_plan_id": {"type": "string", "format": "uuid"}, "scene_plan_version": {"type": "string"},
-    "version": {"type": "string"}, "created_at": {"type": "string"},
-    "prompts": {"type": "array", "items": {"type": "object", "required": ["prompt_id", "project_id", "scene_id", "shot_id", "prompt_version", "prompt_text", "aspect_ratio", "estimated_duration", "reference_assets", "continuity_instructions", "importance_score", "quality_tier", "generation_status"]}}
+    "prompt_package_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "project_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "scene_plan_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "scene_plan_version": {
+      "type": "string"
+    },
+    "version": {
+      "type": "string"
+    },
+    "created_at": {
+      "type": "string"
+    },
+    "prompts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "prompt_id",
+          "project_id",
+          "scene_id",
+          "shot_id",
+          "prompt_version",
+          "prompt_text",
+          "aspect_ratio",
+          "estimated_duration",
+          "reference_assets",
+          "continuity_instructions",
+          "importance_score",
+          "quality_tier",
+          "generation_status"
+        ]
+      }
+    }
   }
 }

@@ -2,7 +2,7 @@
 
 ## Goal and boundaries
 
-The web application is a local browser interface over AI Video Studio's existing Python services.
+The web application is a local browser interface over MeldCut's existing Python services.
 It does not replace the project manifest, artifact schemas, review events, CLI, VoiceStudio adapter,
 PyCaps adapter, Remotion composition, or FFmpeg pipeline. Browser actions call Python services
 directly; they do not invoke `studio` through a subprocess.

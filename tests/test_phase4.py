@@ -9,11 +9,11 @@ from pathlib import Path
 from unittest.mock import patch
 from uuid import uuid4
 
-from ai_video_studio.phase1.models import ScriptVersion
-from ai_video_studio.phase4.providers import ProviderResult, VoiceStudioProvider, split_narration
-from ai_video_studio.phase4.service import AudioService
-from ai_video_studio.budget.service import BudgetService
-from ai_video_studio.projects.service import ProjectError, ProjectService
+from meldcut.phase1.models import ScriptVersion
+from meldcut.phase4.providers import ProviderResult, VoiceStudioProvider, split_narration
+from meldcut.phase4.service import AudioService
+from meldcut.budget.service import BudgetService
+from meldcut.projects.service import ProjectError, ProjectService
 
 
 class FakeProbeResult:
@@ -75,8 +75,8 @@ class Phase4Tests(unittest.TestCase):
         empty = Path(self.temp.name) / "empty.wav"; empty.touch()
         with self.assertRaises(ProjectError): service.import_manual(self.project, empty, root=self.root)
 
-    @patch("ai_video_studio.phase4.inspection.subprocess.run", return_value=FakeProbeResult())
-    @patch("ai_video_studio.phase4.inspection.shutil.which", return_value="ffprobe")
+    @patch("meldcut.phase4.inspection.subprocess.run", return_value=FakeProbeResult())
+    @patch("meldcut.phase4.inspection.shutil.which", return_value="ffprobe")
     def test_ffprobe_metadata_and_actual_timeline(self, _which, _run):
         service = AudioService(); artifact = service.import_manual(self.project, self.source, root=self.root)
         self.assertEqual(artifact.technical_metadata.inspection_status, "valid")
@@ -88,7 +88,7 @@ class Phase4Tests(unittest.TestCase):
         self.assertEqual(timeline["timing_basis"], "actual_audio")
         self.assertEqual(timeline["shots"][0]["duration_seconds"], 4.0)
 
-    @patch("ai_video_studio.phase4.inspection.shutil.which", return_value=None)
+    @patch("meldcut.phase4.inspection.shutil.which", return_value=None)
     def test_missing_ffprobe_is_uninspectable_and_analysis_pending(self, _which):
         service = AudioService(); artifact = service.import_manual(self.project, self.source, root=self.root)
         self.assertEqual(artifact.technical_metadata.inspection_status, "uninspectable")
@@ -101,7 +101,7 @@ class Phase4Tests(unittest.TestCase):
     def test_explicit_ffprobe_environment_path_is_used(self):
         service = AudioService()
         with patch.dict(os.environ, {"AI_VIDEO_STUDIO_FFPROBE": str(self.source)}):
-            with patch("ai_video_studio.phase4.inspection.subprocess.run", return_value=FakeProbeResult()), patch("ai_video_studio.phase4.inspection.shutil.which", return_value=None):
+            with patch("meldcut.phase4.inspection.subprocess.run", return_value=FakeProbeResult()), patch("meldcut.phase4.inspection.shutil.which", return_value=None):
                 artifact = service.import_manual(self.project, self.source, root=self.root)
         self.assertEqual(artifact.technical_metadata.inspection_status, "valid")
 
@@ -111,8 +111,8 @@ class Phase4Tests(unittest.TestCase):
         aligned = service.align(self.project, artifact.audio_id, "001", self.root)
         self.assertEqual(aligned.analysis.status, "pending")
 
-    @patch("ai_video_studio.phase4.inspection.shutil.which", return_value="ffprobe")
-    @patch("ai_video_studio.phase4.inspection.subprocess.run", return_value=FakeProbeResult())
+    @patch("meldcut.phase4.inspection.shutil.which", return_value="ffprobe")
+    @patch("meldcut.phase4.inspection.subprocess.run", return_value=FakeProbeResult())
     def test_changed_audio_invalidates_timeline_and_alignment(self, _run, _which):
         service = AudioService(); artifact = service.import_manual(self.project, self.source, root=self.root)
         stored = self.project / artifact.relative_path; stored.write_bytes(b"changed-audio")
@@ -144,9 +144,9 @@ class Phase4Tests(unittest.TestCase):
 
         output = Path(self.temp.name) / "speech.wav"
         successful = _wav_response()
-        with patch("ai_video_studio.phase4.providers.urlopen", side_effect=[
+        with patch("meldcut.phase4.providers.urlopen", side_effect=[
             urllib.error.HTTPError("http://localhost", 503, "unavailable", {}, None), successful,
-        ]) as request, patch("ai_video_studio.phase4.providers.time.sleep"):
+        ]) as request, patch("meldcut.phase4.providers.time.sleep"):
             result = VoiceStudioProvider().synthesize("Hello there.", output, voice="narrator", speed=1.1, retries=1)
         self.assertEqual(result.status, "generated")
         self.assertEqual(result.metadata["retry_count"], 1)
@@ -159,7 +159,7 @@ class Phase4Tests(unittest.TestCase):
     def test_provider_splits_long_script_and_combines_wav_chunks(self):
         output = Path(self.temp.name) / "long-speech.wav"
         text = "A complete narration sentence. " * 160
-        with patch("ai_video_studio.phase4.providers.urlopen", side_effect=lambda *args, **kwargs: _wav_response()) as request:
+        with patch("meldcut.phase4.providers.urlopen", side_effect=lambda *args, **kwargs: _wav_response()) as request:
             result = VoiceStudioProvider().synthesize(text, output)
         self.assertGreater(result.metadata["chunk_count"], 1)
         self.assertEqual(request.call_count, result.metadata["chunk_count"])
@@ -169,11 +169,11 @@ class Phase4Tests(unittest.TestCase):
         with wave.open(str(output), "rb") as audio:
             self.assertGreater(audio.getnframes(), 9600)
 
-    @patch("ai_video_studio.phase4.inspection.shutil.which", return_value="ffprobe")
-    @patch("ai_video_studio.phase4.inspection.subprocess.run", return_value=FakeProbeResult())
-    @patch("ai_video_studio.assets.inspection.shutil.which", return_value="ffprobe")
-    @patch("ai_video_studio.assets.inspection.subprocess.run", return_value=FakeProbeResult())
-    @patch("ai_video_studio.phase4.providers.VoiceStudioProvider.synthesize")
+    @patch("meldcut.phase4.inspection.shutil.which", return_value="ffprobe")
+    @patch("meldcut.phase4.inspection.subprocess.run", return_value=FakeProbeResult())
+    @patch("meldcut.assets.inspection.shutil.which", return_value="ffprobe")
+    @patch("meldcut.assets.inspection.subprocess.run", return_value=FakeProbeResult())
+    @patch("meldcut.phase4.providers.VoiceStudioProvider.synthesize")
     def test_generation_is_checksum_bound_and_skips_matching_valid_result(self, synthesize, _asset_run, _asset_which, _audio_run, _audio_which):
         def write_audio(_text, destination, **kwargs):
             _write_wav(destination)
@@ -191,7 +191,7 @@ class Phase4Tests(unittest.TestCase):
         self.assertEqual(synthesize.call_count, 2)
         self.assertEqual(service.generation_status(self.project, self.root)["jobs"][-1]["status"], "complete")
 
-    @patch("ai_video_studio.phase4.providers.VoiceStudioProvider.synthesize", side_effect=ProjectError("VoiceStudio speech request failed with HTTP 503"))
+    @patch("meldcut.phase4.providers.VoiceStudioProvider.synthesize", side_effect=ProjectError("VoiceStudio speech request failed with HTTP 503"))
     def test_generation_failure_is_persisted_without_claiming_output(self, _synthesize):
         service = AudioService()
         with self.assertRaises(ProjectError):
@@ -201,9 +201,9 @@ class Phase4Tests(unittest.TestCase):
         self.assertIn("HTTP 503", jobs[-1]["error"])
         self.assertEqual(service.list(self.project, self.root), [])
 
-    @patch("ai_video_studio.phase4.inspection.shutil.which", return_value=None)
-    @patch("ai_video_studio.assets.inspection.shutil.which", return_value=None)
-    @patch("ai_video_studio.phase4.providers.VoiceStudioProvider.synthesize")
+    @patch("meldcut.phase4.inspection.shutil.which", return_value=None)
+    @patch("meldcut.assets.inspection.shutil.which", return_value=None)
+    @patch("meldcut.phase4.providers.VoiceStudioProvider.synthesize")
     def test_uninspectable_generation_is_preserved_and_not_regenerated(self, synthesize, _asset_which, _audio_which):
         def write_audio(_text, destination, **kwargs):
             _write_wav(destination)

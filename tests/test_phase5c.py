@@ -2,8 +2,8 @@ from __future__ import annotations
 
 import unittest
 
-from ai_video_studio.phase5b.fonts import resolve_font
-from ai_video_studio.projects.service import ProjectError
+from meldcut.phase5b.fonts import resolve_font
+from meldcut.projects.service import ProjectError
 
 
 class Phase5CTests(unittest.TestCase):

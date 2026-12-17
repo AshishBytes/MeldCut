@@ -34,7 +34,7 @@ const CaptionOverlay: React.FC<{ words: CaptionWord[]; style: CaptionStyle; fps:
     {lines.map((line, lineIndex) => <div key={lineIndex}>{line.map((word, index) => { const wordIndex = lineIndex * style.maxWordsPerLine + index; return <React.Fragment key={`${groupStart}-${wordIndex}`}><span style={{ color: groupStart + wordIndex === activeIndex ? style.highlightColor : style.color }}>{word.text}</span>{index < line.length - 1 ? " " : null}</React.Fragment>; })}</div>)}
   </div>;
 };
-export const StudioVertical: React.FC<StudioVerticalProps> = ({ title = "AI Video Studio", words = [], audioSrc, scenes, audioTracks = [], captionStyle }) => {
+export const StudioVertical: React.FC<StudioVerticalProps> = ({ title = "MeldCut", words = [], audioSrc, scenes, audioTracks = [], captionStyle }) => {
   const { fps } = useVideoConfig(); const style = { ...defaultCaptionStyle, ...captionStyle, maxWordsPerCaption: Math.max(1, captionStyle?.maxWordsPerCaption ?? defaultCaptionStyle.maxWordsPerCaption), maxWordsPerLine: Math.max(1, captionStyle?.maxWordsPerLine ?? defaultCaptionStyle.maxWordsPerLine) };
   return <AbsoluteFill style={{ backgroundColor: "#000" }}>
     {scenes.map((clip, index) => { const hasFade = clip.transition === "fade"; const overlap = hasFade && index > 0 ? Math.floor(transitionFrames / 2) : 0; const start = Math.max(0, clip.startFrame - overlap); const end = clip.endFrame + (hasFade && index < scenes.length - 1 ? Math.ceil(transitionFrames / 2) : 0); return <Sequence key={clip.shotId} from={start} durationInFrames={end - start}><Clip clip={{ ...clip, startFrame: start, endFrame: end }} fadeIn={hasFade && index > 0} fadeOut={hasFade && index < scenes.length - 1} /></Sequence>; })}

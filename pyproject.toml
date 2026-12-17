@@ -3,12 +3,12 @@ requires = ["setuptools>=68"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "ai-video-studio"
+name = "meldcut"
 version = "0.1.0"
-description = "Local-first AI Clipper, Reference-Driven AI Video Editor, and Multi-Channel/Multi-Platform Distribution Studio."
+description = "Local-first AI video creation, intelligent clipping, reference-driven editing and multi-platform publishing."
 readme = "README.md"
 requires-python = ">=3.11"
-authors = [{ name = "AI Video Studio" }]
+authors = [{ name = "MeldCut" }]
 dependencies = []
 
 [project.optional-dependencies]
@@ -20,7 +20,8 @@ web = [
 web-test = ["httpx>=0.27"]
 
 [project.scripts]
-studio = "ai_video_studio.cli.main:main"
+meldcut = "meldcut.cli.main:main"
+studio = "meldcut.cli.main:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]

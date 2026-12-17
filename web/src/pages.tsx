@@ -68,7 +68,7 @@ function DashboardPage({ projects, jobs, navigate, refreshKey }: PageProps) {
 
   return <div className="content-wrap dashboard-page">
     <SectionTitle
-      eyebrow="AI Video Studio"
+      eyebrow="MeldCut"
       title={<>Clip, Edit &amp; <GradientText>Distribute Everywhere</GradientText></>}
       description="Turn live OBS streams, VODs, raw footage, and scripts into vertical shorts—then syndicate across YouTube Shorts, Reels, and X."
       actions={<StarBorderButton icon={<Sparkles size={14} />} onClick={() => navigate("clipper")}>Open AI Clipper</StarBorderButton>}

@@ -11,15 +11,15 @@ FFprobe must be installed separately for technical media inspection and renderin
 Executable resolution order:
 
 1. `PATH` (`ffmpeg` and `ffprobe`).
-2. `AI_VIDEO_STUDIO_FFMPEG` and `AI_VIDEO_STUDIO_FFPROBE` environment variables.
+2. `MELDCUT_FFMPEG` and `MELDCUT_FFPROBE` environment variables (`AI_VIDEO_STUDIO_*` fallback supported).
 3. `config/media-tools.json` `ffmpeg_path` and `ffprobe_path` values.
 
 PATH is checked first. If a tool is not on PATH, set an absolute path in PowerShell; the environment
 value is checked before the JSON config value:
 
 ```powershell
-$env:AI_VIDEO_STUDIO_FFMPEG = 'C:\Tools\ffmpeg\bin\ffmpeg.exe'
-$env:AI_VIDEO_STUDIO_FFPROBE = 'C:\Tools\ffmpeg\bin\ffprobe.exe'
+$env:MELDCUT_FFMPEG = 'C:\Tools\ffmpeg\bin\ffmpeg.exe'
+$env:MELDCUT_FFPROBE = 'C:\Tools\ffmpeg\bin\ffprobe.exe'
 studio render status gps-explainer
 ```
 

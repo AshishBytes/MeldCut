@@ -1,0 +1,17 @@
+# MeldCut Rebranding Checklist
+- [x] Phase 1: Baseline (115/116 pass; gitignore `outputs/` fix) + git grep
+- [x] Phase 2: Python package `src/meldcut` + `pyproject.toml` + shim
+- [x] Phase 3: CLI `prog="meldcut"` + `studio` legacy compat
+- [x] Phase 4: Reconciled `0.1.0` package vs `0.2.0` API (no bump/tag)
+- [x] Phase 5: FastAPI title + `/api/health` -> `MeldCut`
+- [x] Phase 6: `start.bat` / `share.bat` / `share_web.ps1` + `pip install -e`
+- [x] Phase 7: `MELDCUT_*` env vars + legacy `AI_VIDEO_STUDIO_*` fallback
+- [x] Phase 8: Frontend visible branding (`Meld<span>Cut</span>`, titles, copy)
+- [x] Phase 9: Theme key `meldcut-theme` -> `studio-theme` fallback
+- [x] Phase 10: SVG/PNG/ICO/social brand assets + `BrandSymbol` component
+- [x] Phase 11: npm `meldcut-remotion` + default title `MeldCut` (`StudioVertical` kept)
+- [x] Phase 12: Schemas titles/descriptions (fields/IDs/workspaces untouched)
+- [x] Phase 13: Vite proxy `8765` -> `8766` + `MELDCUT_API_URL` override
+- [x] Phase 14: Docs + `BRANDING.md` + `MIGRATION_TO_MELDCUT.md`
+- [x] Phase 15: Concise `README.md` with Mermaid architecture diagram
+- [x] Phase 16: GitHub rename `MeldCut` + remote + Visual QA + Final Audit

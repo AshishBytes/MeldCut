@@ -1,22 +1,121 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "AI Video Studio Script Version",
+  "title": "MeldCut Script Version",
   "type": "object",
-  "required": ["script_id", "project_id", "version", "title", "topic", "language", "audience", "tone", "hook", "narration_text", "word_count", "estimated_duration", "duration_assumptions", "research_references", "uncertain_claims", "fact_check_status", "workflow_status", "approval_status", "created_at", "revision_history"],
+  "required": [
+    "script_id",
+    "project_id",
+    "version",
+    "title",
+    "topic",
+    "language",
+    "audience",
+    "tone",
+    "hook",
+    "narration_text",
+    "word_count",
+    "estimated_duration",
+    "duration_assumptions",
+    "research_references",
+    "uncertain_claims",
+    "fact_check_status",
+    "workflow_status",
+    "approval_status",
+    "created_at",
+    "revision_history"
+  ],
   "properties": {
-    "script_id": {"type": "string", "format": "uuid"},
-    "project_id": {"type": "string", "format": "uuid"},
-    "version": {"pattern": "^[0-9]{3}$"},
-    "title": {"type": "string"}, "topic": {"type": "string"}, "language": {"type": "string"},
-    "audience": {"type": "string"}, "tone": {"type": "string"}, "hook": {"type": "string"},
-    "narration_text": {"type": "string"}, "word_count": {"type": "integer", "minimum": 0},
-    "estimated_duration": {"type": ["object", "null"]},
-    "duration_assumptions": {"type": "array", "items": {"type": "string"}},
-    "research_references": {"type": "array", "items": {"type": "string"}},
-    "uncertain_claims": {"type": "array", "items": {"type": "string"}},
-    "fact_check_status": {"enum": ["not_started", "fact_check_pending", "fact_check_complete"]},
-    "workflow_status": {"enum": ["draft_created", "revision_required", "awaiting_approval", "approved", "rejected"]},
-    "approval_status": {"enum": ["pending", "approved", "rejected"]},
-    "created_at": {"type": "string"}, "revision_history": {"type": "array", "items": {"type": "string"}}
+    "script_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "project_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "version": {
+      "pattern": "^[0-9]{3}$"
+    },
+    "title": {
+      "type": "string"
+    },
+    "topic": {
+      "type": "string"
+    },
+    "language": {
+      "type": "string"
+    },
+    "audience": {
+      "type": "string"
+    },
+    "tone": {
+      "type": "string"
+    },
+    "hook": {
+      "type": "string"
+    },
+    "narration_text": {
+      "type": "string"
+    },
+    "word_count": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "estimated_duration": {
+      "type": [
+        "object",
+        "null"
+      ]
+    },
+    "duration_assumptions": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "research_references": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "uncertain_claims": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "fact_check_status": {
+      "enum": [
+        "not_started",
+        "fact_check_pending",
+        "fact_check_complete"
+      ]
+    },
+    "workflow_status": {
+      "enum": [
+        "draft_created",
+        "revision_required",
+        "awaiting_approval",
+        "approved",
+        "rejected"
+      ]
+    },
+    "approval_status": {
+      "enum": [
+        "pending",
+        "approved",
+        "rejected"
+      ]
+    },
+    "created_at": {
+      "type": "string"
+    },
+    "revision_history": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
   }
 }

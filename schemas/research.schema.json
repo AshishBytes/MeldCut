@@ -1,20 +1,86 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "AI Video Studio Research Package",
+  "title": "MeldCut Research Package",
   "type": "object",
-  "required": ["research_id", "project_id", "topic", "research_date", "language", "research_questions", "findings", "factual_claims", "source_ids", "conflicting_information", "uncertainties", "research_status"],
+  "required": [
+    "research_id",
+    "project_id",
+    "topic",
+    "research_date",
+    "language",
+    "research_questions",
+    "findings",
+    "factual_claims",
+    "source_ids",
+    "conflicting_information",
+    "uncertainties",
+    "research_status"
+  ],
   "properties": {
-    "research_id": {"type": "string", "format": "uuid"},
-    "project_id": {"type": "string", "format": "uuid"},
-    "topic": {"type": "string", "minLength": 1},
-    "research_date": {"type": "string"},
-    "language": {"type": "string", "minLength": 1},
-    "research_questions": {"type": "array", "items": {"type": "string"}},
-    "findings": {"type": "array", "items": {"type": "string"}},
-    "factual_claims": {"type": "array", "items": {"type": "object", "required": ["claim_id", "statement"]}},
-    "source_ids": {"type": "array", "items": {"type": "string"}},
-    "conflicting_information": {"type": "array", "items": {"type": "string"}},
-    "uncertainties": {"type": "array", "items": {"type": "string"}},
-    "research_status": {"enum": ["research_pending", "research_complete"]}
+    "research_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "project_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "topic": {
+      "type": "string",
+      "minLength": 1
+    },
+    "research_date": {
+      "type": "string"
+    },
+    "language": {
+      "type": "string",
+      "minLength": 1
+    },
+    "research_questions": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "findings": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "factual_claims": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "claim_id",
+          "statement"
+        ]
+      }
+    },
+    "source_ids": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "conflicting_information": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "uncertainties": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "research_status": {
+      "enum": [
+        "research_pending",
+        "research_complete"
+      ]
+    }
   }
 }

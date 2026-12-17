@@ -124,3 +124,13 @@ entry's status when superseding a decision; do not silently reverse it.
   generation. Credentials are environment-only; remote endpoints require HTTPS and a key. Pitch is
   not exposed by the documented endpoint.
 - **Status:** Active.
+
+## Rebrand to MeldCut, Version Reconciliation, and Vite Proxy Port (2026-12-17)
+
+- **Decision:** Rebrand the Python package/CLI/app to `meldcut` / `MeldCut` while preserving `studio`,
+  `ai_video_studio`, `AI_VIDEO_STUDIO_*`, `studio-theme`, and `StudioVertical` compatibility.
+  Keep package version `0.1.0` (`pyproject.toml`, `meldcut.__version__`) and FastAPI API version
+  `0.2.0` (`FastAPI(title="MeldCut", version="0.2.0")`) independent—`0.2.0` was introduced with the
+  web API and no bump or tag is created during rebranding. Update `web/vite.config.ts` API proxy from
+  stale `8765` to `8766` (matching `start.bat`) with `MELDCUT_API_URL` env override.
+- **Status:** Active.

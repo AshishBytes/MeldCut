@@ -4,10 +4,10 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from ai_video_studio.cli.main import main
-from ai_video_studio.core.config import ConfigError, load_json_config
-from ai_video_studio.projects.models import ProjectManifest
-from ai_video_studio.projects.service import REQUIRED_MANIFEST_FIELDS, ProjectError, ProjectService
+from meldcut.cli.main import main
+from meldcut.core.config import ConfigError, load_json_config
+from meldcut.projects.models import ProjectManifest
+from meldcut.projects.service import REQUIRED_MANIFEST_FIELDS, ProjectError, ProjectService
 
 
 class ProjectServiceTests(unittest.TestCase):
@@ -33,7 +33,7 @@ class ProjectServiceTests(unittest.TestCase):
             def review(self, *args, **kwargs):
                 return {"transition_id": "transition-only-id"}
 
-        with patch("ai_video_studio.cli.main.FlowPromptService", return_value=StubFlowService()), \
+        with patch("meldcut.cli.main.FlowPromptService", return_value=StubFlowService()), \
              patch("builtins.print") as output:
             result = main(["flow", "review", "demo", "shot-001", "--status", "reviewing",
                            "--notes", "Review started.", "--root", str(self.root)])

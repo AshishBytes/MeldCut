@@ -4,10 +4,10 @@ import unittest
 from pathlib import Path
 from uuid import uuid4
 
-from ai_video_studio.assets.inspection import inspect_media
-from ai_video_studio.assets.service import AssetService
-from ai_video_studio.budget.service import BudgetService
-from ai_video_studio.projects.service import ProjectError, ProjectService
+from meldcut.assets.inspection import inspect_media
+from meldcut.assets.service import AssetService
+from meldcut.budget.service import BudgetService
+from meldcut.projects.service import ProjectError, ProjectService
 
 class Phase3Tests(unittest.TestCase):
     def setUp(self):

@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 64" fill="none">
+  <rect x="2" y="2" width="60" height="60" rx="14" fill="#0D0D11" stroke="#27272F" stroke-width="2"/>
+  <path d="M15 47V17H22.5L32 31.5L41.5 17H49V26.5L41.5 31.5V27.5L32 41.5L22.5 27.5V47H15Z" fill="#F5F5F7"/>
+  <path d="M41.5 35.5L49 30.5V47H41.5V35.5Z" fill="#7D90FF"/>
+  <rect x="15" y="51" width="34" height="3" rx="1.5" fill="#7D90FF"/>
+  <text x="78" y="43" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="34" font-weight="800" letter-spacing="-1" fill="#F5F5F7">Meld<tspan fill="#7D90FF">Cut</tspan></text>
+</svg>
