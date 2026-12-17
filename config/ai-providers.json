@@ -1,0 +1,57 @@
+{
+  "schema_version": 1,
+  "default_task_routes": {
+    "understand_audio": {
+      "provider": "gemini",
+      "model": "gemini-2.5-flash"
+    },
+    "score_virality": {
+      "provider": "gemini",
+      "model": "gemini-2.5-flash"
+    },
+    "plan_edit": {
+      "provider": "claude",
+      "model": "claude-sonnet-4-20250514"
+    },
+    "critic_review": {
+      "provider": "claude",
+      "model": "claude-sonnet-4-20250514"
+    }
+  },
+  "retry_backoff_minutes": [3, 6, 12, 20, 30],
+  "providers": {
+    "gemini": {
+      "enabled": true,
+      "kind": "cloud",
+      "api_key_env": "GEMINI_API_KEY",
+      "supports_audio_input": true,
+      "default_model": "gemini-2.5-flash",
+      "notes": "Recommended for multimodal audio understanding, speaker diarization, and virality scoring."
+    },
+    "claude": {
+      "enabled": true,
+      "kind": "cloud",
+      "api_key_env": "ANTHROPIC_API_KEY",
+      "supports_audio_input": false,
+      "default_model": "claude-sonnet-4-20250514",
+      "notes": "Recommended for storyboard planning, edit rulebooks, and critic QA."
+    },
+    "openai": {
+      "enabled": false,
+      "kind": "cloud",
+      "api_key_env": "OPENAI_API_KEY",
+      "supports_audio_input": true,
+      "default_model": "gpt-4o-mini",
+      "notes": "Optional cloud alternative for planning, scoring, or multimodal audio."
+    },
+    "ollama": {
+      "enabled": false,
+      "kind": "local",
+      "base_url": "http://127.0.0.1:11434",
+      "base_url_env": "OLLAMA_BASE_URL",
+      "supports_audio_input": false,
+      "default_model": "llama3.1:8b",
+      "notes": "Local LLM endpoint for offline planning, titling, and critic scoring."
+    }
+  }
+}

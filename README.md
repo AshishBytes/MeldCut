@@ -1,29 +1,18 @@
 # AI Video Studio
 
-AI Video Studio is a CLI-first Python workspace for producing vertical short-form videos. It keeps
-project files, research, versioned narration, scene plans, manually generated clips, generated or imported audio,
-FFmpeg renders, subtitles, and quality reports organized under one project manifest.
+**AI Video Studio** is a local-first Python + React/FastAPI workspace for **Live & VOD AI Clipping**, **Reference-Driven AI Video Editing**, **Scripted Vertical Production**, and **Multi-Channel / Multi-Platform Distribution** (**YouTube Shorts → Instagram Reels → X**).
 
-The Python CLI validates and orchestrates deterministic file operations. Codex skills perform
-optional research, narration writing, fact checking, scene planning, and prompt writing. Approved
-narration can be generated through the VoiceStudio desktop app's documented local API. Google Flow
-prompt submission and generation remain manual because Flow has no supported public generation API
-for this CLI.
+## Key Capabilities
+
+- **Live & VOD AI Clipper**: OBS WebSocket & 90s Replay Buffer integration, adaptive Shout / Chat-spike / Hotkey triggers, `yt-dlp` & local VOD ingest, pause-snapped cutting (`>= 0.25s`), configurable multimodal AI scoring/captions, `-14 LUFS` loudness normalization, and 9:16 split-screen FFmpeg rendering.
+- **Reference-Driven AI Editor**: Workspaces with `raw_footage/`, `references/NOTES.txt`, `b_rolls/`, and `STYLE_RULES.md`, enforcing Storyboard Approval → Critic Gate (`>= 9.7/10`, `0` blockers) → Human Approval.
+- **Multi-Channel & Multi-Platform Distribution**: Manage multiple channels (`config/channels.json`), choose AI providers per task (`config/ai-providers.json` across Gemini, Claude, OpenAI, Ollama), and syndicate to **YouTube Shorts (Private-first)**, **Instagram Reels**, and **X**.
+- **Scripted Studio Pipeline**: Deterministic CLI (`studio`) and browser workspace for research, versioned script approval, VoiceStudio TTS, manual Google Flow lifecycle, PyCaps word timings, and Remotion 1080×1920 rendering.
 
 ## Browser workspace
 
-The repository also includes a local React/FastAPI workspace for project selection, existing
-artifact review, script versioning, VoiceStudio narration, Flow lifecycle records, media review,
-manual scene-plan editing, deterministic Flow prompt drafts, PyCaps captions, supported timeline
-cuts/fades, and Remotion rendering/export. It preserves the
-CLI and project artifacts. It does not bundle an LLM or automate Google Flow, and it does not yet
-provide a full multitrack nonlinear editor.
-
-Install Python 3.11+, Node.js with npm, and (for media operations) FFmpeg/FFprobe. Double-click
-[`start.bat`](start.bat); it prepares the web dependencies if needed, builds the frontend, starts the
-local server, and opens [http://127.0.0.1:8766](http://127.0.0.1:8766). The server binds to loopback.
-See [web application status](docs/web-app/IMPLEMENTATION_STATUS.md) for supported features and
-remaining work.
+Double-click [`start.bat`](start.bat) to prepare dependencies, build the React frontend, start the FastAPI server on loopback, and open [http://127.0.0.1:8766](http://127.0.0.1:8766).
+Run `.\.venv\Scripts\studio.exe doctor` (or open **Channels & AI** in the UI) to verify Python, FFmpeg/FFprobe, NVIDIA GPU, PyCaps, Remotion, and `.env` API keys.
 
 ## Install
 

@@ -1,11 +1,8 @@
 # Project state and session handoff
 
-**Last updated:** 2026-11-11 (Asia/Kolkata)
-**Development phase:** CLI/render foundation complete; local browser MVP implemented alongside it.
-**Last completed milestone:** Local React/FastAPI workspace with persistent jobs, browser citation
-entry and claim-by-claim fact-check approval, versioned Remotion music/SFX mixes, editable
-checksum-bound caption timings, reusable shared caption presets, and an in-place view of the
-existing GPS project; the full web platform remains in progress.
+**Last updated:** 2026-12-17 (Asia/Kolkata)
+**Development phase:** Unified AI Clipper, Reference-Driven AI Editor, and Multi-Channel/Multi-Platform Distribution integrated in-place alongside the existing CLI and web workspace.
+**Last completed milestone:** Configurable AI provider routing, multi-channel registry, `-14 LUFS` loudness normalization, `studio doctor`, Live/VOD AI Clipper + 9:16 split-screen renderer, Reference-Driven AI Editor (`>= 9.7` critic gate), Multi-Platform Distribution (YouTube Shorts Private-first, Instagram Reels, X), and modular React UI pages (`web/src/pages/`).
 **Current implementation status:** Research, script approval, scene planning, Flow prompt/lifecycle,
 asset management, VoiceStudio/manual audio, versioned Remotion music/SFX mixes, PyCaps caption timing
 correction and styling, FFmpeg rendering, subtitles, technical QA, and Remotion rendering are implemented. Flow

@@ -1,0 +1,54 @@
+{
+  "schema_version": 1,
+  "replay_buffer_seconds": 90,
+  "pre_seconds": 38,
+  "post_seconds": 14,
+  "hotkey_clip_seconds": 50,
+  "merge_cooldown_seconds": 40,
+  "raw_retention_days": 7,
+  "pause_snap_min_seconds": 0.25,
+  "shout": {
+    "baseline_window_seconds": 180,
+    "delta_db": 13.0,
+    "floor_db": -13.0,
+    "speaking_threshold_db": -30.0,
+    "min_sustained_seconds": 1.0
+  },
+  "chat": {
+    "bucket_seconds": 10,
+    "baseline_window_seconds": 180,
+    "multiplier": 2.5,
+    "min_messages": 5,
+    "warmup_seconds": 300,
+    "delay_offset_seconds": 12,
+    "hype_words": ["clip", "clip it", "lol", "omg", "😂", "🤣"],
+    "hype_min_count": 4,
+    "hype_min_ratio": 0.333
+  },
+  "looks": [
+    {
+      "look_id": "neon_hype",
+      "name": "Neon Hype",
+      "font": "Montserrat-ExtraBold",
+      "text_color": "#FFFFFF",
+      "highlight_color": "#FACC15",
+      "zoom": 1.05
+    },
+    {
+      "look_id": "clean_bold",
+      "name": "Clean Bold",
+      "font": "Inter-Black",
+      "text_color": "#F8FAFC",
+      "highlight_color": "#38BDF8",
+      "zoom": 1.02
+    },
+    {
+      "look_id": "minimal_amber",
+      "name": "Minimal Amber",
+      "font": "Poppins-Bold",
+      "text_color": "#FFFBEB",
+      "highlight_color": "#FB923C",
+      "zoom": 1.0
+    }
+  ]
+}

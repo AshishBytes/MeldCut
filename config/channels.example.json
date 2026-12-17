@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "channels": [
+    {
+      "channel_id": "default",
+      "name": "Default Channel",
+      "handle": "@yourhandle",
+      "language": "English",
+      "caption_language": "English",
+      "style_rules_path": "",
+      "caption_preset": "default",
+      "facecam_crop": null,
+      "target_platforms": ["youtube_shorts"],
+      "upload_policy": {
+        "privacy": "private",
+        "min_score": 6.0,
+        "max_daily_uploads": 70,
+        "bandwidth_cap_mbps": 6.0,
+        "require_human_review": true
+      },
+      "enabled": true
+    }
+  ]
+}

@@ -1,109 +1,29 @@
 import { useEffect, useState } from "react";
-import type { ReactNode } from "react";
 import {
-  Activity, ArrowDown, ArrowRight, ArrowUp, AudioLines, BadgeCheck, BookOpen, Captions,
+  Activity, ArrowDown, ArrowRight, ArrowUp, AudioLines, BadgeCheck, Captions,
   Check, ChevronDown, CircleHelp, Clock3, Clapperboard, Download, ExternalLink,
-  FileText, Film, FolderKanban, FolderOpen, Library, LoaderCircle, MoreHorizontal, Music2, PanelsTopLeft,
-  Pencil, Play, Plus, RefreshCw, Search, ShieldCheck, Sparkles, Upload, WandSparkles, X,
+  FileText, Film, FolderOpen, Library, LoaderCircle, MoreHorizontal, Music2, PanelsTopLeft,
+  Pencil, Play, Plus, RefreshCw, Search, ShieldCheck, Sparkles, WandSparkles, X,
 } from "lucide-react";
 import { api, downloadPost, jsonBody, readableError } from "./api";
-
-type Toast = { kind: "success" | "error" | "info"; text: string };
-type Project = { slug: string; name: string; status?: string; production_status?: string; current_stage?: string; output_count?: number; latest_output?: string; modified_at?: string; workflow_status?: any; error?: string };
-type Job = { job_id: string; project_slug: string; kind: string; status: string; progress?: number; message?: string; error?: string; updated_at: string; result?: any };
-type LoadedResource<T> = { url: string; value: T };
-type FailedResource = { url: string; message: string };
-type PageProps = {
-  section: string; slug: string; project: any; projects: Project[]; jobs: Job[]; refreshKey: number;
-  busy: boolean; navigate: (path: string) => void; refresh: () => void;
-  run: <T>(operation: () => Promise<T>, success?: string) => Promise<T | undefined>;
-  watchJob: (job: Job) => void; setToast: (toast: Toast | null) => void;
-};
-type Resource<T> = { data: T | null; loading: boolean; error: string | null; reload: () => void };
-type ScriptBuffer = { title: string; topic: string; narration_text: string; language: string; audience: string; tone: string; hook: string; updated_at?: string | null };
-
-function useResource<T>(url: string | null, refreshKey: number): Resource<T> {
-  const [loaded, setLoaded] = useState<LoadedResource<T> | null>(null);
-  const [loading, setLoading] = useState(false);
-  const [failure, setFailure] = useState<FailedResource | null>(null);
-  const [localVersion, setLocalVersion] = useState(0);
-  useEffect(() => {
-    if (!url) return;
-    let current = true;
-    setLoading(true);
-    api<T>(url).then((value) => { if (current) { setLoaded({ url, value }); setFailure(null); } })
-      .catch((reason) => { if (current) setFailure({ url, message: readableError(reason) }); })
-      .finally(() => { if (current) setLoading(false); });
-    return () => { current = false; };
-  }, [url, refreshKey, localVersion]);
-  return {
-    data: loaded?.url === url ? loaded.value : null,
-    loading: loading && loaded?.url !== url,
-    error: failure?.url === url ? failure.message : null,
-    reload: () => setLocalVersion((value) => value + 1),
-  };
-}
-
-function SectionTitle({ eyebrow, title, description, actions }: { eyebrow?: string; title: string; description?: string; actions?: ReactNode }) {
-  return <div className="section-title-row"><div>{eyebrow && <div className="eyebrow">{eyebrow}</div>}<h1>{title}</h1>{description && <p>{description}</p>}</div>{actions && <div className="section-title-actions">{actions}</div>}</div>;
-}
-
-function Panel({ title, subtitle, actions, children, className = "" }: { title?: string; subtitle?: string; actions?: ReactNode; children: ReactNode; className?: string }) {
-  return <section className={`panel ${className}`}><div className="panel-head">{(title || subtitle) && <div>{title && <h2>{title}</h2>}{subtitle && <p>{subtitle}</p>}</div>}{actions && <div className="panel-actions">{actions}</div>}</div>{children}</section>;
-}
-
-function Button({ children, variant = "secondary", icon, disabled, onClick, type = "button", title }: { children: ReactNode; variant?: "primary" | "secondary" | "quiet" | "danger"; icon?: ReactNode; disabled?: boolean; onClick?: () => void; type?: "button" | "submit"; title?: string }) {
-  return <button type={type} title={title} disabled={disabled} onClick={onClick} className={`button ${variant}`}>{icon}{children}</button>;
-}
-
-function Badge({ children, tone = "neutral" }: { children: ReactNode; tone?: "green" | "blue" | "amber" | "red" | "neutral" }) {
-  return <span className={`badge ${tone}`}><span className="badge-dot" />{children}</span>;
-}
-
-function EmptyState({ icon, title, detail, action }: { icon?: ReactNode; title: string; detail: string; action?: ReactNode }) {
-  return <div className="empty-state"><div className="empty-icon">{icon || <FolderOpen size={20} />}</div><h3>{title}</h3><p>{detail}</p>{action && <div>{action}</div>}</div>;
-}
-
-function Loading({ label = "Loading workspace" }: { label?: string }) {
-  return <div className="loading-row"><LoaderCircle size={16} className="spin" />{label}</div>;
-}
-
-function TextInput({ label, value, onChange, placeholder, type = "text", help }: { label: string; value: string | number; onChange: (value: string) => void; placeholder?: string; type?: string; help?: string }) {
-  return <label className="field"><span>{label}</span><input type={type} value={value} placeholder={placeholder} onChange={(event) => onChange(event.target.value)} />{help && <small>{help}</small>}</label>;
-}
-
-function SelectInput({ label, value, onChange, options }: { label: string; value: string; onChange: (value: string) => void; options: Array<[string, string]> }) {
-  return <label className="field"><span>{label}</span><div className="select-wrap"><select value={value} onChange={(event) => onChange(event.target.value)}>{options.map(([key, text]) => <option key={key} value={key}>{text}</option>)}</select><ChevronDown size={14} /></div></label>;
-}
-
-function FilePicker({ accept, multiple, onFiles, label = "Choose file" }: { accept: string; multiple?: boolean; onFiles: (files: FileList) => void; label?: string }) {
-  return <label className="button secondary file-picker"><Upload size={15} />{label}<input type="file" accept={accept} multiple={multiple} onChange={(event) => event.target.files?.length && onFiles(event.target.files)} /></label>;
-}
-
-function formatDate(value?: string) {
-  if (!value) return "—";
-  const date = new Date(value);
-  return Number.isNaN(date.getTime()) ? value : date.toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" });
-}
-
-function formatDuration(seconds?: number) {
-  if (!seconds || !Number.isFinite(seconds)) return "—";
-  const whole = Math.round(seconds);
-  return `${Math.floor(whole / 60)}:${String(whole % 60).padStart(2, "0")}`;
-}
-
-function toneFor(status?: string): "green" | "blue" | "amber" | "red" | "neutral" {
-  if (["complete", "approved", "valid", "ready"].includes(status || "")) return "green";
-  if (["running", "rendering", "reviewing", "downloaded"].includes(status || "")) return "blue";
-  if (["blocked", "failed", "rejected", "invalid"].includes(status || "")) return "red";
-  if (["pending", "queued", "unreviewed", "planned"].includes(status || "")) return "amber";
-  return "neutral";
-}
+import { AIEditorPage } from "./pages/AIEditorPage";
+import { ChannelsAIPage } from "./pages/ChannelsAIPage";
+import { ClipperPage } from "./pages/ClipperPage";
+import { DistributionPage } from "./pages/DistributionPage";
+import {
+  Badge, Button, EmptyState, FilePicker, Loading, Panel, SectionTitle, SelectInput, TextInput,
+  formatDate, formatDuration, toneFor, useResource,
+} from "./ui";
+import type { Job, PageProps, Project, ScriptBuffer, Toast } from "./ui";
 
 export function PageRouter(props: PageProps) {
   const { section, slug } = props;
   if (section === "dashboard" && !slug) return <DashboardPage {...props} />;
   if (section === "projects" && !slug) return <ProjectsPage {...props} />;
+  if (section === "clipper" && !slug) return <ClipperPage {...props} />;
+  if (section === "ai-editor" && !slug) return <AIEditorPage {...props} />;
+  if (section === "distribute" && !slug) return <DistributionPage {...props} />;
+  if (section === "channels-ai" && !slug) return <ChannelsAIPage {...props} />;
   if (section === "jobs" && !slug) return <JobsPage {...props} />;
   if (section === "settings" && !slug) return <GlobalSettingsPage {...props} />;
   if (!slug) return <ProjectRequired {...props} />;
@@ -135,32 +55,60 @@ function ProjectRequired({ projects, navigate }: PageProps) {
   return <div className="content-wrap"><SectionTitle eyebrow="Workspace" title="Choose a project" description="Production tools are scoped to one project so assets and jobs remain isolated." /><div className="project-picker-grid">{projects.slice(0, 8).map((item) => <button key={item.slug} className="project-pick-card" onClick={() => navigate(`${item.slug}/overview`)}><div className="project-card-icon"><Film size={19} /></div><div><b>{item.name}</b><span>{item.slug}</span></div><ArrowRight size={16} /></button>)}</div></div>;
 }
 
-function DashboardPage({ projects, jobs, navigate }: PageProps) {
+function DashboardPage({ projects, jobs, navigate, refreshKey }: PageProps) {
   const active = projects.filter((item) => item.status !== "archived");
   const recent = [...jobs].slice(0, 4);
+  const doctorRes = useResource<any>("/doctor", refreshKey);
+  const clipsRes = useResource<any>("/clipper/clips", refreshKey);
+  const doctorOverall = doctorRes.data?.overall || "checking";
+  const clipCount = (clipsRes.data?.clips || []).length;
+
   return <div className="content-wrap dashboard-page">
-    <SectionTitle eyebrow="Tuesday, November 10" title="Good to see you" description="Pick up where you left off or start a new production." actions={<Button variant="primary" icon={<Plus size={16} />} onClick={() => navigate("projects?new=1")}>New project</Button>} />
+    <SectionTitle
+      eyebrow="AI Video Studio"
+      title="What do you want to do?"
+      description="Clip live streams or VODs, edit long-form & Reels with AI, or distribute across multiple channels and platforms."
+      actions={<Button variant="primary" icon={<Plus size={16} />} onClick={() => navigate("clipper")}>Open AI Clipper</Button>}
+    />
     <div className="metric-grid">
-      <div className="metric-card"><div className="metric-label">Active projects</div><div className="metric-value">{active.length}</div><div className="metric-note"><FolderKanban size={14} /> In this workspace</div></div>
-      <div className="metric-card"><div className="metric-label">Jobs in progress</div><div className="metric-value">{jobs.filter((item) => ["running", "queued"].includes(item.status)).length}</div><div className="metric-note"><Activity size={14} /> Background operations</div></div>
-      <div className="metric-card"><div className="metric-label">Ready to export</div><div className="metric-value">{active.filter((item) => (item.output_count || 0) > 0).length}</div><div className="metric-note"><BadgeCheck size={14} /> Existing video outputs</div></div>
+      <button className="metric-card" style={{ textAlign: "left", cursor: "pointer" }} onClick={() => navigate("clipper")}>
+        <div className="metric-label">1 · Live & VOD</div>
+        <div className="metric-value">AI Clipper</div>
+        <div className="metric-note"><Sparkles size={14} /> {clipCount} clip(s) · OBS, URLs & uploads</div>
+      </button>
+      <button className="metric-card" style={{ textAlign: "left", cursor: "pointer" }} onClick={() => navigate("ai-editor")}>
+        <div className="metric-label">2 · References & Critic</div>
+        <div className="metric-value">AI Editor</div>
+        <div className="metric-note"><Film size={14} /> Style rules, B-rolls & 9.7+ QA</div>
+      </button>
+      <button className="metric-card" style={{ textAlign: "left", cursor: "pointer" }} onClick={() => navigate("distribute")}>
+        <div className="metric-label">3 · Multi-Platform</div>
+        <div className="metric-value">Distribute</div>
+        <div className="metric-note"><Download size={14} /> YouTube Shorts, Reels & X</div>
+      </button>
     </div>
     <div className="dashboard-columns">
-      <Panel title="Recent projects" subtitle="Your latest production work" actions={<Button variant="quiet" onClick={() => navigate("projects")}>View all <ArrowRight size={14} /></Button>}>
-        {active.length ? <div className="project-list">{active.slice(0, 5).map((item) => <ProjectRow key={item.slug} project={item} navigate={navigate} />)}</div> : <EmptyState title="No projects yet" detail="Create a project to begin working with scripts, media and renders." action={<Button variant="primary" icon={<Plus size={15} />} onClick={() => navigate("projects?new=1")}>Create project</Button>} />}
+      <Panel title="Channels, AI Brain & Doctor" subtitle="Manage your channels, pick Gemini/Claude/Ollama, and check GPU/FFmpeg" actions={<Button variant="quiet" onClick={() => navigate("channels-ai")}>Open Setup <ArrowRight size={14} /></Button>}>
+        <div className="provider-row">
+          <div className="provider-mini">
+            <div className={`provider-light ${doctorOverall === "ok" ? "green" : doctorOverall === "warn" ? "amber" : "gray"}`} />
+            <div><b>System Doctor</b><span>FFmpeg, GPU, PyCaps, Remotion & AI keys</span></div>
+          </div>
+          <Badge tone={doctorOverall === "ok" ? "green" : "amber"}>{doctorOverall.toUpperCase()}</Badge>
+        </div>
+        <div className="provider-row">
+          <div className="provider-mini">
+            <div className="provider-light green" />
+            <div><b>Studio Projects</b><span>{active.length} existing scripted explainer project(s)</span></div>
+          </div>
+          <Button onClick={() => navigate("projects")}>View Projects</Button>
+        </div>
       </Panel>
       <Panel title="Recent activity" subtitle="Persistent local jobs" actions={<Button variant="quiet" onClick={() => navigate("jobs")}>Open job manager <ArrowRight size={14} /></Button>}>
-        {recent.length ? <div className="activity-list">{recent.map((job) => <div className="activity-row" key={job.job_id}><div className={`activity-icon ${toneFor(job.status)}`}><Activity size={15} /></div><div className="activity-copy"><b>{job.kind.replaceAll(".", " ")}</b><span>{job.project_slug} · {job.message}</span></div><Badge tone={toneFor(job.status)}>{job.status}</Badge></div>)}</div> : <EmptyState icon={<Clock3 size={20} />} title="Nothing running" detail="Voice, caption and render jobs appear here and survive a browser refresh." />}
+        {recent.length ? <div className="activity-list">{recent.map((job) => <div className="activity-row" key={job.job_id}><div className={`activity-icon ${toneFor(job.status)}`}><Activity size={15} /></div><div className="activity-copy"><b>{job.kind.replaceAll(".", " ")}</b><span>{job.project_slug} · {job.message}</span></div><Badge tone={toneFor(job.status)}>{job.status}</Badge></div>)}</div> : <EmptyState icon={<Clock3 size={20} />} title="Nothing running" detail="Clips, renders and uploads run cleanly in the background." />}
       </Panel>
     </div>
-    <Panel title="Production stages" subtitle="A clear path from idea to export"><div className="stage-strip">{[{ n: "01", label: "Plan", icon: BookOpen }, { n: "02", label: "Write", icon: FileText }, { n: "03", label: "Produce", icon: AudioLines }, { n: "04", label: "Edit", icon: Film }, { n: "05", label: "Export", icon: Download }].map(({ n, label, icon: Icon }, i) => <button key={n} onClick={() => navigate(["research", "script", "voice", "timeline", "render"][i])} className="stage-step"><span className="stage-number">{n}</span><span className="stage-icon"><Icon size={18} /></span><b>{label}</b><ArrowRight size={14} className="stage-arrow" /></button>)}</div></Panel>
   </div>;
-}
-
-function ProjectRow({ project, navigate }: { project: Project; navigate: (path: string) => void }) {
-  const stage = project.current_stage || "planning";
-  const rendered = (project.output_count || 0) > 0;
-  return <button className="project-row" onClick={() => navigate(`${project.slug}/overview`)}><div className="project-card-icon"><Film size={18} /></div><div className="project-row-name"><b>{project.name}</b><span>{project.slug}</span></div><div className="project-row-stage"><Badge tone={rendered ? "green" : toneFor(stage)}>{rendered ? "has output" : stage.replaceAll("_", " ")}</Badge></div><div className="project-row-date">{formatDate(project.modified_at)}</div><ArrowRight size={15} /></button>;
 }
 
 function ProjectsPage(props: PageProps) {

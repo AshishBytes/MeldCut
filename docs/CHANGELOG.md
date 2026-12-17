@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+- **Added (2026-12-17):** Transformed `ai-video-studio` in-place with configurable AI providers
+  (`config/ai-providers.json`), multi-channel registry (`config/channels.json`), `-14 LUFS` loudness
+  normalization, `studio doctor` / `/api/doctor`, Live & VOD AI Clipper (`src/ai_video_studio/clipper/`,
+  OBS WebSocket/Replay Buffer, Shout/Chat/Hotkey triggers, `yt-dlp` VOD ingest, pause-snapped cuts,
+  9:16 split-screen FFmpeg rendering), Reference-Driven AI Editor (`src/ai_video_studio/editor/`,
+  `STYLE_RULES.md`, `references/NOTES.txt`, `>= 9.7/10` critic gate), Multi-Platform Distribution
+  (`src/ai_video_studio/publishing/`, YouTube Shorts Private-first, Instagram Reels, X), and modular
+  React pages (`web/src/ui.tsx`, `web/src/pages/ClipperPage.tsx`, `AIEditorPage.tsx`,
+  `DistributionPage.tsx`).
 - **Added:** Local React/FastAPI browser workspace with project lifecycle, artifact inspection and
   editing flows, a validated script-bound scene editor, deterministic Flow prompt drafts, persisted
   web jobs, media/review, supported caption styling, timeline cut/fade edits, Remotion render/export,

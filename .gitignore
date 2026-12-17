@@ -1,4 +1,4 @@
-# Python
+# Python & virtual environments
 __pycache__/
 *.py[cod]
 *.egg-info/
@@ -8,12 +8,19 @@ venv/
 .pytest_cache/
 .ruff_cache/
 .mypy_cache/
+
+# Node, Vite, Remotion & frontend builds
 node_modules/
 out/
+dist/
+build/
+.vite/
+*.tsbuildinfo
 web/dist/
-workspaces/.studio-web/
+remotion/public/
+.remotion/
 
-# Environment and credentials
+# Environment, OAuth credentials & secrets (never push to GitHub)
 .env
 .env.*
 !.env.example
@@ -21,29 +28,69 @@ workspaces/.studio-web/
 *.key
 credentials/
 secrets/
+youtube_client.json
+youtube_token.json
+*_client.json
+*_token.json
+client_secret*.json
 
-# Generated media and outputs
+# Local user configs (templates remain tracked via *.example.json)
+config/channels.json
+
+# Local workspaces, clipper, editor, publishing & web state
+workspaces/.studio-web/
+workspaces/clipper/
+workspaces/editor/
+workspaces/publishing/
+workspaces/credentials/
+workspaces/projects/*
+!workspaces/projects/.gitkeep
+!workspaces/projects/how-does-gps-work/
+workspaces/projects/*/assets/
+workspaces/projects/*/outputs/
+workspaces/projects/*/renders/
+workspaces/projects/*/tmp/
+workspaces/projects/*/logs/
+workspaces/projects/*/web/
+workspaces/projects/how-does-gps-work/flow/prompts-00[7-9]*
+
+# Databases, models, archives & generated media
+*.db
+*.sqlite
+*.sqlite3
+*.zip
+*.pt
+*.bin
+*.onnx
+*.safetensors
 *.mp4
+*.mkv
 *.mov
+*.avi
 *.webm
+*.flv
+*.ts
 *.wav
 *.mp3
 *.m4a
 *.aac
+*.ogg
+*.flac
 *.png
 *.jpg
 *.jpeg
 *.gif
+*.webp
+*.srt
+*.ass
+*.vtt
+
+# Logs, temps & OS/IDE artifacts
 *.log
 *.tmp
 *.temp
 *.cache
-workspaces/projects/*/assets/
-workspaces/projects/*/outputs/
-workspaces/projects/*/tmp/
-workspaces/projects/*/logs/
-
-# Tooling and OS files
+nul
 .DS_Store
 Thumbs.db
 .idea/

@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
-  AudioLines, AudioWaveform, BadgeCheck, Boxes, Captions, ChevronDown,
-  Clapperboard, Command, Download, FileAudio, Film, FolderKanban, Gauge, Image,
+  AudioLines, AudioWaveform, BadgeCheck, Boxes, Captions,
+  Clapperboard, Command, Download, FileAudio, Film, FolderKanban, Gauge, Globe, Image,
   LayoutDashboard, Library, ListTodo, Menu, MonitorCog, NotebookPen, Palette,
-  PanelsTopLeft, Search, Settings2, Sparkles, WandSparkles, X,
+  PanelsTopLeft, Scissors, Search, Settings2, Sparkles, WandSparkles, X,
 } from "lucide-react";
 import { api, readableError } from "./api";
 import { PageRouter } from "./pages";
@@ -37,7 +37,8 @@ const nav = [
 ];
 
 const pageTitles: Record<string, string> = {
-  overview: "Project overview", dashboard: "Dashboard", projects: "Projects",
+  overview: "Project overview", dashboard: "Home", projects: "Projects", clipper: "AI Clipper",
+  "ai-editor": "AI Editor", distribute: "Distribute", "channels-ai": "Channels & AI",
   ...Object.fromEntries(nav.map((item) => [item.id, item.title])),
 };
 
@@ -63,7 +64,7 @@ export function App() {
     return () => window.removeEventListener("hashchange", onHash);
   }, []);
 
-  const activeSlug = route.length > 1 && !["dashboard", "projects"].includes(route[0]) ? route[0] : "";
+  const activeSlug = route.length > 1 && !["dashboard", "projects", "clipper", "ai-editor", "distribute", "channels-ai", "jobs", "settings"].includes(route[0]) ? route[0] : "";
   const section = activeSlug ? route[1] || "overview" : route[0];
   const currentProject = projects.find((item) => item.slug === activeSlug);
   const title = pageTitles[section] || "AI Video Studio";
@@ -164,33 +165,50 @@ export function App() {
           <button className="icon-button collapse-button" title="Close navigation" onClick={() => setSidebarOpen(false)}><X size={17} /></button>
         </div>
         <button className={`nav-item primary-nav ${section === "dashboard" ? "active" : ""}`} onClick={() => navigate("dashboard")}>
-          <LayoutDashboard size={17} /><span>Dashboard</span><span className="nav-shortcut">⌘1</span>
+          <LayoutDashboard size={17} /><span>Home</span><span className="nav-shortcut">⌘1</span>
+        </button>
+        <button className={`nav-item primary-nav ${section === "clipper" ? "active" : ""}`} onClick={() => navigate("clipper")}>
+          <Scissors size={17} /><span>AI Clipper</span>
+        </button>
+        <button className={`nav-item primary-nav ${section === "ai-editor" ? "active" : ""}`} onClick={() => navigate("ai-editor")}>
+          <WandSparkles size={17} /><span>AI Editor</span>
+        </button>
+        <button className={`nav-item primary-nav ${section === "distribute" ? "active" : ""}`} onClick={() => navigate("distribute")}>
+          <Globe size={17} /><span>Distribute</span>
+        </button>
+        <button className={`nav-item primary-nav ${section === "channels-ai" ? "active" : ""}`} onClick={() => navigate("channels-ai")}>
+          <Settings2 size={17} /><span>Channels & AI</span>
         </button>
         <button className={`nav-item primary-nav ${section === "projects" ? "active" : ""}`} onClick={() => navigate("projects")}>
-          <FolderKanban size={17} /><span>Projects</span><span className="nav-count">{projects.length}</span>
+          <FolderKanban size={17} /><span>Studio Projects</span><span className="nav-count">{projects.length}</span>
         </button>
         <div className="sidebar-projects">
-          <div className="section-label">CURRENT PROJECT</div>
+          <div className="section-label">STUDIO PROJECT</div>
           <div className="project-select-wrap">
-            <select value={activeSlug} aria-label="Select current project" onChange={(event) => event.target.value && navigate(`${event.target.value}/overview`)}>
-              <option value="">Choose a project…</option>
+            <select value={activeSlug} aria-label="Select current project" onChange={(event) => event.target.value ? navigate(`${event.target.value}/overview`) : navigate("dashboard")}>
+              <option value="">None (Clipper / Quick mode)</option>
               {projects.map((item) => <option key={item.slug} value={item.slug}>{item.name}</option>)}
             </select>
-            <ChevronDown size={14} />
           </div>
           {currentProject && <div className="project-current"><span className={`status-dot ${currentProject.status === "complete" ? "green" : "blue"}`} />{currentProject.name}</div>}
         </div>
-        {groups.map((group) => (
+        {activeSlug ? groups.map((group) => (
           <div className="nav-group" key={group}>
             <div className="section-label">{group.toUpperCase()}</div>
             {nav.filter((item) => item.group === group).map((item) => {
               const Icon = item.icon;
-              return <button key={item.id} className={`nav-item ${section === item.id ? "active" : ""}`} onClick={() => navigate(activeSlug ? `${activeSlug}/${item.id}` : item.id)}>
+              return <button key={item.id} className={`nav-item ${section === item.id ? "active" : ""}`} onClick={() => navigate(`${activeSlug}/${item.id}`)}>
                 <Icon size={16} /><span>{item.title}</span>{item.id === "jobs" && jobs.some((job) => ["queued", "running"].includes(job.status)) && <span className="live-dot" />}
               </button>;
             })}
           </div>
-        ))}
+        )) : (
+          <div className="nav-group">
+            <div className="section-label">SYSTEM</div>
+            <button className={`nav-item ${section === "jobs" ? "active" : ""}`} onClick={() => navigate("jobs")}><ListTodo size={16} /><span>Job Manager</span></button>
+            <button className={`nav-item ${section === "settings" ? "active" : ""}`} onClick={() => navigate("settings")}><MonitorCog size={16} /><span>Settings</span></button>
+          </div>
+        )}
         <div className="sidebar-footer">
           <div className="local-status"><span className="status-dot green" />Local workspace <span className="local-only">LOCAL</span></div>
           <div className="user-row"><div className="user-avatar">AS</div><div><b>Studio workspace</b><small>Private on this device</small></div><button className="icon-button" title="Settings" onClick={() => navigate(activeSlug ? `${activeSlug}/settings` : "settings")}><MonitorCog size={16} /></button></div>

@@ -24,6 +24,13 @@ from fastapi.staticfiles import StaticFiles
 
 from ai_video_studio.assets.service import AssetService
 from ai_video_studio.assets.inspection import sha256_file
+from ai_video_studio.channels.registry import ChannelProfile, ChannelRegistry, UploadPolicy, load_channels, save_channels
+from ai_video_studio.clipper.service import ClipperService
+from ai_video_studio.core.config import ConfigError
+from ai_video_studio.core.doctor import run_doctor
+from ai_video_studio.editor.service import EditorService
+from ai_video_studio.providers.config import TaskRoute, load_ai_providers, save_ai_providers
+from ai_video_studio.publishing.service import DistributionService
 from ai_video_studio.phase1.duration import estimate_duration
 from ai_video_studio.phase1.models import FactCheckClaim, FactCheckReport, ResearchPackage, ScriptVersion, SourceReference
 from ai_video_studio.phase1.services import (
@@ -221,6 +228,272 @@ def create_app(projects_root: Path | None = None) -> FastAPI:
                 "flow": {"available": False, "mode": "manual browser workflow"},
             },
         }
+
+    @app.get("/api/doctor")
+    def doctor() -> dict[str, Any]:
+        return run_doctor().to_dict()
+
+    @app.get("/api/ai-providers")
+    def ai_providers() -> dict[str, Any]:
+        try:
+            registry = load_ai_providers()
+        except ConfigError as exc:
+            raise HTTPException(status_code=500, detail=str(exc)) from exc
+        return {
+            "schema_version": registry.schema_version,
+            "retry_backoff_minutes": list(registry.retry_backoff_minutes),
+            "task_routes": {k: asdict(v) for k, v in registry.task_routes.items()},
+            "providers": {
+                name: {**asdict(cfg), "configured": cfg.is_configured()}
+                for name, cfg in registry.providers.items()
+            },
+        }
+
+    @app.put("/api/ai-providers")
+    def update_ai_providers(payload: dict[str, Any]) -> dict[str, Any]:
+        try:
+            registry = load_ai_providers()
+            routes = dict(registry.task_routes)
+            for task, route_obj in (payload.get("task_routes") or {}).items():
+                if isinstance(route_obj, dict) and route_obj.get("provider"):
+                    prov = str(route_obj["provider"])
+                    model = str(route_obj.get("model") or registry.providers[prov].default_model)
+                    routes[task] = TaskRoute(task=task, provider=prov, model=model)
+            providers = dict(registry.providers)
+            for name, enabled in (payload.get("enabled") or {}).items():
+                if name in providers:
+                    providers[name] = replace(providers[name], enabled=bool(enabled))
+            updated = replace(registry, task_routes=routes, providers=providers)
+            save_ai_providers(updated)
+            return ai_providers()
+        except (ConfigError, KeyError) as exc:
+            raise HTTPException(status_code=422, detail=str(exc)) from exc
+
+    @app.get("/api/channels")
+    def list_channels() -> dict[str, Any]:
+        try:
+            registry = load_channels()
+        except ConfigError as exc:
+            raise HTTPException(status_code=500, detail=str(exc)) from exc
+        return {
+            "schema_version": registry.schema_version,
+            "channels": [
+                {**asdict(ch), "target_platforms": list(ch.target_platforms)}
+                for ch in registry.channels.values()
+            ],
+        }
+
+    @app.post("/api/channels", status_code=201)
+    def upsert_channel(payload: dict[str, Any]) -> dict[str, Any]:
+        try:
+            registry = load_channels()
+            cid = str(payload.get("channel_id", "")).strip()
+            existing = registry.channels.get(cid)
+            policy_raw = payload.get("upload_policy") or {}
+            policy = UploadPolicy(
+                privacy=str(policy_raw.get("privacy", existing.upload_policy.privacy if existing else "private")),
+                min_score=float(policy_raw.get("min_score", existing.upload_policy.min_score if existing else 6.0)),
+                max_daily_uploads=int(policy_raw.get("max_daily_uploads", existing.upload_policy.max_daily_uploads if existing else 70)),
+                bandwidth_cap_mbps=float(policy_raw.get("bandwidth_cap_mbps", existing.upload_policy.bandwidth_cap_mbps if existing else 6.0)),
+                require_human_review=bool(policy_raw.get("require_human_review", True)),
+            )
+            profile = ChannelProfile(
+                channel_id=cid,
+                name=str(payload.get("name", existing.name if existing else cid)),
+                handle=str(payload.get("handle", existing.handle if existing else f"@{cid}")),
+                language=str(payload.get("language", existing.language if existing else "English")),
+                caption_language=str(payload.get("caption_language", existing.caption_language if existing else "English")),
+                style_rules_path=str(payload.get("style_rules_path", existing.style_rules_path if existing else "")),
+                caption_preset=str(payload.get("caption_preset", existing.caption_preset if existing else "default")),
+                facecam_crop=existing.facecam_crop if existing else None,
+                target_platforms=tuple(payload.get("target_platforms") or (existing.target_platforms if existing else ["youtube_shorts"])),
+                upload_policy=policy,
+                enabled=bool(payload.get("enabled", True)),
+            )
+            channels = dict(registry.channels)
+            channels[cid] = profile
+            save_channels(ChannelRegistry(schema_version=registry.schema_version, channels=channels))
+            return {**asdict(profile), "target_platforms": list(profile.target_platforms)}
+        except (ConfigError, ValueError) as exc:
+            raise HTTPException(status_code=422, detail=str(exc)) from exc
+
+    clipper_service = ClipperService()
+
+    @app.get("/api/clipper/status")
+    def clipper_status() -> dict[str, Any]:
+        cfg = clipper_service.load_config()
+        return {
+            **asdict(clipper_service.status()),
+            "looks": cfg.get("looks", []),
+        }
+
+    @app.get("/api/clipper/clips")
+    def clipper_list_clips() -> dict[str, Any]:
+        return {"clips": [asdict(c) for c in clipper_service.list_clips()]}
+
+    @app.post("/api/clipper/ingest", status_code=201)
+    def clipper_ingest(payload: dict[str, Any]) -> dict[str, Any]:
+        source = str(payload.get("source", "")).strip()
+        if not source:
+            raise HTTPException(status_code=422, detail="source is required")
+        record = clipper_service.create_clip_from_vod(
+            channel_id=str(payload.get("channel_id", "default")),
+            source=source,
+            start_seconds=float(payload.get("start_seconds", 0.0)),
+            end_seconds=float(payload.get("end_seconds", 52.0)),
+            is_url=bool(payload.get("is_url", False)),
+            title=str(payload.get("title", "")),
+            score=float(payload.get("score", 0.0)),
+        )
+        return asdict(record)
+
+    @app.post("/api/clipper/upload", status_code=201)
+    async def clipper_upload(
+        file: UploadFile = File(...),
+        channel_id: str = Form("default"),
+        start_seconds: float = Form(0.0),
+        end_seconds: float = Form(52.0),
+        title: str = Form(""),
+    ) -> dict[str, Any]:
+        suffix = Path(file.filename or "clip.mp4").suffix.lower() or ".mp4"
+        clipper_service.raw_dir.mkdir(parents=True, exist_ok=True)
+        staged = clipper_service.raw_dir / f"upload-{uuid4().hex[:8]}{suffix}"
+        with staged.open("wb") as handle:
+            while chunk := await file.read(1024 * 1024):
+                handle.write(chunk)
+        try:
+            record = clipper_service.create_clip_from_vod(
+                channel_id=channel_id,
+                source=str(staged),
+                start_seconds=start_seconds,
+                end_seconds=end_seconds,
+                is_url=False,
+                title=title or Path(file.filename or "Uploaded Clip").stem,
+            )
+            return asdict(record)
+        finally:
+            if staged.is_file():
+                staged.unlink()
+
+    @app.patch("/api/clipper/clips/{clip_id}")
+    def clipper_update_clip(clip_id: str, payload: dict[str, Any]) -> dict[str, Any]:
+        record = clipper_service.update_review(
+            clip_id,
+            status=payload.get("status"),
+            trim_start_seconds=payload.get("trim_start_seconds"),
+            trim_end_seconds=payload.get("trim_end_seconds"),
+            look_id=payload.get("look_id"),
+            words=payload.get("words"),
+        )
+        return asdict(record)
+
+    @app.post("/api/clipper/clips/{clip_id}/render")
+    def clipper_render_clip(clip_id: str) -> dict[str, Any]:
+        return asdict(clipper_service.render_clip(clip_id))
+
+    @app.get("/api/clipper/clips/{clip_id}/video")
+    def clipper_stream_video(clip_id: str) -> FileResponse:
+        record = clipper_service.get_clip(clip_id)
+        target = Path(record.rendered_path) if record.rendered_path and Path(record.rendered_path).is_file() else Path(record.raw_path)
+        if not target.is_file():
+            raise HTTPException(status_code=404, detail="Clip media file not found")
+        media_type = mimetypes.guess_type(str(target))[0] or "video/mp4"
+        return FileResponse(target, media_type=media_type, filename=target.name)
+
+    editor_service = EditorService()
+    distribution_service = DistributionService()
+
+    @app.get("/api/editor/sessions")
+    def editor_list_sessions() -> dict[str, Any]:
+        return {"sessions": [asdict(s) for s in editor_service.list_sessions()]}
+
+    @app.post("/api/editor/sessions", status_code=201)
+    def editor_create_session(payload: dict[str, Any]) -> dict[str, Any]:
+        return asdict(
+            editor_service.create_session(
+                title=str(payload.get("title", "")),
+                channel_id=str(payload.get("channel_id", "default")),
+                style_rules=str(payload.get("style_rules", "")),
+                raw_footage=payload.get("raw_footage"),
+            )
+        )
+
+    @app.post("/api/editor/sessions/{session_id}/approve-plan")
+    def editor_approve_plan(session_id: str) -> dict[str, Any]:
+        return asdict(editor_service.approve_plan(session_id))
+
+    @app.post("/api/editor/sessions/{session_id}/critic")
+    def editor_record_critic(session_id: str, payload: dict[str, Any]) -> dict[str, Any]:
+        return asdict(
+            editor_service.record_critic_review(
+                session_id,
+                score=float(payload.get("score", 0.0)),
+                blockers=payload.get("blockers") or [],
+                notes=str(payload.get("notes", "")),
+            )
+        )
+
+    @app.post("/api/editor/sessions/{session_id}/approve-final")
+    def editor_approve_final(session_id: str) -> dict[str, Any]:
+        return asdict(editor_service.approve_final(session_id))
+
+    @app.get("/api/publish/readiness")
+    def publish_readiness() -> dict[str, Any]:
+        return {"readiness": distribution_service.platform_readiness()}
+
+    @app.get("/api/publish/sources")
+    def publish_sources() -> dict[str, Any]:
+        sources: list[dict[str, Any]] = []
+        for clip in clipper_service.list_clips():
+            media = clip.rendered_path if clip.rendered_path and Path(clip.rendered_path).is_file() else clip.raw_path
+            if media and Path(media).is_file():
+                sources.append({
+                    "kind": "clip",
+                    "id": clip.clip_id,
+                    "label": f"[Clip] {clip.analysis.get('title') if clip.analysis else clip.clip_id} ({clip.status})",
+                    "path": media,
+                    "title": (clip.analysis or {}).get("title") or clip.clip_id,
+                    "score": float((clip.analysis or {}).get("score") or 7.0),
+                })
+        if services.projects_root.is_dir():
+            for proj_dir in sorted(services.projects_root.iterdir()):
+                for out_dir in (proj_dir / "outputs", proj_dir / "renders"):
+                    if out_dir.is_dir():
+                        for mp4 in sorted(out_dir.glob("*.mp4"), reverse=True):
+                            sources.append({
+                                "kind": "project_render",
+                                "id": f"{proj_dir.name}/{mp4.name}",
+                                "label": f"[Studio] {proj_dir.name} / {mp4.name}",
+                                "path": str(mp4),
+                                "title": f"{proj_dir.name} - {mp4.stem}",
+                                "score": 8.0,
+                            })
+        return {"sources": sources}
+
+    @app.get("/api/publish/jobs")
+    def publish_list_jobs() -> dict[str, Any]:
+        return {"jobs": [asdict(j) for j in distribution_service.list_jobs()]}
+
+    @app.post("/api/publish/syndicate", status_code=201)
+    def publish_syndicate(payload: dict[str, Any]) -> dict[str, Any]:
+        media_path = str(payload.get("media_path", "")).strip()
+        if not media_path:
+            raise HTTPException(status_code=422, detail="media_path is required")
+        jobs = distribution_service.syndicate(
+            media_path=Path(media_path),
+            title=str(payload.get("title", "Untitled")),
+            channel_ids=list(payload.get("channel_ids") or ["default"]),
+            platforms=payload.get("platforms"),
+            description=str(payload.get("description", "")),
+            hashtags=list(payload.get("hashtags") or []),
+            score=float(payload.get("score", 10.0)),
+            enforce_score_gate=bool(payload.get("enforce_score_gate", True)),
+        )
+        return {"jobs": [asdict(j) for j in jobs]}
+
+    @app.post("/api/publish/jobs/{job_id}/execute")
+    def publish_execute(job_id: str) -> dict[str, Any]:
+        return asdict(distribution_service.execute_job(job_id))
 
     @app.get("/api/projects")
     def list_projects(

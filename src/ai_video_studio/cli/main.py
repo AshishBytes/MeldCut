@@ -11,6 +11,10 @@ import sys
 from pathlib import Path
 
 from ai_video_studio import __version__
+from ai_video_studio.clipper.service import ClipperService
+from ai_video_studio.core.doctor import format_doctor_report, run_doctor
+from ai_video_studio.editor.service import EditorService
+from ai_video_studio.publishing.service import DistributionService
 from ai_video_studio.core.logging import configure_logging
 from ai_video_studio.projects.service import ProjectError, ProjectService
 from ai_video_studio.projects.status import ProjectStatusService
@@ -38,6 +42,34 @@ def build_parser() -> argparse.ArgumentParser:
     subparsers = parser.add_subparsers(dest="command")
 
     subparsers.add_parser("version", help="show the installed Studio version")
+
+    doctor_parser = subparsers.add_parser("doctor", help="check local tools, GPU, AI providers, and disk space")
+    doctor_parser.add_argument("--json", action="store_true", help="output machine-readable JSON")
+
+    clipper_parser = subparsers.add_parser("clipper", help="live & VOD AI clipper")
+    clipper_sub = clipper_parser.add_subparsers(dest="clipper_command", required=True)
+    clipper_sub.add_parser("status", help="show clipper status")
+    clipper_sub.add_parser("list", help="list captured clips")
+    p_ingest = clipper_sub.add_parser("ingest", help="ingest a local VOD file or stream URL")
+    p_ingest.add_argument("source", help="file path or URL")
+    p_ingest.add_argument("--channel", default="default")
+    p_ingest.add_argument("--url", action="store_true", help="treat source as a URL for yt-dlp")
+    p_ingest.add_argument("--start", type=float, default=0.0)
+    p_ingest.add_argument("--end", type=float, default=52.0)
+    p_render_clip = clipper_sub.add_parser("render", help="render a 9:16 clip")
+    p_render_clip.add_argument("clip_id")
+
+    editor_parser = subparsers.add_parser("editor", help="reference-driven AI video editor")
+    editor_sub = editor_parser.add_subparsers(dest="editor_command", required=True)
+    editor_sub.add_parser("list", help="list editor sessions")
+    p_ed_create = editor_sub.add_parser("create", help="create an AI editor session")
+    p_ed_create.add_argument("title")
+    p_ed_create.add_argument("--channel", default="default")
+
+    publish_parser = subparsers.add_parser("publish", help="multi-channel & multi-platform distribution")
+    publish_sub = publish_parser.add_subparsers(dest="publish_command", required=True)
+    publish_sub.add_parser("readiness", help="check platform credentials for all channels")
+    publish_sub.add_parser("jobs", help="list distribution jobs")
 
     status_parser = subparsers.add_parser("status", help="show project pipeline progress and next action")
     status_parser.add_argument("project", type=Path, help="project name or workspace path")
@@ -227,6 +259,52 @@ def main(argv: list[str] | None = None) -> int:
         if args.command == "version":
             print(__version__)
             return 0
+        if args.command == "doctor":
+            report = run_doctor()
+            if args.json:
+                print(json.dumps(report.to_dict(), indent=2))
+            else:
+                print(format_doctor_report(report))
+            return 1 if report.overall == "fail" else 0
+        if args.command == "clipper":
+            clipper = ClipperService()
+            if args.clipper_command == "status":
+                print(json.dumps(clipper.status().__dict__, indent=2))
+                return 0
+            if args.clipper_command == "list":
+                print(json.dumps([c.__dict__ for c in clipper.list_clips()], indent=2))
+                return 0
+            if args.clipper_command == "ingest":
+                rec = clipper.create_clip_from_vod(
+                    channel_id=args.channel,
+                    source=args.source,
+                    start_seconds=args.start,
+                    end_seconds=args.end,
+                    is_url=args.url,
+                )
+                print(json.dumps(rec.__dict__, indent=2))
+                return 0
+            if args.clipper_command == "render":
+                rec = clipper.render_clip(args.clip_id)
+                print(json.dumps(rec.__dict__, indent=2))
+                return 0
+        if args.command == "editor":
+            ed = EditorService()
+            if args.editor_command == "list":
+                print(json.dumps([s.__dict__ for s in ed.list_sessions()], indent=2))
+                return 0
+            if args.editor_command == "create":
+                plan = ed.create_session(title=args.title, channel_id=args.channel)
+                print(json.dumps(plan.__dict__, indent=2))
+                return 0
+        if args.command == "publish":
+            dist = DistributionService()
+            if args.publish_command == "readiness":
+                print(json.dumps(dist.platform_readiness(), indent=2))
+                return 0
+            if args.publish_command == "jobs":
+                print(json.dumps([j.__dict__ for j in dist.list_jobs()], indent=2))
+                return 0
         if args.command == "status":
             result = ProjectStatusService().status(args.project, args.root)
             print(json.dumps(result, indent=2))

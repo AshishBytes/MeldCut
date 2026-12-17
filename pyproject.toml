@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "ai-video-studio"
 version = "0.1.0"
-description = "CLI-first foundation for creating vertical short-form videos."
+description = "Local-first AI Clipper, Reference-Driven AI Video Editor, and Multi-Channel/Multi-Platform Distribution Studio."
 readme = "README.md"
 requires-python = ">=3.11"
 authors = [{ name = "AI Video Studio" }]
