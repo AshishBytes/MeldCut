@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
-import { ArrowRight, Check, Clapperboard, RefreshCw, Sparkles } from "lucide-react";
+import { ArrowRight, Check, Clapperboard, Plus, RefreshCw } from "lucide-react";
 import { api } from "../api";
-import { GradientText, ShinyText, SpotlightCard, StarBorderButton, TrimWaveformBar } from "../components/MotionPrimitives";
-import { Badge, Button, EmptyState, FilePicker, Panel, SectionTitle, SelectInput, TextInput, useResource } from "../ui";
+import { TrimWaveformBar } from "../components/MotionPrimitives";
+import { Badge, Button, EmptyState, FilePicker, Panel, SectionTitle, SelectInput, TextInput, pluralize, useResource } from "../ui";
 import type { PageProps } from "../ui";
 
 export function ClipperPage({ refreshKey, run, refresh, navigate }: PageProps) {
@@ -87,11 +87,11 @@ export function ClipperPage({ refreshKey, run, refresh, navigate }: PageProps) {
     <div className="content-wrap">
       <SectionTitle
         eyebrow="Live & VOD"
-        title={<>AI <GradientText>Clipper</GradientText></>}
-        description="Upload a video, paste a stream/VOD link, or connect OBS — then trim on pauses, switch looks, render 9:16, and send straight to Distribution."
+        title="Clipper"
+        description="Upload a video, paste a stream or VOD link, or connect OBS — then trim on pauses, switch looks, render 9:16, and send to Distribution."
       />
       <div className="two-col">
-        <Panel title="1. Add Footage" subtitle="Pick a video file from your PC, paste a URL, or use OBS Replay Buffer">
+        <Panel title="1. Add footage" subtitle="Pick a video file from your device, paste a URL, or use OBS Replay Buffer">
           <div className="two-col">
             <SelectInput
               label="Channel"
@@ -103,7 +103,7 @@ export function ClipperPage({ refreshKey, run, refresh, navigate }: PageProps) {
               label="Input method"
               value={mode}
               onChange={(v) => setMode(v as "upload" | "url" | "path")}
-              options={[["upload", "Upload Video File (easiest)"], ["url", "Paste Stream / Video URL"], ["path", "Local File Path"]]}
+              options={[["upload", "Upload video file"], ["url", "Paste stream or video URL"], ["path", "Local file path"]]}
             />
           </div>
           <div className="two-col">
@@ -120,70 +120,78 @@ export function ClipperPage({ refreshKey, run, refresh, navigate }: PageProps) {
                 onChange={setSource}
                 placeholder={mode === "url" ? "https://youtube.com/watch?v=..." : "C:\\streams\\vod.mp4"}
               />
-              <Button variant="primary" onClick={() => void ingest()} icon={<Sparkles size={15} />}>Add Clip</Button>
+              <Button variant="primary" onClick={() => void ingest()} icon={<Plus size={16} strokeWidth={1.5} />}>Add clip</Button>
             </div>
           )}
         </Panel>
 
-        <Panel title="Live OBS & Hype Meter" subtitle={status.current_activity || "Ready for live stream or VOD"}>
+        <Panel title="Live OBS & Hype meter" subtitle={status.current_activity || "Ready for live stream or VOD"}>
           <div className="provider-row">
-            <div className="provider-mini"><div className={`provider-light ${status.obs_connected ? "green" : "gray"}`} /><div><b>OBS WebSocket</b><span>Port 4455 · Replay Buffer {status.replay_buffer_active ? "ON" : "OFF"}</span></div></div>
-            <Badge tone={status.obs_connected ? "green" : "neutral"}>{status.obs_connected ? <ShinyText>Connected</ShinyText> : "Standby"}</Badge>
+            <div className="provider-mini"><div className={`provider-light ${status.obs_connected ? "green" : "gray"}`} /><div><b>OBS WebSocket</b><span>Port 4455 · Replay Buffer {status.replay_buffer_active ? "on" : "off"}</span></div></div>
+            <Badge tone={status.obs_connected ? "green" : "neutral"}>{status.obs_connected ? "Connected" : "Standby"}</Badge>
           </div>
           <div className="provider-row">
-            <div className="provider-mini"><div className={`provider-light ${status.mic_connected ? "green" : "gray"}`} /><div><b>Mic & Chat Hype</b><span>{status.current_mic_db ?? -60} dB (shout &gt; {status.shout_threshold_db ?? -13} dB)</span></div></div>
-            <Badge tone="neutral">{status.chat_msgs_per_10s ?? 0} chat/10s</Badge>
+            <div className="provider-mini"><div className={`provider-light ${status.mic_connected ? "green" : "gray"}`} /><div><b>Mic &amp; chat hype</b><span className="tabular-nums">{status.current_mic_db ?? -60} dB (shout &gt; {status.shout_threshold_db ?? -13} dB)</span></div></div>
+            <Badge tone="neutral"><span className="tabular-nums">{status.chat_msgs_per_10s ?? 0}</span> chat/10s</Badge>
           </div>
           <div className="provider-row">
-            <div className="provider-mini"><div className="provider-light green" /><div><b>Clips Ready</b><span>{clips.length} clip(s) in queue</span></div></div>
-            <Button onClick={refresh} icon={<RefreshCw size={14} />}>Refresh</Button>
+            <div className="provider-mini"><div className="provider-light green" /><div><b>Clips ready</b><span>{pluralize(clips.length, "clip")} in queue</span></div></div>
+            <Button onClick={refresh} icon={<RefreshCw size={16} strokeWidth={1.5} />}>Refresh</Button>
           </div>
         </Panel>
       </div>
 
-      <Panel title="2. Review, Render 9:16 & Send" subtitle="Select any clip on the left to preview, trim, change look, and send to YouTube / IG / X">
+      <Panel title="2. Review, render 9:16 & send" subtitle="Select any clip on the left to preview, trim, change look, and send to YouTube, Reels, or X">
         {clips.length === 0 ? (
-          <EmptyState icon={<Clapperboard size={19} />} title="No clips yet" detail="Upload a video file or paste a stream URL above to create your first clip." />
+          <EmptyState icon={<Clapperboard size={16} strokeWidth={1.5} />} title="No clips yet" detail="Upload a video file or paste a stream URL above to create your first clip." />
         ) : (
           <div className="two-col">
             <div className="job-list">
               {clips.map((clip) => (
-                <SpotlightCard
+                <article
                   key={clip.clip_id}
+                  role="button"
+                  tabIndex={0}
                   className="job-card"
-                  style={{ borderColor: selected?.clip_id === clip.clip_id ? "var(--accent-strong)" : undefined }}
+                  style={{ cursor: "pointer", borderColor: selected?.clip_id === clip.clip_id ? "var(--accent)" : undefined }}
                   onClick={() => setSelectedId(clip.clip_id)}
+                  onKeyDown={(event) => {
+                    if (event.key === "Enter" || event.key === " ") {
+                      event.preventDefault();
+                      setSelectedId(clip.clip_id);
+                    }
+                  }}
                 >
                   <div className="job-main">
                     <div className="job-title-line">
                       <b>{clip.analysis?.title || clip.clip_id}</b>
                       <Badge tone={clip.status === "approved" ? "green" : clip.status === "rejected" ? "red" : "amber"}>{clip.status}</Badge>
                     </div>
-                    <span>{clip.channel_id} · <span className="tabular-nums">{clip.duration_seconds}s</span> · {clip.look_id}</span>
-                    <small>{clip.rendered_path ? "9:16 Rendered" : "Raw clip"} · Score: {clip.analysis?.score ?? "unscored"}/10</small>
+                    <span>{clip.channel_id} · <span className="mono-readout">{clip.duration_seconds}s</span> · {clip.look_id}</span>
+                    <small>{clip.rendered_path ? "9:16 rendered" : "Raw clip"} · Score: {clip.analysis?.score ?? "unscored"}/10</small>
                   </div>
-                </SpotlightCard>
+                </article>
               ))}
             </div>
             {selected && (
               <div className="stack">
-                <video key={selected.rendered_path || selected.raw_path} controls style={{ width: "100%", maxHeight: 360, borderRadius: 10, background: "#000" }} src={`/api/clipper/clips/${selected.clip_id}/video`} />
-                <TrimWaveformBar startSec={Number(trimStart) || 0} endSec={Number(trimEnd) || 52} />
+                <video key={selected.rendered_path || selected.raw_path} controls style={{ width: "100%", maxHeight: 360, borderRadius: 8, background: "#000" }} src={`/api/clipper/clips/${selected.clip_id}/video`} />
+                <TrimWaveformBar durationSec={selected.duration_seconds || 60} startSec={Number(trimStart) || 0} endSec={Number(trimEnd) || 52} />
                 <div className="two-col">
-                  <TextInput label="Trim Start (s)" value={trimStart} onChange={setTrimStart} />
-                  <TextInput label="Trim End (s)" value={trimEnd} onChange={setTrimEnd} />
+                  <TextInput label="Trim start (sec)" value={trimStart} onChange={setTrimStart} />
+                  <TextInput label="Trim end (sec)" value={trimEnd} onChange={setTrimEnd} />
                 </div>
                 <SelectInput
-                  label="Look Preset"
+                  label="Look preset"
                   value={selected.look_id}
                   onChange={(v) => void updateClip(selected.clip_id, { look_id: v }, "Look updated")}
                   options={(looks.length ? looks : [{ look_id: "neon_hype", name: "Neon Hype" }]).map((l: any) => [l.look_id, l.name || l.look_id])}
                 />
                 <div className="button-row">
-                  <Button onClick={() => void updateClip(selected.clip_id, { trim_start_seconds: Number(trimStart), trim_end_seconds: Number(trimEnd) }, "Trim saved")}>Save Trim</Button>
-                  <StarBorderButton onClick={() => void renderClip(selected.clip_id)} icon={<Clapperboard size={14} />}>Render 9:16</StarBorderButton>
-                  <Button onClick={() => void updateClip(selected.clip_id, { status: "approved" }, "Clip approved")} icon={<Check size={14} />}>Approve</Button>
-                  <Button variant="primary" onClick={() => sendToDistribute(selected)} icon={<ArrowRight size={14} />}>Distribute</Button>
+                  <Button onClick={() => void updateClip(selected.clip_id, { trim_start_seconds: Number(trimStart), trim_end_seconds: Number(trimEnd) }, "Trim saved")}>Save trim</Button>
+                  <Button onClick={() => void renderClip(selected.clip_id)} icon={<Clapperboard size={16} strokeWidth={1.5} />}>Render 9:16</Button>
+                  <Button onClick={() => void updateClip(selected.clip_id, { status: "approved" }, "Clip approved")} icon={<Check size={16} strokeWidth={1.5} />}>Approve</Button>
+                  <Button variant="primary" onClick={() => sendToDistribute(selected)} icon={<ArrowRight size={16} strokeWidth={1.5} />}>Distribute</Button>
                   <Button variant="danger" onClick={() => void updateClip(selected.clip_id, { status: "rejected" }, "Clip rejected")}>Reject</Button>
                 </div>
               </div>

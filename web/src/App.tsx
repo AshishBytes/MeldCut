@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   AudioLines, AudioWaveform, BadgeCheck, Boxes, Captions,
-  Clapperboard, Command, Download, FileAudio, FolderKanban, Gauge, Globe, Image,
-  LayoutDashboard, Library, ListTodo, Menu, MonitorCog, NotebookPen, Palette,
-  PanelsTopLeft, Scissors, Search, Settings2, Sparkles, WandSparkles, X,
+  Clapperboard, Command, Download, FileAudio, FolderKanban, Globe, Image,
+  LayoutDashboard, LayoutTemplate, Library, ListTodo, Menu, MonitorCog, Moon,
+  NotebookPen, Palette, PanelsTopLeft, Scissors, Search, Settings2,
+  SlidersHorizontal, Sun, X,
 } from "lucide-react";
 import { api, readableError } from "./api";
 import { BrandSymbol } from "./components/Brand";
@@ -22,7 +23,7 @@ const nav = [
   { id: "voice", title: "Voice Studio", icon: AudioLines, group: "Create" },
   { id: "scenes", title: "Scene Planner", icon: PanelsTopLeft, group: "Create" },
   { id: "references", title: "Visual References", icon: Image, group: "Create" },
-  { id: "flow", title: "Flow Prompts", icon: WandSparkles, group: "Create" },
+  { id: "flow", title: "Flow Prompts", icon: SlidersHorizontal, group: "Create" },
   { id: "media", title: "Media Library", icon: Library, group: "Assets" },
   { id: "assets", title: "Asset Manager", icon: Boxes, group: "Assets" },
   { id: "review", title: "Review Studio", icon: BadgeCheck, group: "Assets" },
@@ -32,14 +33,14 @@ const nav = [
   { id: "effects", title: "Effects & Transitions", icon: Palette, group: "Edit" },
   { id: "render", title: "Render Studio", icon: Clapperboard, group: "Deliver" },
   { id: "export", title: "Export Studio", icon: Download, group: "Deliver" },
-  { id: "templates", title: "Templates & Presets", icon: Sparkles, group: "Deliver" },
+  { id: "templates", title: "Templates & Presets", icon: LayoutTemplate, group: "Deliver" },
   { id: "jobs", title: "Job Manager", icon: ListTodo, group: "System" },
   { id: "settings", title: "Settings", icon: Settings2, group: "System" },
 ];
 
 const pageTitles: Record<string, string> = {
-  overview: "Project overview", dashboard: "Home", projects: "Projects", clipper: "AI Clipper",
-  "ai-editor": "AI Editor", distribute: "Distribute", "channels-ai": "Channels & AI",
+  overview: "Project overview", dashboard: "Home", projects: "Projects", clipper: "Clipper",
+  "ai-editor": "Edit Studio", distribute: "Distribute", "channels-ai": "Channels & AI",
   ...Object.fromEntries(nav.map((item) => [item.id, item.title])),
 };
 
@@ -167,33 +168,33 @@ export function App() {
       {sidebarOpen && <button className="mobile-scrim" aria-label="Close menu" onClick={() => setSidebarOpen(false)} />}
       <aside className={`sidebar ${sidebarOpen ? "open" : ""}`}>
         <div className="brand-row">
-          <div className="brand-mark"><BrandSymbol size={18} /></div>
+          <div className="brand-mark"><BrandSymbol size={16} /></div>
           <div className="brand-name">Meld<span>Cut</span></div>
-          <button className="icon-button collapse-button" title="Close navigation" onClick={() => setSidebarOpen(false)}><X size={17} /></button>
+          <button className="icon-button collapse-button" title="Close navigation" onClick={() => setSidebarOpen(false)}><X size={16} strokeWidth={1.5} /></button>
         </div>
         <button className={`nav-item primary-nav ${section === "dashboard" ? "active" : ""}`} onClick={() => navigate("dashboard")}>
-          <LayoutDashboard size={17} /><span>Home</span><span className="nav-shortcut">⌘1</span>
+          <LayoutDashboard size={16} strokeWidth={1.5} /><span>Home</span><span className="nav-shortcut">⌘1</span>
         </button>
         <button className={`nav-item primary-nav ${section === "clipper" ? "active" : ""}`} onClick={() => navigate("clipper")}>
-          <Scissors size={17} /><span>AI Clipper</span>
+          <Scissors size={16} strokeWidth={1.5} /><span>Clipper</span>
         </button>
         <button className={`nav-item primary-nav ${section === "ai-editor" ? "active" : ""}`} onClick={() => navigate("ai-editor")}>
-          <WandSparkles size={17} /><span>AI Editor</span>
+          <SlidersHorizontal size={16} strokeWidth={1.5} /><span>Edit Studio</span>
         </button>
         <button className={`nav-item primary-nav ${section === "distribute" ? "active" : ""}`} onClick={() => navigate("distribute")}>
-          <Globe size={17} /><span>Distribute</span>
+          <Globe size={16} strokeWidth={1.5} /><span>Distribute</span>
         </button>
         <button className={`nav-item primary-nav ${section === "channels-ai" ? "active" : ""}`} onClick={() => navigate("channels-ai")}>
-          <Settings2 size={17} /><span>Channels & AI</span>
+          <Settings2 size={16} strokeWidth={1.5} /><span>Channels & AI</span>
         </button>
         <button className={`nav-item primary-nav ${section === "projects" ? "active" : ""}`} onClick={() => navigate("projects")}>
-          <FolderKanban size={17} /><span>Studio Projects</span><span className="nav-count">{projects.length}</span>
+          <FolderKanban size={16} strokeWidth={1.5} /><span>Projects</span><span className="nav-count tabular-nums">{projects.length}</span>
         </button>
         <div className="sidebar-projects">
-          <div className="section-label">STUDIO PROJECT</div>
+          <div className="section-label">Studio project</div>
           <div className="project-select-wrap">
             <select value={activeSlug} aria-label="Select current project" onChange={(event) => event.target.value ? navigate(`${event.target.value}/overview`) : navigate("dashboard")}>
-              <option value="">None (Clipper / Quick mode)</option>
+              <option value="">None (Clipper mode)</option>
               {projects.map((item) => <option key={item.slug} value={item.slug}>{item.name}</option>)}
             </select>
           </div>
@@ -201,38 +202,38 @@ export function App() {
         </div>
         {activeSlug ? groups.map((group) => (
           <div className="nav-group" key={group}>
-            <div className="section-label">{group.toUpperCase()}</div>
+            <div className="section-label">{group}</div>
             {nav.filter((item) => item.group === group).map((item) => {
               const Icon = item.icon;
               return <button key={item.id} className={`nav-item ${section === item.id ? "active" : ""}`} onClick={() => navigate(`${activeSlug}/${item.id}`)}>
-                <Icon size={16} /><span>{item.title}</span>{item.id === "jobs" && jobs.some((job) => ["queued", "running"].includes(job.status)) && <span className="live-dot" />}
+                <Icon size={16} strokeWidth={1.5} /><span>{item.title}</span>{item.id === "jobs" && jobs.some((job) => ["queued", "running"].includes(job.status)) && <span className="live-dot" />}
               </button>;
             })}
           </div>
         )) : (
           <div className="nav-group">
-            <div className="section-label">SYSTEM</div>
-            <button className={`nav-item ${section === "jobs" ? "active" : ""}`} onClick={() => navigate("jobs")}><ListTodo size={16} /><span>Job Manager</span></button>
-            <button className={`nav-item ${section === "settings" ? "active" : ""}`} onClick={() => navigate("settings")}><MonitorCog size={16} /><span>Settings</span></button>
+            <div className="section-label">System</div>
+            <button className={`nav-item ${section === "jobs" ? "active" : ""}`} onClick={() => navigate("jobs")}><ListTodo size={16} strokeWidth={1.5} /><span>Job Manager</span></button>
+            <button className={`nav-item ${section === "settings" ? "active" : ""}`} onClick={() => navigate("settings")}><MonitorCog size={16} strokeWidth={1.5} /><span>Settings</span></button>
           </div>
         )}
         <div className="sidebar-footer">
-          <div className="local-status"><span className="status-dot green" />Local workspace <span className="local-only">LOCAL</span></div>
-          <div className="user-row"><div className="user-avatar">MC</div><div><b>MeldCut workspace</b><small>Private on this device</small></div><button className="icon-button" title="Settings" onClick={() => navigate(activeSlug ? `${activeSlug}/settings` : "settings")}><MonitorCog size={16} /></button></div>
+          <div className="local-status"><span className="status-dot green" />Local workspace <span className="local-only">Local</span></div>
+          <div className="user-row"><div className="user-avatar">MC</div><div><b>MeldCut workspace</b><small>Private on this device</small></div><button className="icon-button" title="Settings" onClick={() => navigate(activeSlug ? `${activeSlug}/settings` : "settings")}><MonitorCog size={16} strokeWidth={1.5} /></button></div>
         </div>
       </aside>
 
       <main className="main-shell">
         <header className="topbar">
           <div className="topbar-left">
-            <button className="icon-button menu-button" title="Open navigation" onClick={() => setSidebarOpen(true)}><Menu size={19} /></button>
+            <button className="icon-button menu-button" title="Open navigation" onClick={() => setSidebarOpen(true)}><Menu size={16} strokeWidth={1.5} /></button>
             <div className="breadcrumbs"><span>MeldCut</span><span className="crumb-sep">/</span>{activeSlug && <><button onClick={() => navigate("projects")}>Projects</button><span className="crumb-sep">/</span><button onClick={() => navigate(`${activeSlug}/overview`)}>{currentProject?.name || activeSlug}</button><span className="crumb-sep">/</span></>}<b>{title}</b></div>
           </div>
           <div className="topbar-actions">
-            <button className="search-button" onClick={() => navigate("projects")}><Search size={15} /><span>Search projects</span><kbd>⌘ K</kbd></button>
+            <button className="search-button" onClick={() => navigate("projects")}><Search size={16} strokeWidth={1.5} /><span>Search projects</span><kbd>⌘K</kbd></button>
             <div className="topbar-divider" />
-            <button className="icon-button theme-button" title="Toggle color theme" onClick={() => setTheme((old) => old === "dark" ? "light" : "dark")}><Gauge size={17} /></button>
-            <button className="help-button" title="Open API status" onClick={() => window.open("/docs", "_blank", "noopener,noreferrer")}><Command size={16} /></button>
+            <button className="icon-button theme-button" title={theme === "dark" ? "Switch to light theme" : "Switch to dark theme"} onClick={() => setTheme((old) => old === "dark" ? "light" : "dark")}>{theme === "dark" ? <Sun size={16} strokeWidth={1.5} /> : <Moon size={16} strokeWidth={1.5} />}</button>
+            <button className="help-button" title="Open API status" onClick={() => window.open("/docs", "_blank", "noopener,noreferrer")}><Command size={16} strokeWidth={1.5} /></button>
           </div>
         </header>
 
@@ -255,28 +256,10 @@ export function App() {
         </div>
         <footer className="app-footer">
           <span><span className="status-dot green" />All project files stay in your workspace</span>
-          <span>MeldCut 0.2 <span className="footer-sep">·</span> Local mode</span>
+          <span className="tabular-nums">MeldCut 0.2 <span className="footer-sep">·</span> Local mode</span>
         </footer>
-        <nav className="studio-dock" aria-label="Quick workflow dock">
-          {[
-            { id: "dashboard", label: "Home", icon: LayoutDashboard },
-            { id: "clipper", label: "Clipper", icon: Scissors },
-            { id: "ai-editor", label: "AI Editor", icon: WandSparkles },
-            { id: "distribute", label: "Distribute", icon: Globe },
-            { id: "channels-ai", label: "Channels & AI", icon: Settings2 },
-          ].map((item) => {
-            const Icon = item.icon;
-            const active = !activeSlug && section === item.id;
-            return (
-              <button key={item.id} type="button" className={`dock-item ${active ? "active" : ""}`} onClick={() => navigate(item.id)}>
-                <Icon size={14} />
-                <span>{item.label}</span>
-              </button>
-            );
-          })}
-        </nav>
       </main>
-      {toast && <div className={`toast ${toast.kind}`} role="status"><span className="toast-icon">{toast.kind === "success" ? "✓" : toast.kind === "error" ? "!" : "↻"}</span><span>{toast.text}</span><button onClick={() => setToast(null)} aria-label="Dismiss"><X size={15} /></button></div>}
+      {toast && <div className={`toast ${toast.kind}`} role="status"><span className="toast-icon">{toast.kind === "success" ? "✓" : toast.kind === "error" ? "!" : "↻"}</span><span>{toast.text}</span><button onClick={() => setToast(null)} aria-label="Dismiss"><X size={16} strokeWidth={1.5} /></button></div>}
     </div>
   );
 }

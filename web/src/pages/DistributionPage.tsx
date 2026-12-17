@@ -1,7 +1,6 @@
 import { useEffect, useState } from "react";
-import { Check, Download, Sparkles } from "lucide-react";
+import { Check, Download, Globe } from "lucide-react";
 import { api } from "../api";
-import { GradientText, StarBorderButton } from "../components/MotionPrimitives";
 import { Badge, Button, EmptyState, Panel, SectionTitle, SelectInput, TextInput, useResource } from "../ui";
 import type { PageProps } from "../ui";
 
@@ -65,12 +64,12 @@ export function DistributionPage({ refreshKey, run, refresh }: PageProps) {
   return (
     <div className="content-wrap">
       <SectionTitle
-        eyebrow="Multi-Channel · Multi-Platform"
-        title={<>Distribute <GradientText>Everywhere</GradientText></>}
+        eyebrow="Multi-channel · Multi-platform"
+        title="Distribute"
         description="Pick any rendered clip or Studio video, select your channels and platforms (YouTube Shorts Private-first → Instagram Reels → X), and queue uploads."
       />
       <div className="two-col">
-        <Panel title="1. Choose Video & Targets" subtitle="Pick from your ready clips or rendered Studio videos below">
+        <Panel title="1. Choose video & targets" subtitle="Pick from your ready clips or rendered Studio videos below">
           {sources.length > 0 && (
             <SelectInput
               label="Pick a ready clip or rendered video"
@@ -80,8 +79,8 @@ export function DistributionPage({ refreshKey, run, refresh }: PageProps) {
             />
           )}
           <TextInput label="Video file path" value={mediaPath} onChange={setMediaPath} placeholder="Auto-filled when you pick a clip or click Distribute" />
-          <TextInput label="Title / Caption" value={title} onChange={setTitle} placeholder="Epic GTA 6 Moment!" />
-          <TextInput label="Virality / QA Score (0-10)" value={score} onChange={setScore} />
+          <TextInput label="Title / caption" value={title} onChange={setTitle} placeholder="Post title or caption" />
+          <TextInput label="Virality / QA score (0-10)" value={score} onChange={setScore} />
           <div className="field">
             <span>Channels</span>
             <div className="button-row">
@@ -89,7 +88,7 @@ export function DistributionPage({ refreshKey, run, refresh }: PageProps) {
                 const active = selectedChannels.includes(ch.channel_id);
                 return (
                   <button key={ch.channel_id} type="button" className={`chip-toggle ${active ? "active" : ""}`} onClick={() => toggle(selectedChannels, setSelectedChannels, ch.channel_id)}>
-                    {active && <Check size={13} />}
+                    {active && <Check size={14} strokeWidth={1.5} />}
                     {ch.name}
                   </button>
                 );
@@ -103,39 +102,39 @@ export function DistributionPage({ refreshKey, run, refresh }: PageProps) {
                 const active = platforms.includes(id);
                 return (
                   <button key={id} type="button" className={`chip-toggle ${active ? "active" : ""}`} onClick={() => toggle(platforms, setPlatforms, id)}>
-                    {active && <Check size={13} />}
+                    {active && <Check size={14} strokeWidth={1.5} />}
                     {label}
                   </button>
                 );
               })}
             </div>
           </div>
-          <StarBorderButton onClick={() => void syndicate()} icon={<Sparkles size={15} />}>Queue Distribution</StarBorderButton>
+          <Button variant="primary" onClick={() => void syndicate()} icon={<Globe size={16} strokeWidth={1.5} />}>Queue distribution</Button>
         </Panel>
 
-        <Panel title="Account & Token Status" subtitle="Per-channel upload readiness (configure credentials in workspaces/credentials or .env)">
+        <Panel title="Account & token status" subtitle="Per-channel upload readiness (configure credentials in workspaces/credentials or .env)">
           {readiness.map((r, i) => (
             <div key={i} className="provider-row">
               <div className="provider-mini"><div className={`provider-light ${r.ready ? "green" : "amber"}`} /><div><b>{r.channel_name} · {r.platform}</b><span>{r.detail}</span></div></div>
-              <Badge tone={r.ready ? "green" : "amber"}>{r.ready ? "Connected" : "Needs Credentials"}</Badge>
+              <Badge tone={r.ready ? "green" : "amber"}>{r.ready ? "Connected" : "Needs credentials"}</Badge>
             </div>
           ))}
         </Panel>
       </div>
-      <Panel title="2. Distribution Queue" subtitle="YouTube Shorts always upload as PRIVATE first so you can review before going public">
+      <Panel title="2. Distribution queue" subtitle="YouTube Shorts always upload as private first so you can review before publishing">
         {jobs.length === 0 ? (
-          <EmptyState icon={<Download size={19} />} title="No distribution jobs" detail="Pick a video above and click Queue Distribution." />
+          <EmptyState icon={<Download size={16} strokeWidth={1.5} />} title="No distribution jobs" detail="Pick a video above and click Queue distribution." />
         ) : (
           <div className="job-list">
             {jobs.map((j) => (
               <article key={j.job_id} className="job-card">
                 <div className="job-main">
                   <div className="job-title-line"><b>{j.title}</b><Badge tone={j.status === "uploaded_private" ? "green" : j.status === "failed" ? "red" : "amber"}>{j.status}</Badge></div>
-                  <span>{j.channel_id} → {j.platform} ({j.privacy}) · score {j.score}/10</span>
+                  <span>{j.channel_id} → {j.platform} ({j.privacy}) · score <span className="mono-readout">{j.score}/10</span></span>
                   {j.error && <div className="job-error">{j.error}</div>}
                 </div>
                 <div className="job-actions">
-                  {j.status === "queued" && <Button variant="primary" onClick={() => void run(() => api(`/publish/jobs/${j.job_id}/execute`, { method: "POST" }), "Upload executed").then(() => refresh())}>Upload Now</Button>}
+                  {j.status === "queued" && <Button variant="primary" onClick={() => void run(() => api(`/publish/jobs/${j.job_id}/execute`, { method: "POST" }), "Upload executed").then(() => refresh())}>Upload now</Button>}
                 </div>
               </article>
             ))}

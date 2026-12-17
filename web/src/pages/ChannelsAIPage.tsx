@@ -1,8 +1,7 @@
 import { useState } from "react";
 import { Check, Plus, RefreshCw, ShieldCheck } from "lucide-react";
 import { api } from "../api";
-import { GradientText } from "../components/MotionPrimitives";
-import { Badge, Button, Panel, SectionTitle, SelectInput, TextInput, useResource } from "../ui";
+import { Badge, Button, Panel, SectionTitle, SelectInput, TextInput, pluralize, useResource } from "../ui";
 import type { PageProps } from "../ui";
 
 const LABEL_MAP: Record<string, string> = {
@@ -82,41 +81,41 @@ export function ChannelsAIPage({ refreshKey, run, refresh }: PageProps) {
   return (
     <div className="content-wrap">
       <SectionTitle
-        eyebrow="Setup & Health"
-        title={<>Channels, <GradientText>AI Brain &amp; Doctor</GradientText></>}
-        description="Add multiple channels, choose which AI model runs each step, and verify your PC/GPU/FFmpeg setup in one place."
-        actions={<Button onClick={refresh} icon={<RefreshCw size={14} />}>Run Doctor</Button>}
+        eyebrow="Setup & health"
+        title="Channels, AI Brain & Doctor"
+        description="Add multiple channels, choose which AI model runs each step, and verify your PC, GPU, and FFmpeg setup in one place."
+        actions={<Button onClick={refresh} icon={<RefreshCw size={16} strokeWidth={1.5} />}>Run doctor</Button>}
       />
 
       <div className="two-col">
-        <Panel title="Add or Update Channel" subtitle="Each channel has its own handle, caption style, and platforms">
+        <Panel title="Add or update channel" subtitle="Each channel has its own handle, caption style, and platforms">
           <div className="two-col">
             <TextInput label="Channel ID (lowercase)" value={cid} onChange={setCid} placeholder="gaming_hindi" />
-            <TextInput label="Display Name" value={cname} onChange={setCname} placeholder="Gaming Hindi" />
+            <TextInput label="Display name" value={cname} onChange={setCname} placeholder="Gaming Hindi" />
           </div>
           <div className="two-col">
-            <TextInput label="Handle / Watermark" value={handle} onChange={setHandle} placeholder="@gaminghindi" />
-            <TextInput label="Caption Language" value={language} onChange={setLanguage} placeholder="Roman Hinglish / English" />
+            <TextInput label="Handle / watermark" value={handle} onChange={setHandle} placeholder="@gaminghindi" />
+            <TextInput label="Caption language" value={language} onChange={setLanguage} placeholder="Roman Hinglish / English" />
           </div>
           <TextInput label="Auto-upload min score (1-10)" value={minScore} onChange={setMinScore} />
           <div className="field">
-            <span>Target Platforms</span>
+            <span>Target platforms</span>
             <div className="button-row">
               {[["youtube_shorts", "YouTube Shorts"], ["instagram_reels", "Instagram Reels"], ["x", "X (Twitter)"]].map(([id, label]) => {
                 const active = platforms.includes(id);
                 return (
                   <button key={id} type="button" className={`chip-toggle ${active ? "active" : ""}`} onClick={() => togglePlat(id)}>
-                    {active && <Check size={13} />}
+                    {active && <Check size={14} strokeWidth={1.5} />}
                     {label}
                   </button>
                 );
               })}
             </div>
           </div>
-          <Button variant="primary" onClick={() => void saveChannel()} icon={<Plus size={15} />}>Save Channel</Button>
+          <Button variant="primary" onClick={() => void saveChannel()} icon={<Plus size={16} strokeWidth={1.5} />}>Save channel</Button>
         </Panel>
 
-        <Panel title="Configurable AI Brain" subtitle="Choose which AI provider handles audio, scoring, planning, and critic QA">
+        <Panel title="Configurable AI routing" subtitle="Choose which AI provider handles audio, scoring, planning, and critic QA">
           {Object.entries(taskRoutes).map(([task, route]: [string, any]) => (
             <SelectInput
               key={task}
@@ -129,12 +128,12 @@ export function ChannelsAIPage({ refreshKey, run, refresh }: PageProps) {
               ])}
             />
           ))}
-          <div className="notice-box"><ShieldCheck size={15} /><span>API keys stay in your local <code>.env</code> file and are never sent to the browser.</span></div>
+          <div className="notice-box"><ShieldCheck size={16} strokeWidth={1.5} /><span>API keys stay in your local <code>.env</code> file and are never sent to the browser.</span></div>
         </Panel>
       </div>
 
       <div className="two-col">
-        <Panel title="Configured Channels" subtitle={`${channels.length} channel(s) ready`}>
+        <Panel title="Configured channels" subtitle={`${pluralize(channels.length, "channel")} ready`}>
           <div className="job-list">
             {channels.map((ch) => (
               <div key={ch.channel_id} className="provider-row">
@@ -142,7 +141,7 @@ export function ChannelsAIPage({ refreshKey, run, refresh }: PageProps) {
                   <div className={`provider-light ${ch.enabled ? "green" : "gray"}`} />
                   <div>
                     <b>{ch.name} ({ch.handle})</b>
-                    <span>{ch.caption_language} · {(ch.target_platforms || []).join(", ")} · Min score {ch.upload_policy?.min_score ?? 6}/10</span>
+                    <span>{ch.caption_language} · {(ch.target_platforms || []).join(", ")} · Min score <span className="mono-readout">{ch.upload_policy?.min_score ?? 6}/10</span></span>
                   </div>
                 </div>
                 <Badge tone={ch.enabled ? "green" : "neutral"}>{ch.upload_policy?.privacy || "private"}</Badge>
@@ -151,7 +150,7 @@ export function ChannelsAIPage({ refreshKey, run, refresh }: PageProps) {
           </div>
         </Panel>
 
-        <Panel title="System Doctor" subtitle={doctor ? `Overall: ${doctor.overall.toUpperCase()}` : "Checking..."}>
+        <Panel title="System doctor" subtitle={doctor ? `Overall: ${doctor.overall}` : "Checking..."}>
           <div className="job-list">
             {(doctor?.checks || []).map((chk: any) => (
               <div key={chk.name} className="provider-row">

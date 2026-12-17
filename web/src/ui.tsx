@@ -56,11 +56,11 @@ export function Badge({ children, tone = "neutral" }: { children: ReactNode; ton
 }
 
 export function EmptyState({ icon, title, detail, action }: { icon?: ReactNode; title: string; detail: string; action?: ReactNode }) {
-  return <div className="empty-state"><div className="empty-icon">{icon || <FolderOpen size={20} />}</div><h3>{title}</h3><p>{detail}</p>{action && <div>{action}</div>}</div>;
+  return <div className="empty-state"><div className="empty-icon">{icon || <FolderOpen size={16} strokeWidth={1.5} />}</div><h3>{title}</h3><p>{detail}</p>{action && <div>{action}</div>}</div>;
 }
 
 export function Loading({ label = "Loading workspace" }: { label?: string }) {
-  return <div className="loading-row"><LoaderCircle size={16} className="spin" />{label}</div>;
+  return <div className="loading-row"><LoaderCircle size={16} strokeWidth={1.5} className="spin" />{label}</div>;
 }
 
 export function TextInput({ label, value, onChange, placeholder, type = "text", help }: { label: string; value: string | number; onChange: (value: string) => void; placeholder?: string; type?: string; help?: string }) {
@@ -72,7 +72,11 @@ export function SelectInput({ label, value, onChange, options }: { label: string
 }
 
 export function FilePicker({ accept, multiple, onFiles, label = "Choose file" }: { accept: string; multiple?: boolean; onFiles: (files: FileList) => void; label?: string }) {
-  return <label className="button secondary file-picker"><Upload size={15} />{label}<input type="file" accept={accept} multiple={multiple} onChange={(event) => event.target.files?.length && onFiles(event.target.files)} /></label>;
+  return <label className="button secondary file-picker"><Upload size={16} strokeWidth={1.5} />{label}<input type="file" accept={accept} multiple={multiple} onChange={(event) => event.target.files?.length && onFiles(event.target.files)} /></label>;
+}
+
+export function pluralize(count: number, singular: string, plural = `${singular}s`): string {
+  return `${count} ${count === 1 ? singular : plural}`;
 }
 
 export function formatDate(value?: string) {
