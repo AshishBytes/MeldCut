@@ -9,7 +9,7 @@
     "remotion:render": "remotion render remotion/index.ts StudioVertical out/remotion-smoke.mp4"
   },
   "dependencies": {
-    "@remotion/cli": "4.0.542",
+    "@remotion/cli": "4.0.550",
     "@remotion/renderer": "4.0.542",
     "@types/three": "^0.187.0",
     "lucide-react": "0.468.0",
