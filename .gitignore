@@ -17,7 +17,7 @@ build/
 .vite/
 *.tsbuildinfo
 web/dist/
-remotion/public/
+remotion/
 .remotion/
 
 # Environment, OAuth credentials & secrets (never push to GitHub)
