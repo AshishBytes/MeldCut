@@ -71,6 +71,19 @@ def build_parser() -> argparse.ArgumentParser:
     publish_sub.add_parser("readiness", help="check platform credentials for all channels")
     publish_sub.add_parser("jobs", help="list distribution jobs")
 
+    brain_parser = subparsers.add_parser("brain", help="manage Controller Brain and per-channel Page Brains")
+    brain_sub = brain_parser.add_subparsers(dest="brain_command", required=True)
+    brain_sub.add_parser("controller", help="show global Controller Brain")
+    p_brain_page = brain_sub.add_parser("page", help="show a channel's Page Brain")
+    p_brain_page.add_argument("channel_id")
+    p_brain_lesson = brain_sub.add_parser("lesson", help="record a lesson in Controller or Page Brain")
+    p_brain_lesson.add_argument("summary")
+    p_brain_lesson.add_argument("--channel", default="", help="channel_id for Page Brain (omit for Controller Brain)")
+    p_brain_lesson.add_argument("--kind", default="rule", choices=("win", "avoid", "qc_reject", "rule"))
+    p_brain_ctx = brain_sub.add_parser("context", help="print merged Controller + Page prompt context")
+    p_brain_ctx.add_argument("channel_id")
+    p_brain_ctx.add_argument("--task", default="")
+
     status_parser = subparsers.add_parser("status", help="show project pipeline progress and next action")
     status_parser.add_argument("project", type=Path, help="project name or workspace path")
     status_parser.add_argument("--root", type=Path, default=Path("workspaces/projects"))
@@ -95,6 +108,43 @@ def build_parser() -> argparse.ArgumentParser:
     research_validate = research_subparsers.add_parser("validate", help="validate research artifacts")
     research_validate.add_argument("project", type=Path)
     research_validate.add_argument("--root", type=Path, default=Path("workspaces/projects"))
+    research_radar = research_subparsers.add_parser("radar", help="collect & score trend ideas for a channel")
+    research_radar.add_argument("--channel", default="default")
+    research_radar.add_argument("--query", default="")
+    research_radar.add_argument("--subreddit", default="")
+    research_radar.add_argument("--youtube", action="store_true")
+    research_radar.add_argument("--limit", type=int, default=10)
+
+    qc_parser = subparsers.add_parser("qc", help="run pre-publish quality controller")
+    qc_sub = qc_parser.add_subparsers(dest="qc_command", required=True)
+    p_qc_check = qc_sub.add_parser("check", help="evaluate candidate title/media against QC gates")
+    p_qc_check.add_argument("--channel", default="default")
+    p_qc_check.add_argument("--title", required=True)
+    p_qc_check.add_argument("--score", type=float, required=True)
+    p_qc_check.add_argument("--media", default="")
+    p_qc_check.add_argument("--requires-fact-check", action="store_true")
+    p_qc_check.add_argument("--verified", action="store_true")
+
+    ap_parser = subparsers.add_parser("autopilot", help="manage multi-channel autopilot queue and matrix")
+    ap_sub = ap_parser.add_subparsers(dest="autopilot_command", required=True)
+    ap_sub.add_parser("matrix", help="show per-channel and global autopilot stage counts")
+    p_ap_list = ap_sub.add_parser("list", help="list autopilot items")
+    p_ap_list.add_argument("--channel", default="")
+    p_ap_enq = ap_sub.add_parser("enqueue", help="enqueue an autopilot item")
+    p_ap_enq.add_argument("--channel", default="default")
+    p_ap_enq.add_argument("--title", required=True)
+    p_ap_enq.add_argument("--score", type=float, default=7.0)
+    p_ap_enq.add_argument("--media", default="")
+    p_ap_tick = ap_sub.add_parser("tick", help="advance due scheduled items")
+    p_ap_tick.add_argument("--execute", action="store_true")
+
+    ana_parser = subparsers.add_parser("analytics", help="sync post analytics and update Page Brains")
+    ana_sub = ana_parser.add_subparsers(dest="analytics_command", required=True)
+    p_ana_sync = ana_sub.add_parser("sync", help="sync YouTube stats for a channel")
+    p_ana_sync.add_argument("--channel", default="default")
+    p_ana_sync.add_argument("--window", default="24h")
+    p_ana_rep = ana_sub.add_parser("report", help="list recorded snapshots for a channel")
+    p_ana_rep.add_argument("--channel", default="default")
 
     script_parser = subparsers.add_parser("script", help="manage script artifacts")
     script_subparsers = script_parser.add_subparsers(dest="script_command", required=True)
@@ -307,6 +357,27 @@ def main(argv: list[str] | None = None) -> int:
             if args.publish_command == "jobs":
                 print(json.dumps([j.__dict__ for j in dist.list_jobs()], indent=2))
                 return 0
+        if args.command == "brain":
+            from dataclasses import asdict
+            from meldcut.brain.service import BrainService
+
+            brain_svc = BrainService()
+            if args.brain_command == "controller":
+                print(json.dumps(asdict(brain_svc.load_controller()), indent=2))
+                return 0
+            if args.brain_command == "page":
+                print(json.dumps(asdict(brain_svc.load_page(args.channel_id)), indent=2))
+                return 0
+            if args.brain_command == "lesson":
+                if args.channel:
+                    updated = brain_svc.add_page_lesson(args.channel, kind=args.kind, summary=args.summary)
+                else:
+                    updated = brain_svc.add_controller_lesson(kind=args.kind, summary=args.summary)
+                print(json.dumps(asdict(updated), indent=2))
+                return 0
+            if args.brain_command == "context":
+                print(brain_svc.compose_prompt_context(args.channel_id, task=args.task))
+                return 0
         if args.command == "status":
             result = ProjectStatusService().status(args.project, args.root)
             print(json.dumps(result, indent=2))
@@ -322,10 +393,74 @@ def main(argv: list[str] | None = None) -> int:
         if args.command == "research":
             if args.research_command == "status":
                 print(research_service.status(args.project, args.root))
+            elif args.research_command == "radar":
+                from dataclasses import asdict
+                from meldcut.research.radar import TrendRadarService
+
+                ideas = TrendRadarService().collect(
+                    args.channel,
+                    query=args.query,
+                    subreddit=args.subreddit,
+                    include_youtube=args.youtube,
+                    limit=args.limit,
+                )
+                print(json.dumps([{**asdict(i), "source_urls": list(i.source_urls)} for i in ideas], indent=2))
             else:
                 research_service.validate(args.project, args.root)
                 print("Valid research package")
             return 0
+        if args.command == "qc":
+            from meldcut.qc.controller import QCCheckInput, QCController
+
+            res = QCController().evaluate(
+                QCCheckInput(
+                    channel_id=args.channel,
+                    title=args.title,
+                    score=args.score,
+                    media_path=args.media,
+                    requires_fact_check=args.requires_fact_check,
+                    fact_check_verified=args.verified,
+                )
+            )
+            print(json.dumps(res.to_dict(), indent=2))
+            return 0 if res.passed else 1
+        if args.command == "autopilot":
+            from dataclasses import asdict
+            from meldcut.autopilot.service import AutopilotService
+
+            ap_svc = AutopilotService()
+            if args.autopilot_command == "matrix":
+                print(json.dumps(ap_svc.matrix(), indent=2))
+                return 0
+            if args.autopilot_command == "list":
+                print(json.dumps([asdict(i) for i in ap_svc.list_items(args.channel)], indent=2))
+                return 0
+            if args.autopilot_command == "enqueue":
+                item = ap_svc.enqueue(
+                    channel_id=args.channel,
+                    title=args.title,
+                    score=args.score,
+                    media_path=args.media,
+                )
+                print(json.dumps(asdict(item), indent=2))
+                return 0
+            if args.autopilot_command == "tick":
+                processed = ap_svc.tick(execute_publish=args.execute)
+                print(json.dumps([asdict(i) for i in processed], indent=2))
+                return 0
+        if args.command == "analytics":
+            from dataclasses import asdict
+            from meldcut.analytics.service import AnalyticsService
+
+            ana_svc = AnalyticsService()
+            if args.analytics_command == "sync":
+                snaps = ana_svc.sync_channel(args.channel, window=args.window)
+                learnings = ana_svc.apply_learnings(args.channel)
+                print(json.dumps({"snapshots": [asdict(s) for s in snaps], "learnings": learnings}, indent=2))
+                return 0
+            if args.analytics_command == "report":
+                print(json.dumps([asdict(s) for s in ana_svc.list_snapshots(args.channel)], indent=2))
+                return 0
         if args.command == "script":
             if args.script_command == "list":
                 for script in script_service.list(args.project, args.root):

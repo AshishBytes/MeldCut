@@ -1,11 +1,13 @@
 import React from "react";
 import { AbsoluteFill, Audio, Loop, Sequence, Video, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
+import { AirplaneFuelScene } from "./AirplaneFuelScene";
+import { GpsHybridScene } from "./GpsHybridScene";
 
 export type CaptionWord = { text: string; startSeconds: number; endSeconds: number };
 export type SceneClip = { shotId: string; src: string; startFrame: number; endFrame: number; transition?: string };
 export type AudioMixClip = { trackId: string; src: string; startFrame: number; durationInFrames: number; sourceStartFrame: number; sourceDurationInFrames: number; volume: number; fadeInFrames: number; fadeOutFrames: number; loop: boolean };
 export type CaptionStyle = { fontFamily: string; fontSize: number; fontWeight: number; color: string; highlightColor: string; backgroundColor: string; position: "top" | "center" | "bottom"; bottom: number; maxWidth: number; maxWordsPerCaption: number; maxWordsPerLine: number; lineHeight: number; padding: number; borderRadius: number };
-export type StudioVerticalProps = { title?: string; words?: CaptionWord[]; audioSrc: string; scenes: SceneClip[]; audioTracks?: AudioMixClip[]; durationInFrames?: number; captionProvenance?: Record<string, unknown>; captionStyle?: Partial<CaptionStyle> };
+export type StudioVerticalProps = { title?: string; words?: CaptionWord[]; audioSrc: string; scenes: SceneClip[]; audioTracks?: AudioMixClip[]; durationInFrames?: number; captionProvenance?: Record<string, unknown>; captionStyle?: Partial<CaptionStyle>; threeScene?: string };
 
 const defaultCaptionStyle: CaptionStyle = { fontFamily: "Arial, sans-serif", fontSize: 64, fontWeight: 800, color: "#ffffff", highlightColor: "#fbbf24", backgroundColor: "rgba(0,0,0,.68)", position: "bottom", bottom: 230, maxWidth: 900, maxWordsPerCaption: 7, maxWordsPerLine: 4, lineHeight: 1.12, padding: 22, borderRadius: 18 };
 const transitionFrames = 6;
@@ -34,10 +36,16 @@ const CaptionOverlay: React.FC<{ words: CaptionWord[]; style: CaptionStyle; fps:
     {lines.map((line, lineIndex) => <div key={lineIndex}>{line.map((word, index) => { const wordIndex = lineIndex * style.maxWordsPerLine + index; return <React.Fragment key={`${groupStart}-${wordIndex}`}><span style={{ color: groupStart + wordIndex === activeIndex ? style.highlightColor : style.color }}>{word.text}</span>{index < line.length - 1 ? " " : null}</React.Fragment>; })}</div>)}
   </div>;
 };
-export const StudioVertical: React.FC<StudioVerticalProps> = ({ title = "MeldCut", words = [], audioSrc, scenes, audioTracks = [], captionStyle }) => {
+export const StudioVertical: React.FC<StudioVerticalProps> = ({ title = "MeldCut", words = [], audioSrc, scenes, audioTracks = [], captionStyle, threeScene }) => {
   const { fps } = useVideoConfig(); const style = { ...defaultCaptionStyle, ...captionStyle, maxWordsPerCaption: Math.max(1, captionStyle?.maxWordsPerCaption ?? defaultCaptionStyle.maxWordsPerCaption), maxWordsPerLine: Math.max(1, captionStyle?.maxWordsPerLine ?? defaultCaptionStyle.maxWordsPerLine) };
   return <AbsoluteFill style={{ backgroundColor: "#000" }}>
-    {scenes.map((clip, index) => { const hasFade = clip.transition === "fade"; const overlap = hasFade && index > 0 ? Math.floor(transitionFrames / 2) : 0; const start = Math.max(0, clip.startFrame - overlap); const end = clip.endFrame + (hasFade && index < scenes.length - 1 ? Math.ceil(transitionFrames / 2) : 0); return <Sequence key={clip.shotId} from={start} durationInFrames={end - start}><Clip clip={{ ...clip, startFrame: start, endFrame: end }} fadeIn={hasFade && index > 0} fadeOut={hasFade && index < scenes.length - 1} /></Sequence>; })}
+    {threeScene === "gps_hybrid" ? (
+      <GpsHybridScene />
+    ) : threeScene === "airplane_fuel" ? (
+      <AirplaneFuelScene />
+    ) : (
+      scenes.map((clip, index) => { const hasFade = clip.transition === "fade"; const overlap = hasFade && index > 0 ? Math.floor(transitionFrames / 2) : 0; const start = Math.max(0, clip.startFrame - overlap); const end = clip.endFrame + (hasFade && index < scenes.length - 1 ? Math.ceil(transitionFrames / 2) : 0); return <Sequence key={clip.shotId} from={start} durationInFrames={end - start}><Clip clip={{ ...clip, startFrame: start, endFrame: end }} fadeIn={hasFade && index > 0} fadeOut={hasFade && index < scenes.length - 1} /></Sequence>; })
+    )}
     <CaptionOverlay words={words} style={style} fps={fps} /><Audio src={staticFile(audioSrc)} />
     {audioTracks.map((track) => <Sequence key={track.trackId} from={track.startFrame} durationInFrames={track.durationInFrames} loop={track.loop}>
       <MixedAudio track={track} />

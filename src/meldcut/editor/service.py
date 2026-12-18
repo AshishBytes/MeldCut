@@ -135,11 +135,13 @@ class EditorService:
             d.mkdir(parents=True, exist_ok=True)
 
         rules_path = sdir / "STYLE_RULES.md"
-        rules_path.write_text(
-            style_rules.strip()
-            or f"# Style Rules ({channel_id})\n- Never cover speaker's face with captions.\n- Normalize audio to -14 LUFS.\n- Cut on pauses; never mid-word.\n",
-            encoding="utf-8",
-        )
+        if style_rules.strip():
+            rules_text = style_rules.strip() + "\n"
+        else:
+            from meldcut.brain.service import BrainService
+
+            rules_text = BrainService().compose_prompt_context(channel_id, task="editor")
+        rules_path.write_text(rules_text, encoding="utf-8")
         notes_path = ref_dir / "NOTES.txt"
         notes_path.write_text("# Example: Ref 1, 00:15-00:30: fast zoom + whoosh SFX\n", encoding="utf-8")
 

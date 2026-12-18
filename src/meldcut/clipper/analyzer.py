@@ -34,13 +34,16 @@ def build_clip_prompt(
     channel_name: str,
     game_or_topic: str,
     transcript_words: list[WordTiming],
+    brain_context: str = "",
 ) -> str:
     """Build the structured prompt for caption cleanup, speaker filtering, title, and 1-10 virality score."""
     word_list = [{"t": round(w.start_seconds, 2), "e": round(w.end_seconds, 2), "w": w.text} for w in transcript_words]
+    context_block = f"\n{brain_context.strip()}\n\n" if brain_context.strip() else "\n"
     return (
         f"You are an expert short-form video editor for channel '{channel_name}'.\n"
         f"Topic/Game: {game_or_topic or 'General'}.\n"
-        f"Target caption language: {caption_language}.\n"
+        f"Target caption language: {caption_language}."
+        f"{context_block}"
         "Analyze the clip audio/transcript and return STRICT JSON with keys:\n"
         '  "title": string (catchy, channel style, always include exact topic/game if relevant),\n'
         '  "hashtags": list of 3-6 hashtag strings,\n'
@@ -102,6 +105,8 @@ def analyze_clip(
     caption_language: str,
     channel_name: str,
     game_or_topic: str = "",
+    channel_id: str = "",
+    brain_context: str = "",
     provider_override: str | None = None,
     model_override: str | None = None,
     registry: AIProvidersRegistry | None = None,
@@ -110,11 +115,17 @@ def analyze_clip(
     reg = registry or load_ai_providers()
     route = reg.route_for("understand_audio", override_provider=provider_override, override_model=model_override)
     provider_cfg = reg.providers[route.provider]
+    resolved_brain_context = brain_context
+    if not resolved_brain_context and channel_id:
+        from meldcut.brain.service import BrainService
+
+        resolved_brain_context = BrainService().compose_prompt_context(channel_id, task="clipper")
     prompt = build_clip_prompt(
         caption_language=caption_language,
         channel_name=channel_name,
         game_or_topic=game_or_topic,
         transcript_words=transcript_words,
+        brain_context=resolved_brain_context,
     )
 
     if route.provider == "gemini":

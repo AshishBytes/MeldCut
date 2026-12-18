@@ -51,6 +51,10 @@ tmp/
 *.bin
 *.onnx
 *.safetensors
+*.glb
+*.gltf
+*.blend
+*.blend1
 *.mp4
 *.mkv
 *.mov

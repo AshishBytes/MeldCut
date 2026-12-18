@@ -23,7 +23,11 @@ from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, Streamin
 from fastapi.staticfiles import StaticFiles
 
 from meldcut.assets.service import AssetService
+from meldcut.analytics.service import AnalyticsService
 from meldcut.assets.inspection import sha256_file
+from meldcut.autopilot.service import AutopilotService
+from meldcut.brain.models import ControllerBrain, PageBrain
+from meldcut.brain.service import BrainService
 from meldcut.channels.registry import ChannelProfile, ChannelRegistry, UploadPolicy, load_channels, save_channels
 from meldcut.clipper.service import ClipperService
 from meldcut.core.config import ConfigError, get_env_with_legacy
@@ -31,6 +35,8 @@ from meldcut.core.doctor import run_doctor
 from meldcut.editor.service import EditorService
 from meldcut.providers.config import TaskRoute, load_ai_providers, save_ai_providers
 from meldcut.publishing.service import DistributionService
+from meldcut.qc.controller import QCCheckInput, QCController
+from meldcut.research.radar import TrendRadarService
 from meldcut.phase1.duration import estimate_duration
 from meldcut.phase1.models import FactCheckClaim, FactCheckReport, ResearchPackage, ScriptVersion, SourceReference
 from meldcut.phase1.services import (
@@ -315,6 +321,246 @@ def create_app(projects_root: Path | None = None) -> FastAPI:
             save_channels(ChannelRegistry(schema_version=registry.schema_version, channels=channels))
             return {**asdict(profile), "target_platforms": list(profile.target_platforms)}
         except (ConfigError, ValueError) as exc:
+            raise HTTPException(status_code=422, detail=str(exc)) from exc
+
+    brain_service = BrainService()
+
+    def _serialize_controller_brain(brain: ControllerBrain) -> dict[str, Any]:
+        return {
+            "schema_version": brain.schema_version,
+            "global_guidelines": list(brain.global_guidelines),
+            "anti_strike_rules": list(brain.anti_strike_rules),
+            "default_formats": list(brain.default_formats),
+            "min_qc_score": brain.min_qc_score,
+            "lessons": [asdict(lsn) for lsn in brain.lessons],
+            "updated_at": brain.updated_at,
+        }
+
+    def _serialize_page_brain(page: PageBrain) -> dict[str, Any]:
+        return {
+            "channel_id": page.channel_id,
+            "schema_version": page.schema_version,
+            "niche": page.niche,
+            "target_audience": page.target_audience,
+            "tone": page.tone,
+            "do_rules": list(page.do_rules),
+            "avoid_rules": list(page.avoid_rules),
+            "winning_hooks": list(page.winning_hooks),
+            "competitors": list(page.competitors),
+            "covered_topics": list(page.covered_topics),
+            "lessons": [asdict(lsn) for lsn in page.lessons],
+            "updated_at": page.updated_at,
+        }
+
+    @app.get("/api/brain/controller")
+    def get_controller_brain() -> dict[str, Any]:
+        return _serialize_controller_brain(brain_service.load_controller())
+
+    @app.put("/api/brain/controller")
+    def update_controller_brain(payload: dict[str, Any]) -> dict[str, Any]:
+        try:
+            current = brain_service.load_controller()
+            updated = ControllerBrain(
+                schema_version=current.schema_version,
+                global_guidelines=tuple(str(x).strip() for x in payload.get("global_guidelines", current.global_guidelines) if str(x).strip()),
+                anti_strike_rules=tuple(str(x).strip() for x in payload.get("anti_strike_rules", current.anti_strike_rules) if str(x).strip()),
+                default_formats=tuple(str(x).strip() for x in payload.get("default_formats", current.default_formats) if str(x).strip()),
+                min_qc_score=float(payload.get("min_qc_score", current.min_qc_score)),
+                lessons=current.lessons,
+                updated_at=current.updated_at,
+            )
+            return _serialize_controller_brain(brain_service.save_controller(updated))
+        except (ValueError, ProjectError) as exc:
+            raise HTTPException(status_code=422, detail=str(exc)) from exc
+
+    @app.post("/api/brain/controller/lessons", status_code=201)
+    def add_controller_lesson(payload: dict[str, Any]) -> dict[str, Any]:
+        try:
+            saved = brain_service.add_controller_lesson(
+                kind=str(payload.get("kind", "rule")),
+                summary=str(payload.get("summary", "")),
+                source=str(payload.get("source", "manual")),
+            )
+            return _serialize_controller_brain(saved)
+        except (ValueError, ProjectError) as exc:
+            raise HTTPException(status_code=422, detail=str(exc)) from exc
+
+    @app.get("/api/brain/pages")
+    def list_page_brains() -> dict[str, Any]:
+        return {"pages": [_serialize_page_brain(p) for p in brain_service.list_pages()]}
+
+    @app.get("/api/brain/pages/{channel_id}")
+    def get_page_brain(channel_id: str) -> dict[str, Any]:
+        try:
+            return _serialize_page_brain(brain_service.load_page(channel_id))
+        except ProjectError as exc:
+            raise HTTPException(status_code=422, detail=str(exc)) from exc
+
+    @app.put("/api/brain/pages/{channel_id}")
+    def update_page_brain(channel_id: str, payload: dict[str, Any]) -> dict[str, Any]:
+        try:
+            current = brain_service.load_page(channel_id)
+            updated = PageBrain(
+                channel_id=current.channel_id,
+                schema_version=current.schema_version,
+                niche=str(payload.get("niche", current.niche)),
+                target_audience=str(payload.get("target_audience", current.target_audience)),
+                tone=str(payload.get("tone", current.tone)),
+                do_rules=tuple(str(x).strip() for x in payload.get("do_rules", current.do_rules) if str(x).strip()),
+                avoid_rules=tuple(str(x).strip() for x in payload.get("avoid_rules", current.avoid_rules) if str(x).strip()),
+                winning_hooks=tuple(str(x).strip() for x in payload.get("winning_hooks", current.winning_hooks) if str(x).strip()),
+                competitors=tuple(str(x).strip() for x in payload.get("competitors", current.competitors) if str(x).strip()),
+                covered_topics=tuple(str(x).strip() for x in payload.get("covered_topics", current.covered_topics) if str(x).strip()),
+                lessons=current.lessons,
+                updated_at=current.updated_at,
+            )
+            return _serialize_page_brain(brain_service.save_page(updated))
+        except (ValueError, ProjectError) as exc:
+            raise HTTPException(status_code=422, detail=str(exc)) from exc
+
+    @app.post("/api/brain/pages/{channel_id}/lessons", status_code=201)
+    def add_page_lesson(channel_id: str, payload: dict[str, Any]) -> dict[str, Any]:
+        try:
+            saved = brain_service.add_page_lesson(
+                channel_id,
+                kind=str(payload.get("kind", "rule")),
+                summary=str(payload.get("summary", "")),
+                source=str(payload.get("source", "manual")),
+            )
+            return _serialize_page_brain(saved)
+        except (ValueError, ProjectError) as exc:
+            raise HTTPException(status_code=422, detail=str(exc)) from exc
+
+    @app.get("/api/brain/pages/{channel_id}/context")
+    def get_page_brain_context(channel_id: str, task: str = "") -> dict[str, Any]:
+        try:
+            return {
+                "channel_id": channel_id,
+                "task": task,
+                "context": brain_service.compose_prompt_context(channel_id, task=task),
+            }
+        except ProjectError as exc:
+            raise HTTPException(status_code=422, detail=str(exc)) from exc
+
+    radar_service = TrendRadarService()
+    qc_controller = QCController()
+    autopilot_service = AutopilotService()
+    analytics_service = AnalyticsService()
+
+    @app.get("/api/research/ideas/{channel_id}")
+    def list_radar_ideas(channel_id: str) -> dict[str, Any]:
+        try:
+            ideas = radar_service.list_ideas(channel_id)
+            return {"ideas": [{**asdict(i), "source_urls": list(i.source_urls)} for i in ideas]}
+        except ProjectError as exc:
+            raise HTTPException(status_code=422, detail=str(exc)) from exc
+
+    @app.post("/api/research/radar/{channel_id}", status_code=201)
+    def run_radar(channel_id: str, payload: dict[str, Any]) -> dict[str, Any]:
+        try:
+            added = radar_service.collect(
+                channel_id,
+                query=str(payload.get("query", "")),
+                subreddit=str(payload.get("subreddit", "")),
+                include_youtube=bool(payload.get("include_youtube", False)),
+                include_news=bool(payload.get("include_news", True)),
+                limit=int(payload.get("limit", 10)),
+            )
+            return {"added": [{**asdict(i), "source_urls": list(i.source_urls)} for i in added]}
+        except (ProjectError, ValueError) as exc:
+            raise HTTPException(status_code=422, detail=str(exc)) from exc
+
+    @app.post("/api/research/ideas/{channel_id}/import", status_code=201)
+    def import_radar_ideas(channel_id: str, payload: dict[str, Any]) -> dict[str, Any]:
+        try:
+            added = radar_service.import_csv_or_links(
+                channel_id,
+                csv_text=str(payload.get("csv_text", "")),
+                links=[str(x) for x in payload.get("links", [])],
+            )
+            return {"added": [{**asdict(i), "source_urls": list(i.source_urls)} for i in added]}
+        except ProjectError as exc:
+            raise HTTPException(status_code=422, detail=str(exc)) from exc
+
+    @app.post("/api/qc/check")
+    def run_qc_check(payload: dict[str, Any]) -> dict[str, Any]:
+        try:
+            res = qc_controller.evaluate(
+                QCCheckInput(
+                    channel_id=str(payload.get("channel_id", "default")),
+                    title=str(payload.get("title", "")),
+                    score=float(payload.get("score", 0.0)),
+                    summary=str(payload.get("summary", "")),
+                    media_path=str(payload.get("media_path", "")),
+                    source_urls=tuple(str(x) for x in payload.get("source_urls", [])),
+                    requires_fact_check=bool(payload.get("requires_fact_check", False)),
+                    fact_check_verified=bool(payload.get("fact_check_verified", False)),
+                    technical_valid=payload.get("technical_valid"),
+                )
+            )
+            return res.to_dict()
+        except (ProjectError, ValueError) as exc:
+            raise HTTPException(status_code=422, detail=str(exc)) from exc
+
+    @app.get("/api/autopilot/matrix")
+    def autopilot_matrix() -> dict[str, Any]:
+        return autopilot_service.matrix()
+
+    @app.get("/api/autopilot/items")
+    def autopilot_list_items(channel_id: str = "") -> dict[str, Any]:
+        return {"items": [asdict(i) for i in autopilot_service.list_items(channel_id)]}
+
+    @app.post("/api/autopilot/items", status_code=201)
+    def autopilot_enqueue(payload: dict[str, Any]) -> dict[str, Any]:
+        try:
+            item = autopilot_service.enqueue(
+                channel_id=str(payload.get("channel_id", "default")),
+                title=str(payload.get("title", "")),
+                platform=str(payload.get("platform", "youtube_shorts")),
+                stage=str(payload.get("stage", "idea")),
+                idea_id=str(payload.get("idea_id", "")),
+                media_path=str(payload.get("media_path", "")),
+                score=float(payload.get("score", 0.0)),
+                source_urls=[str(x) for x in payload.get("source_urls", [])],
+            )
+            return asdict(item)
+        except (ProjectError, ValueError) as exc:
+            raise HTTPException(status_code=422, detail=str(exc)) from exc
+
+    @app.post("/api/autopilot/items/{item_id}/qc")
+    def autopilot_run_qc(item_id: str, payload: dict[str, Any]) -> dict[str, Any]:
+        try:
+            item = autopilot_service.run_qc_and_schedule(
+                item_id,
+                human_approved=bool(payload.get("human_approved", False)),
+                requires_fact_check=bool(payload.get("requires_fact_check", False)),
+                fact_check_verified=bool(payload.get("fact_check_verified", False)),
+                technical_valid=payload.get("technical_valid"),
+            )
+            return asdict(item)
+        except ProjectError as exc:
+            raise HTTPException(status_code=422, detail=str(exc)) from exc
+
+    @app.post("/api/autopilot/tick")
+    def autopilot_tick(payload: dict[str, Any] | None = None) -> dict[str, Any]:
+        execute = bool((payload or {}).get("execute_publish", False))
+        return {"processed": [asdict(i) for i in autopilot_service.tick(execute_publish=execute)]}
+
+    @app.get("/api/analytics/{channel_id}")
+    def get_channel_analytics(channel_id: str) -> dict[str, Any]:
+        try:
+            return {"snapshots": [asdict(s) for s in analytics_service.list_snapshots(channel_id)]}
+        except ProjectError as exc:
+            raise HTTPException(status_code=422, detail=str(exc)) from exc
+
+    @app.post("/api/analytics/sync/{channel_id}")
+    def sync_channel_analytics(channel_id: str, payload: dict[str, Any] | None = None) -> dict[str, Any]:
+        try:
+            window = str((payload or {}).get("window", "24h"))
+            snaps = analytics_service.sync_channel(channel_id, window=window)
+            learnings = analytics_service.apply_learnings(channel_id)
+            return {"snapshots": [asdict(s) for s in snaps], "learnings": learnings}
+        except ProjectError as exc:
             raise HTTPException(status_code=422, detail=str(exc)) from exc
 
     clipper_service = ClipperService()

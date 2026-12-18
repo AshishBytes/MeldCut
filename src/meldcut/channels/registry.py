@@ -16,6 +16,7 @@ DEFAULT_CHANNELS_CONFIG = Path("config/channels.json")
 CHANNEL_ID_PATTERN = re.compile(r"^[a-z0-9][a-z0-9_-]{0,47}$")
 SUPPORTED_PLATFORMS = ("youtube_shorts", "youtube_long", "instagram_reels", "x")
 ALLOWED_PRIVACY_MODES = ("private", "unlisted", "draft")
+ALLOWED_AUTOPILOT_MODES = ("manual", "review_gated", "scheduled_autopilot")
 
 
 @dataclass(frozen=True)
@@ -41,6 +42,8 @@ class UploadPolicy:
     max_daily_uploads: int = 70
     bandwidth_cap_mbps: float = 6.0
     require_human_review: bool = True
+    autopilot_mode: str = "review_gated"
+    min_spacing_minutes: int = 120
 
     def __post_init__(self) -> None:
         if self.privacy not in ALLOWED_PRIVACY_MODES:
@@ -51,6 +54,12 @@ class UploadPolicy:
             raise ConfigError("UploadPolicy max_daily_uploads must be >= 1.")
         if self.bandwidth_cap_mbps <= 0:
             raise ConfigError("UploadPolicy bandwidth_cap_mbps must be > 0.")
+        if self.autopilot_mode not in ALLOWED_AUTOPILOT_MODES:
+            raise ConfigError(
+                f"UploadPolicy autopilot_mode must be one of {ALLOWED_AUTOPILOT_MODES}, got '{self.autopilot_mode}'."
+            )
+        if self.min_spacing_minutes < 0:
+            raise ConfigError("UploadPolicy min_spacing_minutes must be >= 0.")
 
 
 @dataclass(frozen=True)
@@ -125,6 +134,8 @@ def _parse_channel(raw: Any) -> ChannelProfile:
         max_daily_uploads=int(raw_policy.get("max_daily_uploads", 70)),
         bandwidth_cap_mbps=float(raw_policy.get("bandwidth_cap_mbps", 6.0)),
         require_human_review=bool(raw_policy.get("require_human_review", True)),
+        autopilot_mode=str(raw_policy.get("autopilot_mode", "review_gated")),
+        min_spacing_minutes=int(raw_policy.get("min_spacing_minutes", 120)),
     )
     platforms = tuple(str(p) for p in raw.get("target_platforms", ["youtube_shorts"]))
     return ChannelProfile(

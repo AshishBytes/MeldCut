@@ -11,15 +11,17 @@
   "dependencies": {
     "@remotion/cli": "4.0.542",
     "@remotion/renderer": "4.0.542",
+    "@types/three": "^0.187.0",
     "lucide-react": "0.468.0",
     "react": "19.1.0",
     "react-dom": "19.1.0",
-    "remotion": "4.0.542"
+    "remotion": "4.0.542",
+    "three": "^0.187.0"
   },
   "devDependencies": {
-    "@vitejs/plugin-react": "4.3.4",
     "@types/react": "19.1.16",
     "@types/react-dom": "19.1.9",
+    "@vitejs/plugin-react": "4.3.4",
     "typescript": "5.9.3",
     "vite": "6.0.7"
   }
